@@ -46,7 +46,8 @@ const open=f=>{const m=MV[f.act];if(f.st<20&&f.act!=='block')return true;if(f.ac
 // try to start a move; returns true if it began, otherwise remembers it for a few frames
 // Strings: an attack that finds nothing can flow into a different one. Each link costs more, no move repeats, and a blocked arm can't continue.
 const LINK=[1,1.5,2],need=(f,a)=>COST[a]*LINK[f.n]*f.drain;
-const canLink=(f,a)=>ATK.includes(f.act)&&ATK.includes(a)&&a!=='extended'&&f.act!=='extended'&&!f.hit&&f.n<LINK.length&&!f.used.includes(a);
+const canLink=(f,a)=>ATK.includes(f.act)&&ATK.includes(a)&&a!=='extended'&&f.act!=='extended'&&!f.hit&&f.n<LINK.length&&!f.used.includes(a)&&!(f.act==='longjump'&&a==='bagsak'), // the longjump leaves them stretched out flat: no bagsak from there
+ forward=f=>f.fnt>0||f.act==='longjump';
 // Stances trade one thing for another. go: how far moves carry. s: frames added to the wind-up.
 const STANCE={fwd:{go:{longjump:1.12,extended:1.08,skip:1.15,abot:1.25,lunge:1.15,backstep:.65},s:{longjump:-1,abot:-1,extended:-1},block:4},back:{go:{longjump:.8,extended:.85,skip:.85,abot:.7,lunge:.85,backstep:1.25},s:{longjump:2,abot:2,extended:2},block:0,save:.5}};
 // Every fighter's own stance comes first; leaning forward or back changes it further.
@@ -69,7 +70,7 @@ function act(G,i,a,o={}){const f=G.f[i],h=heavy(o.swap?{st:f.st+(a==='extended'?
 function windmill(G,f,lt,carry){set(f,'extended');f.buf=null;f.n=1;f.used=['extended'];f.far=0;f.cnt=false;f.palo=1;f.carry=carry;f.q=spd(f);pay(f,'extended');mixed(G,f,'extended');f.S=Math.max(12,Math.round(MV.extended.s/f.q)-lt);return true}
 function act0(G,i,a,o={}){const f=G.f[i];if(G.phase!=='fight')return false;
  // the strike button pressed a moment before the arrow
- if(o.swap&&f.buf&&f.buf.a==='bagsak'&&a!=='extended'){f.buf.a=a;return false}
+ if(o.swap&&f.buf&&f.buf.a==='bagsak'&&a!=='extended'){f.buf.a=a;if(!canLink(f,a))return false;f.buf=null;o={}}
  if(o.swap&&a!=='extended'){if(!(f.act==='abot'?f.t<=5:f.act==='bagsak'&&f.t<=11&&!f.hit)||f.n>1||f.skip||f.act===a)return false;f.st=Math.min(f.cap,f.st+f.paid);if(f.act==='abot'&&f.prev)[f.last,f.lastAt,f.rep]=f.prev;set(f,'idle')}
  // the longjump button flicked: the burst that just began turns into the wind-up of an extended longjump. The time and ground already used count toward it
  if(a==='extended'&&o.swap){if(f.buf&&f.buf.a==='longjump'&&f.act!=='skip'&&!canLink(f,'longjump')&&!(f.ctr>0)){f.buf={a,o:{},n:9};return false}
@@ -167,7 +168,7 @@ function step(G,rules=RULE){G.frame++;G.pt++;G.ev.length=0;
   const m=MV[f.act];let done=false;
   if(ATK.includes(f.act)){const e=f.S+m.a+m.r+f.slip+f.lag;if(!f.hit&&f.t===f.S+m.a+1&&f.act!=='bagsak'&&D<3.2*K){G.idle=0;const dg=F[1-i].dodge>0;if(dg)F[1-i].ctr=CTR;say(G,{k:'miss',by:i,m:f.act,dg})}
    if(!f.hit&&f.act==='bagsak'&&f.t===f.S+m.a)say(G,{k:'empty',by:i});done=f.t>=e}else if(m&&m.len)done=f.t>=(f.dbl?f.d2+m.len:m.len)/(f.act==='bounce'||f.act==='stun'?1:f.q||1);
-  if(done)set(f,f.wantBlock?'block':'idle');if(f.buf&&--f.buf.n<0){if(f.buf.a==='bagsak'&&f.fnt>0)say(G,{k:'fwd',by:i});f.buf=null}if(f.buf&&!(f.buf.a==='bagsak'&&f.fnt>0)&&(free(f)||(f.act==='lunge'&&f.t>=MV.lunge.free&&!f.commit)||(f.act==='backstep'&&f.buf.a==='block'&&f.t>=m.guard)||(f.act==='skip'&&f.t>=m.from&&m.into.includes(f.buf.a))||(canLink(f,f.buf.a)&&linkNow(f)))){const b=f.buf;f.buf=null;act(G,i,b.a,b.o)}
+  if(done)set(f,f.wantBlock?'block':'idle');if(f.buf&&--f.buf.n<0){if(f.buf.a==='bagsak'&&forward(f))say(G,{k:'fwd',by:i});f.buf=null}if(f.buf&&!(f.buf.a==='bagsak'&&f.fnt>0)&&(free(f)||(f.act==='lunge'&&f.t>=MV.lunge.free&&!f.commit)||(f.act==='backstep'&&f.buf.a==='block'&&f.t>=m.guard)||(f.act==='skip'&&f.t>=m.from&&m.into.includes(f.buf.a))||(canLink(f,f.buf.a)&&linkNow(f)))){const b=f.buf;f.buf=null;act(G,i,b.a,b.o)}
   if(f.act==='idle'&&f.wantBlock)set(f,'block');if(f.act==='block'&&!f.wantBlock&&f.bt<=0)set(f,'idle')}
  if(F.every(f=>f.act==='idle'&&f.ctr<=0))G.rally=0;
  // drift the fight line back to the camera's plane between actions
@@ -176,5 +177,5 @@ function step(G,rules=RULE){G.frame++;G.pt++;G.ev.length=0;
  G.clinch=D<.85*K?G.clinch+1:0;if(G.clinch>75){say(G,{k:'break'});halt(G,'break');return}
  if(!G.first){G.idle++;if(G.idle>=rules.passive*60){G.pen++;G.idle=0;say(G,{k:'penalty',n:G.pen});if(G.pen>=rules.maxPen){finish(G,-1,'double disqualification');return}}}
  if(!G.sudden&&--G.clock<=0&&!G.first){const [a,b]=G.score;G.clock=0;if(a!==b)finish(G,a>b?0:1,'points');else if(a===0||G.adv<0){G.sudden=true;say(G,{k:'sudden'});halt(G,'sudden')}else finish(G,G.adv,'first-point advantage')}}
-return{trig:{sin,cos,atan2,hypot},K,MAT,STANCE,OWN,LEAN,reach,exposed,heavy,LOCK,canSave,canCounter,saveCost,LINK,COST,TIRED,MV,ATK,RULE,FOOT,create,step,act,open,canLink,linkNow,need,gap,dist,free,live}})();
+return{trig:{sin,cos,atan2,hypot},K,MAT,STANCE,OWN,LEAN,reach,exposed,heavy,forward,LOCK,canSave,canCounter,saveCost,LINK,COST,TIRED,MV,ATK,RULE,FOOT,create,step,act,open,canLink,linkNow,need,gap,dist,free,live}})();
 if(typeof module!=='undefined')module.exports=Bout;

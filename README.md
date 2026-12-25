@@ -34,6 +34,12 @@ Easy, Normal, Hard or Expert, picked in the menu. It changes how fast a rival re
 
 Auto, Light or High, on the button next to Play a friend. Auto uses simpler fighters and shadows on phones, lowers the sharpness if frames run late, and starts in Light next time if that wasn't enough. After a match the menu shows the frame rate, the script time per frame and the graphics chip.
 
+## Playing a friend
+
+Either phone can hold the room: if the page that made it is closed, whoever opens the link next takes it over. Both pages have to be on the screen for a match to start. The lobby says which problem it is: the friend's page is asleep, the two networks won't connect, or the matchmaking service can't be reached.
+
+Phones connect straight to each other. Some networks, mobile data above all, don't allow that, and then the presses need a relay (a TURN server). PeerJS no longer runs a free one, so there is none at the moment: add one to `RELAY` at the top of `js/link.js`.
+
 ## Putting it online
 
 It is a plain web page with nothing to build. In the repository's Settings, open Pages, choose "Deploy from a branch", then the branch and the `/ (root)` folder.
@@ -57,4 +63,5 @@ The two phones connect directly to each other (WebRTC). The free PeerJS service 
     node tests/duel.test.js
     npm i --no-save playwright peer
     node tests/touch.test.js land a      # land or turned, a or b
+    node tests/rooms.test.js             # links opened twice, in the wrong order, or by a phone that slept
     node tests/online.test.js 60 5       # lag in ms, percent of packets lost
