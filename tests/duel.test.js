@@ -16,6 +16,13 @@ for(const [n,o] of Object.entries({'good Wi-Fi':{lag:1,jit:1,loss:0},'mobile dat
  for(let q=1;q<=12;q++){const m=match(q*37,o),[a,b]=m.d;same=same&&D.mark(a.C)===D.mark(b.C);evs=evs&&JSON.stringify(m.ev[0])===JSON.stringify(m.ev[1])&&m.ev[0].length>5;badm=badm||a.bad||b.bad;over+=!!(a.C.over&&b.C.over);deep=Math.max(deep,m.deep);stuck+=m.stuck;frames+=a.now;
   const [g,h]=m.G;views=views&&m.agree&&g.score[0]===h.score[1]&&g.score[1]===h.score[0]&&g.log.length===h.log.length&&(!g.over||g.over.w<0||g.over.w===1-h.over.w)}
  ok(`${n}: same match on both phones, ${over} of 12 finished, guessed up to ${deep} frames, waited ${(100*stuck/frames).toFixed(1)}%`+(same&&evs&&views&&!badm?"":` [same ${same} events ${evs} views ${views} desync ${badm}]`),same&&evs&&views&&!badm&&over===12)}
+// what is shown at once: every touch exactly once on each phone, wrong ones taken back, and shown before the other phone has confirmed it
+for(const [n,lag] of [['50 ms',3],['130 ms',8]]){let sure=0,shown=0,undone=0,first=0,off=0;for(let q=1;q<=10;q++){const r=rng(q*53),d=[0,1].map(me=>D.create({me,id:7,sides:[{who:'jell',sc:1},{who:'vj',sc:.95}],delay:D.hold(lag*33)})),pl=[player(rng(q+5)),player(rng(q+77))],wire=[],c=[0,0],v=[0,0];
+ for(let t=0;t<14000&&!(d[0].C.over&&d[1].C.over);t++){for(let i=wire.length-1;i>=0;i--)if(wire[i].at<=t){const w=wire.splice(i,1)[0];d[w.to].take(w.p)}
+  for(const i of [0,1]){const x=d[i];if(!x.C.over&&!x.early()){const w=x.stuck()?0:pl[i](x),was=x.C.log.length,ev=x.tick(w).filter(e=>e.k==='point').length;c[i]+=ev;sure+=ev;for(const e of x.news){if(e.k==='point'){shown++;v[i]++;if(x.C.log.length<v[i])first++}if(e.k==='undo'&&e.was==='point'){undone++;v[i]--}}}
+   if(r()>.05)wire.push({at:t+lag+(r()*3|0),to:1-i,p:JSON.parse(JSON.stringify(x.packet()))})}}
+ for(const i of [0,1])if(c[i]!==v[i])off++}
+ ok(`${n} away: ${sure} touches, ${first} shown before they were confirmed, ${undone} taken back, none missing or doubled`+(off?` [${off} wrong]`:''),!off&&first>sure*.7&&undone<sure*.05)}
 {const [a,b]=match(5,{}).d;const c=D.create({me:0,id:1,sides:[{who:'jell',sc:1},{who:'vj',sc:1}],delay:2});c.take({m:1,s:2,i:[999],k:1,f:1,v:0,c:[0,0]});c.take({m:1,s:2,i:'x'});c.take({m:2,s:2,i:[1],k:3});c.take({});ok('nonsense from the other side is ignored',c.packet().k===2)}
 {const mk=me=>D.create({me,id:1,sides:[{who:'jell',sc:1},{who:'vj',sc:me?1:1.01}],delay:2}),a=mk(0),b=mk(1);for(let i=0;i<200;i++){a.tick(1);b.tick(1);a.take(b.packet());b.take(a.packet())}ok('two matches that differ are noticed on both sides',a.bad&&b.bad)}
 console.log(bad?bad+' failed':'all duel tests pass');process.exit(bad?1:0);

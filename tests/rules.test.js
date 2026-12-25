@@ -31,7 +31,8 @@ G=at(1.7);tap(G,1);run(G,3);B.act(G,0,'abot');run(G,20);const st=G.f[0].st;B.act
 const score=(g,i)=>{g.phase='fight';g.end=null;g.f.forEach((f,k)=>Object.assign(f,{act:'idle',t:0,x:k?.85:-.85,z:0,buf:null,hit:false,st:100,cap:100}));B.act(g,i,'abot');run(g,100)};
 G=at(1.7);G.score=[4,3];G.adv=1;score(G,0);ok('fifth point ends the match at once',G.phase==='over'&&G.over.w===0&&G.score[0]===5&&G.clock>0);
 G=at(1.7);G.score=[3,2];G.adv=0;score(G,0);ok('fourth point does not',G.phase!=='over'&&G.score[0]===4);
-G=at(1.6);G.score=[4,4];G.adv=1;B.act(G,0,'abot');B.act(G,1,'abot');run(G,100);ok('double hit at 4-4: first scorer wins',G.over?.w===1);
+G=at(1.6);G.score=[4,4];G.adv=1;B.act(G,0,'abot');B.act(G,1,'abot');run(G,100);ok('double hit at 4-4: no point, the match goes on',!G.over&&G.score.join()==='4,4'&&G.phase==='fight');
+G=at(1.6);G.sudden=true;G.score=[2,2];B.act(G,0,'abot');B.act(G,1,'abot');run(G,100);ok('nor does it end sudden death',!G.over&&G.score.join()==='2,2');
 G=at(1.75);B.act(G,0,'abot');run(G,45,(g,k)=>{if(k===8)B.act(g,1,'backstep')});ok('a backstep that makes them miss opens a counter',B.canCounter(G,1)||G.f[1].ctr>0);
 G=at(1.75);B.act(G,0,'abot');s=run(G,70,(g,k)=>{if(k===8)B.act(g,1,'backstep');if(k===22)B.act(g,1,'longjump')});ok('and the counter reaches them',G.score[1]===1);
 G=at(1.7);G.f[0].st=5;G.f[0].cap=5;G.f[1].wantBlock=true;B.act(G,1,'block');run(G,3);B.act(G,0,'abot');run(G,34);tap(G,0);ok('no stamina: no recovery',G.f[0].act==='bounce');
@@ -43,7 +44,7 @@ G=at(1.7);G.f[1].wantBlock=true;B.act(G,1,'block');run(G,60,(g,k)=>{if(!k)B.act(
 {const g=at(3);const S=[];for(let k=0;k<4;k++){B.act(g,0,'abot');S.push(g.f[0].S);run(g,70)}ok('abot again and again starts slower ('+S.join()+')',S[1]>S[0]&&S[2]>S[1]);B.act(g,0,'dukot');run(g,110);g.f[0].st=g.f[0].cap=100;B.act(g,0,'abot');ok('mixing in another strike resets it',g.f[0].S===S[0])}
 {const g=at(3);B.act(g,0,'abot');run(g,280);B.act(g,0,'abot');ok('so does waiting',g.f[0].S===B.MV.abot.s)}
 {const g=at(3);B.act(g,0,'abot');run(g,3);B.act(g,0,'dukot',{swap:true});ok('abot a moment before down is still dukot, paid once ('+(100-g.f[0].st)+')',g.f[0].act==='dukot'&&100-g.f[0].st<12)}
-G=at(1.6);B.act(G,0,'abot');B.act(G,1,'abot');run(G,25);ok('simultaneous abot is a double hit, no first point',G.score.join()==='1,1'&&G.adv===-1);
+G=at(1.6);B.act(G,0,'abot');B.act(G,1,'abot');run(G,25);ok('simultaneous abot is walang malinaw: no point to anyone, and back to the lines',G.score.join()==='0,0'&&G.adv===-1&&G.phase==='halt'&&G.log[0].by===2);
 {const g=at(2.3);B.act(g,0,'skip');let up=-1;const x=g.f[0].x;run(g,40,(g,i)=>{if(i===6){g.f[0].wantBlock=true;B.act(g,0,'block')}if(up<0&&g.f[0].act==='block')up=i});ok('skip block: slides in as far as a skip ('+(g.f[0].x-x).toFixed(2)+' m) and holds the guard',g.f[0].act==='block'&&g.f[0].x-x>.45*B.K&&g.f[0].x-x<.62*B.K)}
 {const hit=(m,w)=>{const g=at(1.75);g.f[0].wantBlock=true;B.act(g,0,'skip');const k=run(g,80,(g,i)=>{if(i===6)B.act(g,0,'block');if(i===w)B.act(g,1,m)});return{k,g}};const a=hit('abot',6),d=hit('dukot',6);ok('skip block stops an abot and opens the counter',a.k.includes('clash')&&a.g.score[1]===0);ok('dukot still goes under a skip block',d.g.score[1]===1)}
 {const g=at(1.75);g.f[0].wantBlock=true;B.act(g,0,'skip');run(g,7);B.act(g,0,'block');const need=[];for(let i=0;i<9;i++){B.step(g);need.push(g.f[0].t)}const s=at(1.75);ok('skip and block cost 11 stamina',Math.abs(100-g.f[0].st-11)<1.6)}

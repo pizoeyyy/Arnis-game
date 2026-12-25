@@ -26,6 +26,10 @@ Abot goes in under a bagsak. Kamay takes the hand an abot brings, if it is throw
 
 The head pulls away first and most of the ground is covered in the first few frames. The first of the two back taps already counts as the start of the step. Stepping as a longjump's dash begins makes it fall short; an abot has to be read beforehand; an extended longjump follows. Block can be added during the step.
 
+## Walang malinaw
+
+When both strikes land together nobody scores. Both go back to their lines and fight on.
+
 ## Block
 
 Up in 3 frames. If nothing hits it, it needs 20 frames (a third of a second) before it can go up again, so blocking every feint leaves a gap for the real strike. A block that stopped something is ready again at once.
@@ -45,6 +49,8 @@ Easy, Normal, Hard or Expert, picked in the menu. It changes how fast a rival re
 Auto, Light or High, on the button next to Play a friend. Auto uses simpler fighters and shadows on phones, lowers the sharpness if frames run late, and starts in Light next time if that wasn't enough. After a match the menu shows the frame rate, the script time per frame and the graphics chip.
 
 ## Playing a friend
+
+Presses go straight from phone to phone. Each phone guesses the frames it hasn't heard about yet and shows hits at once; only the score waits for both to agree, and a wrong guess is taken back. Your own press acts after 1 frame, or 2 to 3 on a slow line.
 
 Either phone can hold the room: if the page that made it is closed, whoever opens the link next takes it over. Both pages have to be on the screen for a match to start. The lobby says which problem it is: the friend's page is asleep, the two networks won't connect, or the matchmaking service can't be reached.
 

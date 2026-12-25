@@ -166,10 +166,11 @@ function step(G,rules=RULE){G.frame++;G.pt++;G.ev.length=0;
   if(f.act==='kamay'&&!op&&!guard){f.slip=12;say(G,{k:'slip',by:i});continue}
   if(guard){o.met=true;const sg=o.skip,bk=o.back;o.st=Math.max(0,o.st-({longjump:8,extended:10,kamay:2}[f.act]||4)*blkC(o));const big=f.act==='longjump'||f.act==='extended';o.ctr=CTR;say(G,{k:'clash',by:i,m:f.act,sg,bk});f.bm=f.act;set(f,'bounce');if(big){set(o,'stun')}else{o.t=99;o.bt=Math.max(o.bt,8)}continue}
   if(!G.first)G.first={by:i,m:f.act,at:m.at,vs:o.act,n:0,d:false,str:[...f.used],cnt:f.cnt,skip:f.skip,dry:o.act==='block'&&o.st<=0};else{G.first.d=true;G.first.m2=f.act}}
- if(G.first){if(G.first.n++>=2){const h=G.first;G.first=null;const who=h.d?[0,1]:[h.by];if(!h.d||rules.dbl!==false)for(const w of who)G.score[w]++;if(G.adv<0&&!h.d&&G.score[0]+G.score[1]===1)G.adv=h.by;
+ if(G.first){if(G.first.n++>=2){const h=G.first;G.first=null;if(!h.d)G.score[h.by]++; // both land: walang malinaw, nobody scores
+   if(G.adv<0&&!h.d&&G.score[0]+G.score[1]===1)G.adv=h.by;
    say(G,{k:'point',...h});G.log.push({by:h.d?2:h.by,m:h.m,m2:h.m2,vs:h.vs,str:h.str,cnt:h.cnt,skip:h.skip,sec:Math.ceil(G.clock/60),score:[...G.score]});halt(G,'point');
    if(G.sudden&&G.score[0]!==G.score[1])G.end=[G.score[0]>G.score[1]?0:1,'sudden death'];
-   else if(Math.max(...G.score)>=rules.win){const [a,b]=G.score;if(a!==b)G.end=[a>b?0:1,'points'];else if(G.adv>=0)G.end=[G.adv,'first-point advantage'];else G.sudden=true}return}}
+   else if(Math.max(...G.score)>=rules.win){G.end=[G.score[0]>G.score[1]?0:1,'points']}return}}
  // finishing a move, and moves waiting in the buffer
  for(const i of [0,1]){const f=F[i];
   // block already held down while skipping: the guard goes in with them

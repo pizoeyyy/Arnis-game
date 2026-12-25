@@ -4,8 +4,12 @@
 const Duel=(()=>{
 const B=typeof Bout!=='undefined'?Bout:require('./bout.js');
 const ACT=['','kamay','abot','dukot','longjump','bagsak','block','backstep','skip','up','down','kamay+','dukot+','abot+','extended','extended+'];
-const AHEAD=10,CHECK=60; // most frames we guess ahead; how often both sides compare notes
+const AHEAD=15,CHECK=60; // most frames we guess ahead; how often both sides compare notes
 const NONE=1,pack=(walk,held,a)=>(walk+1)|(held?4:0)|a<<3,valid=n=>Number.isInteger(n)&&n>=0&&(n&3)<3&&n>>3<ACT.length;
+// frames to hold a press back before it acts, from the round trip in ms. Less feels quicker; more means the rival's moves appear with fewer frames missing
+const hold=rtt=>rtt<160?1:rtt<260?2:3;
+// what may be shown the moment the guess says so, and how many frames off it may be and still count as the same one
+const SOON=['point','clash','palo','counter','slip','miss','save','stale','link','tired','fwd','empty'],NEAR=12;
 const guess=n=>n&7; // keep walking or blocking, press nothing new
 function press(G,i,n){const f=G.f[i],a=ACT[n>>3];f.walk=(n&3)-1;f.wantBlock=!!(n&4);if(!a)return;
  if(a==='up'||a==='down')B.act(G,i,'sidestep',{side:(a==='up'?-1:1)});else if(a.endsWith('+'))B.act(G,i,a.slice(0,-1),{swap:true});else B.act(G,i,a)}
@@ -14,8 +18,10 @@ const mark=G=>{const s=JSON.stringify([G.f,G.score,G.clock,G.phase,G.pt]);let h=
 // me: 0 for the one who made the room, 1 for the guest. sides: what Bout.create takes for each. delay: frames between a press and its effect, the same on both phones.
 function create({me,id,sides,delay}){
  const C=B.create({a:sides[0],b:sides[1]}),mine=Array(delay).fill(NONE),his=Array(delay).fill(NONE),queue=[],marks={},theirs={};
- let S=copy(C),now=0,known=0,acked=delay,rf=0,lead=0,rlead=0,since=0,lastHit=-99,bad=false,logged=0;
- const D={me,id,held:false,get S(){return S},get C(){return C},get now(){return now},get bad(){return bad},get guessed(){return now-known},
+ let S=copy(C),now=0,known=0,acked=delay,rf=0,lead=0,rlead=0,since=0,lastHit=-99,bad=false,logged=0,soon=[];
+ const kin=(e,f,free)=>{let b=null;for(const p of soon)if(p.id===e.k+e.by+(e.k==='palo'?e.n:'')&&!(free&&p.used)&&Math.abs(p.f-f)<=NEAR&&(!b||Math.abs(p.f-f)<Math.abs(b.f-f)))b=p;return b};
+ const D={me,id,held:false,news:[], // news: what to show this frame. Hits are in it as soon as they are guessed, and once only; {k:'undo'} takes a wrong one back
+  get S(){return S},get C(){return C},get now(){return now},get bad(){return bad},get guessed(){return now-known},
   push(a){if(queue.length<4)queue.push(ACT.indexOf(a));if(a==='abot'||a==='bagsak')lastHit=now;return true},
   fresh:()=>now-lastHit<=delay+11, // a strike that a flick or an arrow can still turn into another
   // running ahead of the other phone: wait one frame so both share the lag evenly
@@ -23,9 +29,12 @@ function create({me,id,sides,delay}){
   stuck:()=>now-his.length>=AHEAD,
   // one frame. Returns what is now certain to have happened.
   tick(walk){if(!D.stuck()){mine[now+delay]=pack(walk,D.held,queue.shift()||0);now++;since++;lead+=(now-rf-lead)*.1}
-   const ev=[],n=C.over?known:Math.min(now,his.length);
-   while(known<n&&!C.over){const ex=C.f.map(B.exposed);press(C,0,(me?his:mine)[known]);press(C,1,(me?mine:his)[known]);B.step(C);known++;for(const e of C.ev)ev.push({...e,pun:e.k==='point'&&!e.d&&ex[1-e.by]});if(known%CHECK===0){marks[known]=mark(C);compare(known)}}
-   S=copy(C);const last=guess(his[his.length-1]);for(let k=known;k<now;k++){const h=k<his.length?his[k]:last;press(S,0,me?h:mine[k]);press(S,1,me?mine[k]:h);B.step(S)}
+   const ev=[],news=D.news=[],n=C.over?known:Math.min(now,his.length);
+   while(known<n&&!C.over){const ex=C.f.map(B.exposed);press(C,0,(me?his:mine)[known]);press(C,1,(me?mine:his)[known]);B.step(C);known++;for(const e of C.ev){const q={...e,pun:e.k==='point'&&!e.d&&ex[1-e.by]},p=kin(e,known);ev.push(q);if(p)soon.splice(soon.indexOf(p),1);else news.push(q)}if(known%CHECK===0){marks[known]=mark(C);compare(known)}}
+   for(const p of soon)p.used=false;
+   S=copy(C);const last=guess(his[his.length-1]);for(let k=known;k<now;k++){const h=k<his.length?his[k]:last;const ex=S.f.map(B.exposed);press(S,0,me?h:mine[k]);press(S,1,me?mine[k]:h);B.step(S);
+    for(const e of S.ev)if(SOON.includes(e.k)){let p=kin(e,k+1,true);if(!p){p={id:e.k+e.by+(e.k==='palo'?e.n:''),k:e.k,by:e.by,f:k+1};soon.push(p);news.push({...e,pun:e.k==='point'&&!e.d&&ex[1-e.by],last:!!S.end})}p.used=true}}
+   for(let k=soon.length-1;k>=0;k--)if(!soon[k].used){const p=soon.splice(k,1)[0];if(p.k==='point'||p.k==='clash')news.unshift({k:'undo',by:p.by,was:p.k})}
    return ev},
   // every packet repeats all presses the other side hasn't confirmed, so a lost one costs nothing
   packet(){const c=known-known%CHECK;return{t:'i',m:id,s:acked,i:mine.slice(acked,acked+90),k:his.length,f:now,v:Math.round(lead*10)/10,c:[c,marks[c]||0]}},
@@ -37,10 +46,11 @@ function create({me,id,sides,delay}){
    for(const k of ['frame','clock','idle','phase','pt','sudden','why','clinch','rally'])G[k]=S[k];if(S.over&&!C.over)G.phase='halt'; // a winning touch is only a guess until both sides have it
    G.first=S.first&&by(S.first);
    const two=a=>me?[a[1],a[0]]:[...a];G.score=two(C.score);G.adv=w(C.adv);G.end=C.end&&[w(C.end[0]),C.end[1]];G.over=C.over&&{...C.over,w:w(C.over.w)};
-   for(;logged<C.log.length;logged++){const l=C.log[logged];G.log.push({...l,by:w(l.by),score:two(l.score),m:l.m,m2:l.m2})}
+   // the log runs along with the guess, so whoever was hit reacts at once; an entry that stays the same stays the same object
+   for(let k=logged;k<S.log.length;k++){const l={...S.log[k],by:w(S.log[k].by),score:two(S.log[k].score)},o=G.log[k];if(o&&o.by===l.by&&o.m===l.m)Object.assign(o,l);else G.log[k]=l}G.log.length=S.log.length;logged=C.log.length;
    return by}};
  const PI=Math.PI,compare=n=>{if(n in marks&&n in theirs&&marks[n]!==theirs[n])bad=true};
  return D}
-return{create,ACT,pack,press,copy,mark,AHEAD}})();
+return{create,hold,ACT,pack,press,copy,mark,AHEAD}})();
 if(typeof window!=='undefined')window.Duel=Duel;
 if(typeof module!=='undefined')module.exports=Duel;
