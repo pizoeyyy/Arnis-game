@@ -15,6 +15,10 @@ A 3D arnis sparring game for phones, played in the browser. First to five touche
 | Skip | → → then Bagsak, Longjump or Block | same |
 | Backstep, sidestep | ← ←, ↑ ↑ or ↓ ↓ | same |
 
+## Difficulty
+
+Easy, Normal, Hard or Expert, picked in the menu. It changes how fast a rival reacts and how well they read you. It never changes their speed, reach or stamina, and it doesn't apply to matches by link.
+
 ## Putting it online
 
 It is a plain web page with nothing to build. In the repository's Settings, open Pages, choose "Deploy from a branch", then the branch and the `/ (root)` folder.

@@ -12,6 +12,9 @@ const LIST=[
 const pick=(w,r)=>{let t=0;for(const k in w)t+=w[k];r*=t;for(const k in w)if((r-=w[k])<0)return k;return Object.keys(w)[0]};
 // save: how often they pull back into a block after being stopped. ctr: how often they take the counter.
 // pun: how often they walk into a miss and take the point while you’re exposed. choke: falls apart when ahead.
+// Difficulty changes the head, never the body: same speed, reach and stamina, and still the same person. k scales what they get right; more moves it that far toward perfect.
+const LEVELS=[{id:'easy',n:'Easy',e:'Slow to react, and forgives most misses.',react:10,k:.3},{id:'normal',n:'Normal',e:'As they really fight.',react:0},{id:'hard',n:'Hard',e:'Reacts sooner, reads your habits, punishes misses.',react:-2,more:.35},{id:'expert',n:'Expert',e:'Rarely fooled. Repeat yourself and you lose the point.',react:-4,more:.7}];
+function level(p,id){const l=LEVELS.find(x=>x.id===id)||LEVELS[1],q={...p,react:Math.max(Math.min(p.react,10),p.react+l.react)};for(const n of ['def','save','ctr','hand','read','pun','link'])q[n]=l.k?p[n]*l.k:l.more?p[n]+(Math.max(p[n],{hand:.35,link:.7}[n]||.97)-p[n])*l.more:p[n];q.rate=p.rate*(l.k?.6:1+(l.more||0)*.35);if(l.more>.5)q.choke=0;return q}
 function brain(P0,rnd=Math.random){const cold={...P0,react:P0.react+7,def:P0.def*.6,rate:P0.rate*.7,ctr:P0.ctr*.5};let p=P0;const A=Bout,B={hist:[],cool:20,seen:-1,plan:null,guard:0,goal:p.gap,fakes:[],habit:[],yp:'idle',when:0,save:0,ctr:0};
  return(G,i)=>{const me=G.f[i],you=G.f[1-i],H=B.hist;p=P0.choke&&G.score[i]>=2&&G.score[i]>G.score[1-i]?cold:P0;H.push({act:you.act,t:you.t,id:G.frame-you.t,open:A.open(you),S:you.S,skip:you.skip});if(H.length>40)H.shift();
   for(const e of G.ev){if(e.k==='go'){B.cool=30+rnd()*60;B.guard=B.save=B.ctr=0;B.plan=null;me.wantBlock=false}
@@ -59,5 +62,5 @@ function brain(P0,rnd=Math.random){const cold={...P0,react:P0.react+7,def:P0.def
   if(know&&(top==='abot'||top==='kamay'||top==='dukot')&&B.goal<2.15)B.goal=2.15+rnd()*.2;
   // one decision, one walk: they set off only when it's worth a step, take whole steps, and stand a moment before changing their mind
   {const off=d-B.goal,want=off>.16?1:off<-.2&&edge>.5?-1:0,w=B.wk||0;B.wt=(B.wt||0)-1;if(w&&(w>0?off<.03:off>-.05||edge<=.5)&&B.wt<=0){B.wk=0;B.wt=9}else if(!w&&want&&B.wt<=0){B.wk=want;B.wt=12}else if(w&&want===-w&&B.wt<=0){B.wk=0;B.wt=5}me.walk=B.wk||0}}}
-return{LIST,brain}})();
+return{LIST,LEVELS,level,brain}})();
 if(typeof module!=='undefined')module.exports=Rivals;

@@ -9,4 +9,10 @@ const mesh=(g,m,o={})=>{const q=new THREE.Mesh(g,m);q.castShadow=!!o.c;q.receive
 function sky(){return mesh(new THREE.SphereGeometry(180,32,20),new THREE.ShaderMaterial({side:1,depthWrite:false,fog:false,vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 d;${GL}void main(){vec3 v=normalize(d);float y=max(v.y,0.);vec3 c=mix(vec3(1.,.70,.45),vec3(.96,.49,.42),smoothstep(0.,.13,y));c=mix(c,vec3(.42,.38,.58),smoothstep(.1,.38,y));c=mix(c,vec3(.13,.22,.42),smoothstep(.32,.85,y));float s=max(dot(v,normalize(vec3(-.42,.07,-1.))),0.);c+=vec3(1.,.62,.28)*(pow(s,9.)*.35+pow(s,260.)*.8);vec2 p=v.xz/(y+.16);float k=smoothstep(.5,.82,fb(p*vec2(.9,2.6)+3.))*smoothstep(.02,.16,y);c=mix(c,mix(vec3(1.,.74,.55),vec3(.55,.36,.5),smoothstep(.05,.5,y)),k*.75);gl_FragColor=vec4(c,1.);
 #include <colorspace_fragment>
 }`}))}
-return{ns,fbm,sky,FOG}})();
+// many meshes that share a material become one: list of [geometry, matrix?, extra attributes?]
+function fuse(list){const names=Object.keys(list[0][0].attributes),A={},I=[];let n=0;for(const k of names)A[k]=[];
+ for(const [g,mt] of list){const N=g.attributes.position.count,v=new THREE.Vector3(),nm=mt&&new THREE.Matrix3().getNormalMatrix(mt);
+  for(const k of names){const a=g.attributes[k],o=A[k];if(mt&&(k==='position'||k==='normal'))for(let i=0;i<N;i++){v.fromBufferAttribute(a,i);k==='normal'?v.applyMatrix3(nm).normalize():v.applyMatrix4(mt);o.push(v.x,v.y,v.z)}else for(let i=0;i<a.array.length;i++)o.push(a.array[i])}
+  if(g.index)for(const i of g.index.array)I.push(i+n);else for(let i=0;i<N;i++)I.push(i+n);n+=N}
+ const G=new THREE.BufferGeometry();G.setIndex(I);for(const k of names){const a=list[0][0].attributes[k];G.setAttribute(k,new THREE.BufferAttribute(new a.array.constructor(A[k]),a.itemSize))}return G}
+return{ns,fbm,sky,FOG,fuse}})();
