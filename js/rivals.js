@@ -30,7 +30,7 @@ function brain(P0,rnd=Math.random){const cold={...P0,react:P0.react+7,def:P0.def
   if(B.save>0&&--B.save<=0){B.save=0;if(go('block')){B.guard=14+rnd()*10;return}}
   if(B.ctr>0&&--B.ctr<=0){B.ctr=0;const q=at(p.react*.6);B.guard=0;me.wantBlock=false;if(q.act==='block'&&rnd()<p.read+.15&&d<1.78)go('dukot');else if(q.act!=='block'||rnd()<.4)go('longjump');B.cool=50+rnd()*50;return}
   if(me.act==='skip'){me.walk=0;if(!B.plan||me.t<B.when)return;const q=at(p.react*.55);if(B.plan==='guard'){B.plan=null;B.guard=16+rnd()*16;me.wantBlock=true;go('block');return}if(q.act==='bagsak'&&rnd()<p.read){B.plan=null;return}go(B.plan==='abot'?'abot':'longjump');B.plan=null;return}
-  if(me.act==='lunge'){me.walk=0;if(!B.plan)return;const q=at(p.react*.55); // already waiting for your answer, so they see it sooner
+  if(me.act==='lunge'){me.walk=0;if(me.t===24)B.bait=you.act==='block'&&rnd()<p.read*.8;if(!B.plan)return;const q=at(p.react*.55); // already waiting for your answer, so they see it sooner
    if(me.t>=8&&rnd()<p.read){if(q.open&&d<1.9){go('kamay');B.plan=null;return}if(q.act==='block'&&d<1.78){go('dukot');B.plan=null;return}if(q.act==='bagsak'){B.plan=null;B.cool=60;return}if((q.act==='backstep'||q.act==='sidestep')&&B.plan!=='jump'&&me.t>=12&&rnd()<.5){go('longjump');B.plan=null;return}}
    if(B.plan==='jump'&&me.t>=B.when){go('longjump');B.plan=null}return}
   if(B.guard>0){B.guard--;me.wantBlock=true;if(B.ctr>0)return;if(B.guard<=0||you.act==='bounce'){me.wantBlock=false;B.guard=0}return}
@@ -43,6 +43,8 @@ function brain(P0,rnd=Math.random){const cold={...P0,react:P0.react+7,def:P0.def
   if(me.act==='backstep'&&!B.dbl&&me.t===6&&B.bb!==G.frame-me.t){B.bb=G.frame-me.t;if(rnd()<.12+.4*p.read){B.guard=16+rnd()*14;me.wantBlock=true;go('block');return}}
   if(B.dbl>0&&--B.dbl<=0&&me.act==='backstep'&&rnd()<p.read+.2)go('backstep');
   if(me.act!=='idle')return;B.linked=0;
+  // the feint drew a block: go again while it can't come back up
+  if(B.bait){B.bait=false;if(d<far0(me,'longjump')-.05&&me.st>30){B.plan='jump';B.when=3;go('longjump');B.cool=90;return}}
   // a short strike that falls short leaves you exposed: step in and take it
   if(['abot','kamay','dukot'].includes(you.act)&&s.act===you.act&&s.id===G.frame-you.t&&B.pun!==s.id&&you.t>=you.S&&!you.hit){const R=A.MV[you.act].rc/A.K*(.45+.55*you.sc)+.05;if(d>R){B.pun=s.id;if(rnd()<p.pun){if(d<far0(me,'abot')-.02){go('abot');B.cool=60;return}if(d<far0(me,'longjump')-.05&&me.st>30){B.plan='jump';B.when=3;go('longjump');B.cool=90;return}}}}
   // a bagsak that comes down on nothing leaves you leaning in: a longjump has time to land
@@ -50,7 +52,7 @@ function brain(P0,rnd=Math.random){const cold={...P0,react:P0.react+7,def:P0.def
   // they know your abot is coming: a kamay takes the hand it brings
   if(top==='abot'&&know&&you.act==='abot'&&you.t<=5&&B.ak!==G.frame-you.t&&d<far0(you,'abot')+.05){B.ak=G.frame-you.t;if(rnd()<.1+.4*p.read){go('kamay');B.cool=50;return}}
   const fake=B.fakes.length?B.fakes.reduce((a,b)=>a+b)/B.fakes.length:.3,L=far0(you,'longjump')+.1,rch={extended:far0(you,'extended')+.1,skip:L+.35,lunge:L,longjump:L+(s.skip?.4:0),abot:far0(you,'abot')+.12,kamay:1.95,dukot:1.9}[s.act]||0;
-  if(rch&&s.id!==B.seen&&d<rch+.1){B.seen=s.id;if(rnd()<Math.min(.95,p.def*(s.act==='lunge'?1-.4*fake:1)+(sa(s.act)===top&&know?.12+.5*p.read:0))){const w={...p.d};if(me.fnt>0)w.bagsak=0;if(edge<.8){w.backstep=0;w.sidestep=(w.sidestep||0)+2}// two palos: a step back only delays it, so anyone who has learned waits behind a block or drops a bagsak into it
+  if(rch&&s.id!==B.seen&&d<rch+.1){B.seen=s.id;if(rnd()<Math.min(.95,p.def*(s.act==='lunge'?1-.4*fake:1)+(sa(s.act)===top&&know?.12+.5*p.read:0))){const w={...p.d};if(me.fnt>0)w.bagsak=0;if(me.gd>4)w.block=0;if(edge<.8){w.backstep=0;w.sidestep=(w.sidestep||0)+2}// two palos: a step back only delays it, so anyone who has learned waits behind a block or drops a bagsak into it
     if(s.act==='abot'){w.bagsak=0;w.kamay=(w.kamay||0)+2*p.read}
     if(s.act==='extended'){w.block=(w.block||1)*(1+2*p.read);w.bagsak=(w.bagsak||0)+4*p.read;w.backstep=(w.backstep||0)*(1-p.read);w.sidestep=(w.sidestep||0)*(1-.6*p.read)}
     if(s.act==='lunge'||s.act==='skip')w.kamay=(w.kamay||0)*.3;if(s.act==='dukot'){w.block=0;if(p.read>0){w.sidestep=0;w.bagsak=(w.bagsak||0)+(know&&top==='dukot'?4:1)}}else if(know&&sa(s.act)===top){w.block=(w.block||1)*4;w.kamay=0;if(top==='kamay')w.bagsak=0}const a=pick(w,rnd());

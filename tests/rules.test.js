@@ -3,7 +3,15 @@ const run=(G,n,fn)=>{const seen=[];for(let i=0;i<n;i++){fn&&fn(G,i);B.step(G);se
 const at=(d,o)=>{const G=B.create(o);G.phase='fight';G.f[0].x=-d/2*B.K;G.f[1].x=d/2*B.K;return G};
 const jump=(g,i,n=60,c=8,fn)=>run(g,n,(g,k)=>{if(k===0||k===c)B.act(g,i,'longjump');fn&&fn(g,k)});
 const tap=(g,i)=>{g.f[i].wantBlock=true;B.act(g,i,'block');g.f[i].wantBlock=false};
-let G=B.create();run(G,60*60);ok('nobody attacks for 45 s: double disqualification',G.phase==='over'&&G.over.w===-1);
+let G=B.create();G.phase='fight';run(G,60*60);ok('nobody attacks for a minute: no penalty, the match goes on',G.phase==='fight'&&!G.over&&G.score.join()==='0,0');
+// a block that met nothing can't come straight back up; one that stopped a strike, or is held, can
+{const up=g=>g.f[0].act==='block'&&g.f[0].t>=B.MV.block.s,go=(n,f)=>{const g=at(3);let on=[];run(g,n,(g,i)=>{f(g,i);on.push(up(g))});return on};
+ const first=go(6,(g,i)=>{if(!i)B.act(g,0,'block')}).indexOf(true);ok('the first block is still up in '+(first+1)+' frames',first>=0&&first<=3);
+ const on=go(600,(g,i)=>{if(i%6===0)B.act(g,0,'block')}),p=on.filter(Boolean).length/600;ok('mashing block covers only '+Math.round(p*100)+'% of the time',p<.6);
+ let gap=0,best=0;on.slice(10).forEach(u=>{gap=u?0:gap+1;best=Math.max(best,gap)});ok('and leaves gaps of '+best+' frames',best>=18&&best<=26);
+ const g=at(1.7);B.act(g,0,'block');run(g,3);B.act(g,1,'abot');run(g,20);ok('a block that stopped a strike leaves no wait',g.f[0].gd===0);
+ const c=B.COST;ok('a longjump costs more than a double backstep, even as a one-tap counter ('+c.longjump+' against '+c.backstep*2+')',c.longjump>c.backstep*2&&c.extended>c.longjump+c.lunge)}
+G=B.create();
 G=at(2.4);G.score=[1,1];G.adv=1;G.clock=1;run(G,3);ok('1-1 at time: first scorer wins',G.over?.w===1);
 G=at(1.9);G.clock=1;run(G,3);ok('0-0 at time: sudden death',G.sudden&&!G.over);run(G,1500,g=>{if(g.phase==='fight'){g.f[0].walk=1;if(B.dist(g)<1.9*B.K)B.act(g,0,'longjump')}});ok('sudden death ends on next touch',G.over?.w===0);
 G=at(1.75);B.act(G,0,'abot');run(G,24);ok('abot in reach scores',G.score.join()==='1,0'&&G.adv===0);

@@ -36,7 +36,7 @@ function create({me,id,sides,delay}){
    for(const i of [0,1]){const s=S.f[me?1-i:i],f=G.f[i];for(const k in s)if(s[k]!==undefined&&k!=='sw')f[k]=s[k];if(me){f.x=-s.x;f.z=-s.z;f.h=s.h+(i?PI:-PI)}}
    for(const k of ['frame','clock','idle','phase','pt','sudden','why','clinch','rally'])G[k]=S[k];if(S.over&&!C.over)G.phase='halt'; // a winning touch is only a guess until both sides have it
    G.first=S.first&&by(S.first);
-   const two=a=>me?[a[1],a[0]]:[...a];G.score=two(C.score);G.adv=w(C.adv);G.pen=C.pen;G.end=C.end&&[w(C.end[0]),C.end[1]];G.over=C.over&&{...C.over,w:w(C.over.w)};
+   const two=a=>me?[a[1],a[0]]:[...a];G.score=two(C.score);G.adv=w(C.adv);G.end=C.end&&[w(C.end[0]),C.end[1]];G.over=C.over&&{...C.over,w:w(C.over.w)};
    for(;logged<C.log.length;logged++){const l=C.log[logged];G.log.push({...l,by:w(l.by),score:two(l.score),m:l.m,m2:l.m2})}
    return by}};
  const PI=Math.PI,compare=n=>{if(n in marks&&n in theirs&&marks[n]!==theirs[n])bad=true};

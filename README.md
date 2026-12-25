@@ -26,7 +26,13 @@ Abot goes in under a bagsak. Kamay takes the hand an abot brings, if it is throw
 
 The head pulls away first and most of the ground is covered in the first few frames. The first of the two back taps already counts as the start of the step. Stepping as a longjump's dash begins makes it fall short; an abot has to be read beforehand; an extended longjump follows. Block can be added during the step.
 
+## Block
+
+Up in 3 frames. If nothing hits it, it needs 20 frames (a third of a second) before it can go up again, so blocking every feint leaves a gap for the real strike. A block that stopped something is ready again at once.
+
 ## Stamina
+
+A full longjump costs 21, an extended one 25, a one-tap counter 15, a backstep 7 and a double backstep 14.
 
 Below about a third of the bar a fighter is out of breath: every strike heaves back first, lands late (an abot takes 12 frames fresh, 22 when it starts, 37 on an empty bar) and takes longer to recover, and the block comes up late. Reach stays the same. Standing still brings it back.
 
