@@ -36,6 +36,8 @@ function brain(P0,rnd=Math.random){const cold={...P0,react:P0.react+7,def:P0.def
   if(B.guard>0){B.guard--;me.wantBlock=true;if(B.ctr>0)return;if(B.guard<=0||you.act==='bounce'){me.wantBlock=false;B.guard=0}return}
   // their own strings: decide once, as the attack finds nothing
   if(A.ATK.includes(me.act)&&!B.save&&!B.linked&&A.linkNow(me)&&(B.linked=1)&&rnd()<p.link/me.n){const o=A.open(you)&&d<1.9?'kamay':s.act==='block'&&d<1.78?'dukot':d<1.8?'abot':d<2.4?'longjump':null;if(o&&A.canLink(me,o)&&me.st>=A.need(me,o)+12)go(o)}
+  // some of them cover the retreat
+  if(me.act==='backstep'&&!B.dbl&&me.t===6&&B.bb!==G.frame-me.t){B.bb=G.frame-me.t;if(rnd()<.12+.4*p.read){B.guard=16+rnd()*14;me.wantBlock=true;go('block');return}}
   if(B.dbl>0&&--B.dbl<=0&&me.act==='backstep'&&rnd()<p.read+.2)go('backstep');
   if(me.act!=='idle')return;B.linked=0;
   // a short strike that falls short leaves you exposed: step in and take it

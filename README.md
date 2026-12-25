@@ -15,7 +15,12 @@ A 3D arnis sparring game for phones, played in the browser. First to five touche
 | Block | Block | O |
 | Skip | → → then Bagsak, Longjump or Block | same |
 | Backstep, sidestep | ← ←, ↑ ↑ or ↓ ↓ | same |
+| Backstep block | ← ← then Block, or hold it | ← ← then O |
 | Double backstep | ← ← ← | same |
+
+## Backstep
+
+The head pulls away first and most of the ground is covered in the first few frames. The first of the two back taps already counts as the start of the step. Stepping as a longjump's dash begins makes it fall short; an abot has to be read beforehand; an extended longjump follows. Block can be added during the step.
 
 ## Stamina
 
