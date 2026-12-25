@@ -62,11 +62,11 @@ function repeat(G,f,a){if(!STALE[a])return 0;const n=f.last===a&&G.frame-f.lastA
 function act(G,i,a,o={}){const r=act0(G,i,a,o),f=G.f[i];if(r&&f.t===0&&ATK.includes(f.act)){const k=sK(f,f.act);f.S+=k;if(f.S0)f.S0+=k}return r}
 function act0(G,i,a,o={}){const f=G.f[i];if(G.phase!=='fight')return false;
  // the strike button pressed a moment before the arrow
- if(o.swap){if(!(f.act==='abot'?f.t<=5:f.act==='bagsak'&&f.t<=6&&!f.hit)||f.n>1||f.skip||f.act===a)return false;f.st=Math.min(f.cap,f.st+f.paid);if(f.act==='abot'&&f.prev)[f.last,f.lastAt,f.rep]=f.prev;set(f,'idle')}
+ if(o.swap){if(!(f.act==='abot'?f.t<=5:f.act==='bagsak'&&f.t<=11&&!f.hit)||f.n>1||f.skip||f.act===a)return false;f.st=Math.min(f.cap,f.st+f.paid);if(f.act==='abot'&&f.prev)[f.last,f.lastAt,f.rep]=f.prev;set(f,'idle')}
  if(a==='longjump'&&canCounter(G,i)){set(f,'longjump');f.buf=null;f.commit=false;f.ctr=0;f.n=1;f.used=['longjump'];f.far=1;f.q=spd(f);pay(f,'longjump',.7);f.S=f.S0=Math.round(12/f.q);f.cnt=true;mixed(G,f,'longjump');G.rally++;say(G,{k:'counter',by:i,n:G.rally});return true}
  if(a==='longjump'&&f.ctr>0&&(f.act==='backstep'||f.act==='sidestep')){f.buf={a,o,n:14};return false}
  if(a==='block'&&canSave(G,i)){const c=saveCost(G);if(f.st<c){say(G,{k:'tired',by:i});return false}f.st-=c;set(f,'block');f.buf=null;f.bt=MV.block.tap;say(G,{k:'save',by:i});return true}
- if(canLink(f,a)){if(!linkNow(f)){if(f.t<f.S+MV[f.act].a)f.buf={a,o,n:45};return false}
+ if(canLink(f,a)){if(!linkNow(f)){const e=f.S+MV[f.act].a;if(f.t<e||(f.t>=e+lock(f)-10&&f.t<e+lock(f)))f.buf={a,o,n:45};return false}
   if(f.st<need(f,a)){f.buf=null;say(G,{k:'tired',by:i});return false}
   const n=f.n,u=[...f.used,a];set(f,a);f.buf=null;f.q=spd(f);pay(f,a,LINK[n]);f.n=n+1;f.used=u;f.far=1;mixed(G,f,a);f.S=f.S0=Math.round((MV[a].s+(a==='longjump'?5+(f.bwelo||0):0))/f.q);say(G,{k:'link',by:i,n:f.n});return true}
  const m=MV[f.act];

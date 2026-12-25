@@ -8,9 +8,9 @@ A 3D arnis sparring game for phones, played in the browser. First to five touche
 |---|---|---|
 | Longjump | Longjump twice (once is a feint) | L |
 | Bagsak | Bagsak | K |
-| Abot | → + Bagsak | → + K |
-| Kamay | ↑ + Bagsak | ↑ + K |
-| Dukot | ↓ + Bagsak | ↓ + K |
+| Abot | Bagsak, flick → | → + K |
+| Kamay | Bagsak, flick ↑ | ↑ + K |
+| Dukot | Bagsak, flick ↓ | ↓ + K |
 | Block | Block | O |
 | Skip | → → then Bagsak, Longjump or Block | same |
 | Backstep, sidestep | ← ←, ↑ ↑ or ↓ ↓ | same |
@@ -18,6 +18,10 @@ A 3D arnis sparring game for phones, played in the browser. First to five touche
 ## Difficulty
 
 Easy, Normal, Hard or Expert, picked in the menu. It changes how fast a rival reacts and how well they read you. It never changes their speed, reach or stamina, and it doesn't apply to matches by link.
+
+## Graphics
+
+Auto, Light or High, on the button next to Play a friend. Auto uses simpler fighters and shadows on phones, lowers the sharpness if frames run late, and starts in Light next time if that wasn't enough. After a match the menu shows the frame rate, the script time per frame and the graphics chip.
 
 ## Putting it online
 

@@ -17,7 +17,7 @@ function create({me,id,sides,delay}){
  let S=copy(C),now=0,known=0,acked=delay,rf=0,lead=0,rlead=0,since=0,lastHit=-99,bad=false,logged=0;
  const D={me,id,held:false,get S(){return S},get C(){return C},get now(){return now},get bad(){return bad},get guessed(){return now-known},
   push(a){if(queue.length<4)queue.push(ACT.indexOf(a));if(a==='abot'||a==='bagsak')lastHit=now;return true},
-  fresh:()=>now-lastHit<=delay+6, // a strike that an arrow can still turn into another
+  fresh:()=>now-lastHit<=delay+11, // a strike that a flick or an arrow can still turn into another
   // running ahead of the other phone: wait one frame so both share the lag evenly
   early(){if(since>=12&&(lead-rlead)/2>.75){since=0;return true}return false},
   stuck:()=>now-his.length>=AHEAD,
