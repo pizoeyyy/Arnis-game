@@ -125,7 +125,7 @@ function swing(f,t,w,step,lead,hit,thru,loop,miss,fall){const S=f.S,m=Bout.MV[f.
  return f.hit&&!f.slip?kf([...K,[S+a,hit],[S+a+7,thru,'o'],[S+a+10,thru],[S+a+18,loop],[e,B]],t,S):kf([...K,[S+1,hit],[S+a+2,miss,'o'],[S+a+9,miss],[S+a+16,fall],[e+2,B]],t,S)}
 // Everyone's own ready stance, taken from their design sheet.
 const RD={jell:P({drop:.21,lean:8,hr:[.42,1.04,.1],st:[.52,.84,-.1],cg:[.2,.12,.0],fr:[.34,0,.1],fl:[-.36,0,-.17],pl:4}),
- khelsy:P({root:.1,drop:.25,lean:22,nod:-8,hr:[.56,1.0,.1],st:[.84,.54,-.08],cg:[.21,.06,-.03],fr:[.5,0,.1],fl:[-.6,0,-.16],pl:14}),
+ khelsy:P({root:.1,drop:.25,lean:22,nod:-8,hr:[.56,1.0,.1],st:[.84,.54,-.08],cg:[.21,.06,-.03],fr:[.44,0,.1],fl:[-.5,0,-.16],pl:14}),
  cate:P({drop:.18,lean:6,hr:[.42,1.12,.1],st:[.24,.97,-.05],cg:[.19,.15,-.05],fr:[.36,0,.1],fl:[-.36,0,-.16],pl:4}),
  jello:P({root:.06,drop:.29,lean:28,nod:-12,hr:[.6,1.1,.08],st:[.86,.5,-.06],cg:[.21,.0,-.07],fr:[.48,0,.1],fl:[-.44,0,-.2],pl:6}),
  ceejay:P({root:.05,drop:.24,lean:27,nod:-12,hr:[.5,.94,.12],st:[.9,.42,-.06],cg:[.2,-.06,-.05],fr:[.36,0,.1],fl:[-.36,0,-.15],pl:46}),
@@ -175,23 +175,28 @@ function move(f,t,G,i,time,S,m){switch(f.act){
  return ready(f,G,i,time)}
 // a raised guard breathes and hunts for the strike; it isn't a statue
 function guardIdle(p,time,i){const a=time*6+i*2;p.drop+=.01*Math.sin(a);p.hr=[p.hr[0]+.012*Math.sin(a*.7),p.hr[1]+.012*Math.sin(a+1),p.hr[2]+.014*Math.cos(a*.6)];p.st=[p.st[0]+.05*Math.sin(a*.8),p.st[1],p.st[2]+.05*Math.cos(a*.7)];p.tw+=2*Math.sin(a*.5);return p}
-// Ready. Every second or so they change something: step the stance in or out, sit lower, rock back, bring the free hand up or let it swing behind. In between they bounce on it.
+// Ready. The weight comes first: it drifts slowly from one leg to the other, and hips, shoulders and hands follow it. f.wt tells the stage
+// where between the feet it should rest, and the stage keeps it there. Only now and then do they re-set the stance or move the free hand.
 const hash=(n,s)=>{const v=Math.sin(n*127.1+s*311.7)*43758.5453;return v-Math.floor(v)};
-const CG=[[0,0,0,0],[.02,.17,.0,0],[.03,-.17,.02,0],[.17,.08,-.07,0],[.0,.05,.03,0],[0,0,0,1]]; // chest, chin, belly, out in front, collar, swung behind (last one: how much)
-const beat=(n,s,W)=>{const r=k=>hash(n,s+k),d=n%2?1:-1;return{root:(r(1)-.5)*.26*W.sway**.5,w:(r(2)-.5)*.6,b:(r(3)-.52)*.5,drop:(r(4)-.62)*.15,tw:(r(5)-.5)*17,rl:d*(2+r(6)*5)*W.sway**.5,hx:(r(7)-.5)*.15,hy:(r(8)-.5)*.24,sx:(r(9)-.5)*.75,sz:(r(10)-.5)*.5,cg:CG[Math.floor(r(11)*5.99)]}};
-function ready(f,G,i,time){const br=tire(f),Y=WAY[f.who]||ID0,p=mx(B,B,0),calm=f.shot?.3:1,o=G.f[1-i],D=Math.hypot(o.x-f.x,o.z-f.z),near=1-ss(2.7,4.1,D),k=(1-br*.75)*calm*(f.wk>.02?1-.8*f.wk:1),s0=(f.who||'').length*3+i*7;
- const hp=Y.hop**.7*(1-br*.85)*calm,cc=Y.circ**.6*(1-br*.6)*calm,a=time*Y.rate+i*2.2,per=4.6/(Y.rate+.6),ph=time/per+i*.37,n=Math.floor(ph),u=E.s(C((ph-n)/.34,0,1)),A=beat(n-1,s0,Y),N=beat(n,s0,Y),l=q=>A[q]+(N[q]-A[q])*u,hopU=Math.sin(Math.PI*C((ph-n)/.34,0,1));
- p.root+=l('root')*k;p.fr=[p.fr[0]+l('w')*k*(1-.35*near),p.fr[1],p.fr[2]];p.fl=[p.fl[0]-l('b')*k,p.fl[1],p.fl[2]];p.drop+=l('drop')*k-.035*hopU*k-.02*calm*(1-br);p.tw+=l('tw')*k;p.rl+=l('rl')*k;p.hw-=l('tw')*.5*k;p.tl-=l('rl')*.6*k;p.lean+=4*near*calm;
- // the bounce: down on both feet, up on the toes
- const b1=Math.sin(a*2);p.drop+=.026*hp*b1+.006;p.sway+=.026*Y.sway**.6*k*Math.sin(a);p.tw+=3*Y.sway*calm*Math.sin(a+.6);p.rl+=2.2*Math.sin(a)*k;p.lean+=1.6*b1*hp;p.nod-=1.4*b1*hp;p.pl+=(1-br)*(6+13*hp)*(1-b1)*.5;p.pr+=(1-br)*7*hp*(1-b1)*.5;
+const CG=[[0,0,0,0],[.02,.13,.0,0],[.03,-.13,.02,0],[.12,.06,-.05,0],[.0,.05,.03,0],[0,0,0,1]]; // chest, chin, belly, out in front, collar, swung behind (last one: how much)
+const beat=(n,s)=>{const r=k=>hash(n,s+k);return{w:(r(2)-.5)*.16,b:(r(3)-.5)*.14,drop:(r(4)-.5)*.06,tw:(r(5)-.5)*8,hx:(r(7)-.5)*.08,hy:(r(8)-.5)*.13,sx:(r(9)-.5)*.4,sz:(r(10)-.5)*.26,cg:CG[Math.floor(r(11)*5.6)]}};
+const drift=a=>.55*Math.sin(a)+.3*Math.sin(a*1.73+1.3)+.15*Math.sin(a*2.9+4); // never repeats, never jerks
+function ready(f,G,i,time){const br=tire(f),Y=WAY[f.who]||ID0,p=mx(B,B,0),calm=1-.7*(f.cm||0),o=G.f[1-i],D=Math.hypot(o.x-f.x,o.z-f.z),near=1-ss(2.7,4.1,D),wk=f.wk||0,k=(1-br*.75)*calm*(1-.8*wk),s0=(f.who||'').length*3+i*7;
+ const a=time*Y.rate+i*2.2,per=9/(Y.rate+.8),ph=time/per+i*.37,n=Math.floor(ph),u=E.s(C((ph-n)/.4,0,1)),A=beat(n-1,s0),N=beat(n,s0),l=q=>(A[q]+(N[q]-A[q])*u)*k;
+ // some moments they bounce, some moments they sit still and look
+ const live=.45+.55*ss(-.35,.5,drift(time*.55+i*3)),hp=Y.hop**.6*(1-br*.85)*calm*live,cc=Y.circ**.5*(1-br*.6)*calm*(.6+.4*live),wt=drift(a*.36)*(.6+.4*Y.sway**.5)*k,b1=Math.sin(a*1.5);
+ f.wt=.5+.12*wt+.04*near;
+ // never narrower than the hips can stand on
+ p.fr=[p.fr[0]+l('w'),p.fr[1],p.fr[2]];p.fl=[p.fl[0]-l('b'),p.fl[1],p.fl[2]];{const g=.7-(p.fr[0]-p.fl[0]);if(g>0){p.fr[0]+=g*.45;p.fl[0]-=g*.55}}
+ p.drop+=l('drop')+.017*hp*b1-.004;p.tw+=l('tw')+4*wt;p.hw-=l('tw')*.4+3*wt;p.rl+=1.6*wt;p.tl-=1.2*wt;p.lean+=(2+2*wt)*near*calm+.7*b1*hp;p.nod-=.7*b1*hp+1.5*wt*near;p.pl+=(1-br)*7*hp*(1-b1)*.5;
  // the stick hand circles, and the tip runs ahead of it
- const w=a*.8;p.hr=[p.hr[0]+(.045*Math.cos(w)*cc+l('hx')*k)*(1-.4*near)+.05*near*calm,p.hr[1]+(.055*Math.sin(w)*cc+l('hy')*k)*(1-.3*near),p.hr[2]+.04*Math.sin(w*.5)*cc];p.st=[p.st[0]+.2*cc*Math.sin(w+1.3)+l('sx')*k*(1-.5*near)+.25*near*calm,p.st[1]+.06*cc*Math.sin(w*2),p.st[2]+.2*cc*Math.cos(w+1.3)+l('sz')*k*(1-.6*near)];
- {const g=j=>A.cg[j]+(N.cg[j]-A.cg[j])*u,c=Y.sway**.5*(1-br*.7)*calm,z=g(3)*k;p.cg=[p.cg[0]+g(0)*k+.016*c*Math.sin(a*.8),p.cg[1]+g(1)*k+.02*c*Math.sin(a*1.3),p.cg[2]+g(2)*k+.02*c*Math.cos(a*.7)];if(f.shot)p.cg=[p.cg[0],Math.min(p.cg[1],-.07),p.cg[2]];if(z>.01&&p.cf>.5){p.hl=[-.34+.04*Math.sin(a),1.06+.05*Math.sin(a*1.3),-.48];p.cf*=1-z}else p.hl=[p.hl[0]-.014*Math.cos(a),p.hl[1]+.02*Math.sin(a*2),p.hl[2]]}
+ const w=a*.62,cx=drift(w+1.6),cy=drift(w);p.hr=[p.hr[0]+(.03*cx*cc+l('hx'))*(1-.4*near)+.04*near*calm,p.hr[1]+(.042*cy*cc+l('hy'))*(1-.3*near)+.012*b1*hp,p.hr[2]+.025*drift(w*.6)*cc];p.st=[p.st[0]+.14*cc*drift(w+1.1)+l('sx')*(1-.5*near)+.2*near*calm,p.st[1]+.04*cc*cy,p.st[2]+.14*cc*drift(w+2.7)+l('sz')*(1-.6*near)];
+ {const g=j=>A.cg[j]+(N.cg[j]-A.cg[j])*u,c=Y.sway**.5*(1-br*.7)*calm,z=g(3)*k;p.cg=[p.cg[0]+g(0)*k+.012*c*drift(a*.5),p.cg[1]+g(1)*k+.014*c*drift(a*.6+2),p.cg[2]+g(2)*k+.012*c*drift(a*.45+4)];if(f.shot)p.cg=[p.cg[0],Math.min(p.cg[1],-.07),p.cg[2]];if(z>.01&&p.cf>.5){p.hl=[-.24+.03*drift(a*.5),1.04+.03*drift(a*.7),-.44];p.cf*=1-z}else p.hl=[p.hl[0]-.01*drift(a*.5),p.hl[1]+.014*b1*hp,p.hl[2]]}
  // they watch each other: when the other one moves, this one twitches back, sits down and gets the free hand up
- const th=(f.th||0)*(1-br*.6);if(th>.01){p.root-=.12*th;p.lean-=9*th;p.drop+=.07*th;p.rl+=5*th;p.nod+=5*th;p.hr=[p.hr[0]-.1*th,p.hr[1]+.08*th,p.hr[2]+.03*th];p.cg=[p.cg[0]+.03*th,p.cg[1]+(.16-p.cg[1])*.7*th,p.cg[2]];p.pr-=8*th}
+ const th=(f.th||0)*(1-br*.6);if(th>.01){f.wt-=.12*th;p.lean-=5*th;p.drop+=.06*th;p.rl+=2*th;p.nod+=3*th;p.hr=[p.hr[0]-.1*th,p.hr[1]+.08*th,p.hr[2]+.03*th];p.cg=[p.cg[0]+.03*th,p.cg[1]+(.16-p.cg[1])*.7*th,p.cg[2]];p.pr-=8*th}
  // heavy breathing lifts and drops the whole upper body
  if(br>0){const q=Math.sin(time*(4.6+br*2.4)+i);p.lean-=br*6*q;p.drop-=br*.026*q;p.hl[1]+=br*.02*q;p.hr[1]+=br*.035*q;p.nod+=br*5*q}
  // footwork: the foot on the mat stays where it was put while the hips travel over it, then it's picked up and placed again
- const v0=f.wk||0;if(v0>.02){const D=f.wd||1,q=f.step/.42,ft=o=>{const u=((q+o)%1+1)%1;if(u<.6)return[D*(.126-.252*u/.6),0,0];const v=(u-.6)/.4,e=v*v*(3-2*v);return[D*(-.126+.252*e),.075*Math.sin(Math.PI*v),Math.sin(Math.PI*v)*(D>0?1:-.6)]},a1=ft(0),b1=ft(.5),w=v0;p.fr=[p.fr[0]*(1-(D<0?.32:.1)*w)+a1[0]*w,p.fr[1]+a1[1]*w,p.fr[2]];p.pr+=(-18*a1[2])*w;p.fl=[p.fl[0]*(1-.42*w)+b1[0]*w,p.fl[1]+b1[1]*w,p.fl[2]];p.pl+=28*Math.max(0,b1[2])*w;const c=Math.cos(q*12.566),s=Math.sin(q*6.283);p.drop+=(.02+.02*c)*w;p.sway+=.014*s*w;p.rl+=4*s*w;p.hw+=7*s*w;p.tw-=5*s*w;p.lean+=5*D*w;p.nod-=2.4*c*w}
+ const v0=f.wk||0;if(v0>.02){const D=f.wd||1,q=f.step/.42,ft=o=>{const u=((q+o)%1+1)%1;if(u<.6)return[D*(.126-.252*u/.6),0,0];const v=(u-.6)/.4,e=v*v*(3-2*v);return[D*(-.126+.252*e),.075*Math.sin(Math.PI*v),Math.sin(Math.PI*v)*(D>0?1:-.6)]},a1=ft(0),b1=ft(.5),w=v0;p.fr=[p.fr[0]*(1-(D<0?.16:.04)*w)+a1[0]*w,p.fr[1]+a1[1]*w,p.fr[2]];p.pr+=(-18*a1[2])*w;p.fl=[p.fl[0]*(1-.2*w)+b1[0]*w,p.fl[1]+b1[1]*w,p.fl[2]];p.pl+=28*Math.max(0,b1[2])*w;const c=Math.cos(q*12.566),s=Math.sin(q*6.283);p.drop+=(.02+.02*c)*w;p.sway+=.014*s*w;p.rl+=4*s*w;p.hw+=7*s*w;p.tw-=5*s*w;p.lean+=5*D*w;p.nod-=2.4*c*w}
  return p}
 return{ID,T,RD,WN,pose,mx,tire,knock,P,KEYS}})();

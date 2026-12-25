@@ -57,6 +57,7 @@ function brain(P0,rnd=Math.random){const cold={...P0,react:P0.react+7,def:P0.def
      B.want=null;if(a==='jump'||a==='fake'){B.plan=a;B.when=rnd()<.35?13+rnd()*4:6+rnd()*3;go('longjump');B.cool=a==='fake'?70+rnd()*80:130+rnd()*120}else{go(a);B.cool=80+rnd()*80}B.goal=p.gap;return}
    B.goal=p.gap+(rnd()-.5)*.4}
   if(know&&(top==='abot'||top==='kamay'||top==='dukot')&&B.goal<2.15)B.goal=2.15+rnd()*.2;
-  me.walk=d>B.goal+.08?1:d<B.goal-.12&&edge>.5?-1:0}}
+  // one decision, one walk: they set off only when it's worth a step, take whole steps, and stand a moment before changing their mind
+  {const off=d-B.goal,want=off>.16?1:off<-.2&&edge>.5?-1:0,w=B.wk||0;B.wt=(B.wt||0)-1;if(w&&(w>0?off<.03:off>-.05||edge<=.5)&&B.wt<=0){B.wk=0;B.wt=9}else if(!w&&want&&B.wt<=0){B.wk=want;B.wt=12}else if(w&&want===-w&&B.wt<=0){B.wk=0;B.wt=5}me.walk=B.wk||0}}}
 return{LIST,brain}})();
 if(typeof module!=='undefined')module.exports=Rivals;
