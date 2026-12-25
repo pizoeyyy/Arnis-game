@@ -158,8 +158,8 @@ const Y=V(0,1,0),Q=(yaw,pitch)=>new THREE.Quaternion().setFromAxisAngle(Y,yaw).m
 function ik(a,t,l1,l2,pole){const d=t.clone().sub(a),D=Math.min(d.length(),(l1+l2)*.995);d.normalize();const b=pole.clone().addScaledVector(d,-pole.dot(d)).normalize(),x=(l1*l1-l2*l2+D*D)/(2*D),h=Math.sqrt(Math.max(0,l1*l1-x*x));return{m:a.clone().addScaledVector(d,x).addScaledVector(b,h),e:a.clone().addScaledVector(d,D),n:b.cross(d).normalize()}}
 // p: {root,drop,lean,tw,nod,hr,hl,st,fr,fl} -> joint positions in local space
 const C1=(v,a,b)=>Math.max(0,Math.min(1,(v-a)/(b-a))),RAD=Math.PI/180,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),ss=(a,b,v)=>{const t=cl((v-a)/(b-a),0,1);return t*t*(3-2*t)},ZZ=V(0,0,1);
-// lean first, toward the rival, then turn about the leaning spine
-const QT=(yaw,pitch)=>new THREE.Quaternion().setFromAxisAngle(ZZ,-pitch*RAD).multiply(new THREE.Quaternion().setFromAxisAngle(Y,yaw*RAD));
+// lean first, toward the rival, then bend to the side (+ is the stick side), then turn about the leaning spine
+const XX=V(1,0,0),QT=(yaw,pitch,roll=0)=>{const q=new THREE.Quaternion().setFromAxisAngle(ZZ,-pitch*RAD);if(roll)q.multiply(new THREE.Quaternion().setFromAxisAngle(XX,roll*RAD));return q.multiply(new THREE.Quaternion().setFromAxisAngle(Y,yaw*RAD))};
 const ry=a=>new THREE.Quaternion().setFromAxisAngle(Y,a),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const RD0={};for(const k of 'RL'){const q=REST['fa'+k][1].clone().invert().multiply(REST['ha'+k][1]);RD0[k]={dir:V(0,1,0).applyQuaternion(REST['ua'+k][1]),rel:q.invert()}}
 // the hand that holds the stick: the palm wraps the stick, and the knuckles follow the forearm as far as that allows
@@ -180,9 +180,9 @@ function elbow(a,t,s,k,qc,cc,rx,sd,mem,fix){const d=t.clone().sub(a),D=d.length(
  const o=at(f);if(mem&&!fix)mem.b=o.b.clone();return o}
 // p: {root,drop,lean,tw,nod,hr,hl,st,fr,fl} -> joint positions in local space. mem remembers the elbows from one frame to the next.
 const LK=1.085,LEG=.07;
-function solve(p,k=Cast.L.jell,cam=0,mem=null,fix=false){const B=k.b,W=B.chest[2]*1.02,HW=B.pelvis[2],r=RAD,o={},tw=cl(p.tw,-52,80),lean=cl(p.lean,-34,64),hip=V(p.root*.72+p.sway,.95+LEG-p.drop,0),qp=QT(tw*.5,lean*.35),qs=QT(tw*.75,lean*.7),qc=QT(tw,lean),T=(b,x,y,z,q)=>b.clone().add(V(x,y,z).applyQuaternion(q));
+function solve(p,k=Cast.L.jell,cam=0,mem=null,fix=false){const B=k.b,W=B.chest[2]*1.02,HW=B.pelvis[2],r=RAD,o={},tw=cl(p.tw,-52,80),lean=cl(p.lean,-34,64),hip=V(p.root*.72+p.sway,.95+LEG-p.drop,0),rl=cl(p.rl||0,-26,26),hw=cl(p.hw||0,-38,38),qp=QT(tw*.5+hw,lean*.35,-rl*.35),qs=QT(tw*.75+hw*.45,lean*.72,rl*.45),qc=QT(tw,lean,rl),T=(b,x,y,z,q)=>b.clone().add(V(x,y,z).applyQuaternion(q));
  // the head can only turn and tip so far from the chest it sits on
- const qh=QT(cl(tw*.2-cam*(cam>0?46:32),tw-66,tw+66),cl(lean*.25+p.nod,lean-46,lean+32)),qn=qc.clone().slerp(qh,.5);
+ const qh=QT(cl(tw*.2-cam*(cam>0?46:32),tw-61,tw+61),cl(lean*.25+p.nod,lean-46,lean+32),cl(rl*.25+(p.tl||0),-32,32)),qn=qc.clone().slerp(qh,.5);
  const w=T(hip,0,.13,0,qp),c=T(w,0,.22,0,qs),nk=T(c,0,.13,0,qc),h=T(nk,0,.11,0,qn);Object.assign(o,{hip,w,c,h,nk,qp,qs,qc,qh,qn,head:T(h,.03,.12,0,qh)});o.sd=V(...p.st).normalize();
  const MX=UA+FA,ic=qc.clone().invert(),rx=[.165*B.chest[0],.19*W],hc=T(h,.0,.1,0,qh);
  for(const [k,s] of [['R',1],['L',-1]]){const sh=T(c,0,.12,.185*s*W,qc),t=V(...(k==='R'?p.hr:p.hl)).add(V(p.root*.8+p.sway,LEG-p.drop*.8,0));if(s<0&&p.cf>0)t.lerp(T(c,p.cg[0]*(.35+.65*B.chest[0]),p.cg[1],p.cg[2],qc),p.cf);
@@ -193,7 +193,7 @@ function solve(p,k=Cast.L.jell,cam=0,mem=null,fix=false){const B=k.b,W=B.chest[2
   // the elbow never folds shut or locks dead straight
   const d=t.clone().sub(sh);let l=d.length();d.normalize();const k0=.93*MX,k1=.996*MX;if(l>k0)l=k1-(k1-k0)*Math.exp(-(l-k0)/(k1-k0));l=Math.max(.2,l);
   // an arm swings only so fast: a hand that has to get from behind the hip to the front goes round, over a few frames
-  const me=mem?(mem[k]||(mem[k]={})):null;if(me){if(me.d&&!fix){const mv=(k==='R'?.72:.5)*(mem.fr??1),an=me.d.angleTo(d);if(an>mv){let x=me.d.clone().cross(d);if(x.lengthSq()<1e-4)x=V(0,0,-s);x.normalize();if(an>2.2){const out=V(0,.2,s).applyQuaternion(qc),z=me.d.clone().cross(out);if(z.lengthSq()>.01)x.lerp(z.normalize(),C1(an,2.2,2.9)).normalize()}d.copy(me.d).applyAxisAngle(x,mv);const q=me.l+(l-me.l)*Math.min(1,mv/an);l=Math.max(.24,q)}}if(!fix){me.d=d.clone();me.l=l}}
+  const me=mem?(mem[k]||(mem[k]={})):null;if(me){if(me.d&&!fix){const mv=(k==='R'?.62:.46)*(mem.fr??1),an=me.d.angleTo(d);if(an>mv){let x=me.d.clone().cross(d);if(x.lengthSq()<1e-4)x=V(0,0,-s);x.normalize();if(an>2.2){const out=V(0,.2,s).applyQuaternion(qc),z=me.d.clone().cross(out);if(z.lengthSq()>.01)x.lerp(z.normalize(),C1(an,2.2,2.9)).normalize()}d.copy(me.d).applyAxisAngle(x,mv);const q=me.l+(l-me.l)*Math.min(1,mv/an);l=Math.max(.24,q)}}if(!fix){me.d=d.clone();me.l=l}}
   const e=sh.clone().addScaledVector(d,l);
   o['a'+k]={s:sh,...elbow(sh,e,s,k,qc,c,rx,o.sd,me,fix)};if(me)me.fr=mem.fr;if(k==='R'){const a=o.aR;
    // past what a wrist can turn, the stick turns with the hand

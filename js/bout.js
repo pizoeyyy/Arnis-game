@@ -120,14 +120,17 @@ function step(G,rules=RULE){G.frame++;G.pt++;G.ev.length=0;
   if(al>rc||al<.2*K||off>(bag?.42:m.at==='hand'?.3:.36)*K)continue;
   const guard=o.act==='block'&&o.t>=blkS(o)&&o.st>0&&!m.low&&!bag;f.hit=true;G.idle=0;
   if(f.act==='kamay'&&!op&&!guard){f.slip=12;say(G,{k:'slip',by:i});continue}
-  if(guard){o.st=Math.max(0,o.st-({longjump:8,kamay:2}[f.act]||4)*blkC(o));const big=f.act==='longjump';o.ctr=CTR;say(G,{k:'clash',by:i,m:f.act});f.bm=f.act;set(f,'bounce');if(big){set(o,'stun')}else{o.t=99;o.bt=Math.max(o.bt,8)}continue}
+  if(guard){const sg=o.skip;o.st=Math.max(0,o.st-({longjump:8,kamay:2}[f.act]||4)*blkC(o));const big=f.act==='longjump';o.ctr=CTR;say(G,{k:'clash',by:i,m:f.act,sg});f.bm=f.act;set(f,'bounce');if(big){set(o,'stun')}else{o.t=99;o.bt=Math.max(o.bt,8)}continue}
   if(!G.first)G.first={by:i,m:f.act,at:m.at,vs:o.act,n:0,d:false,str:[...f.used],cnt:f.cnt,skip:f.skip,dry:o.act==='block'&&o.st<=0};else{G.first.d=true;G.first.m2=f.act}}
  if(G.first){if(G.first.n++>=2){const h=G.first;G.first=null;const who=h.d?[0,1]:[h.by];if(!h.d||rules.dbl!==false)for(const w of who)G.score[w]++;if(G.adv<0&&!h.d&&G.score[0]+G.score[1]===1)G.adv=h.by;
    say(G,{k:'point',...h});G.log.push({by:h.d?2:h.by,m:h.m,m2:h.m2,vs:h.vs,str:h.str,cnt:h.cnt,skip:h.skip,sec:Math.ceil(G.clock/60),score:[...G.score]});halt(G,'point');
    if(G.sudden&&G.score[0]!==G.score[1])G.end=[G.score[0]>G.score[1]?0:1,'sudden death'];
    else if(Math.max(...G.score)>=rules.win){const [a,b]=G.score;if(a!==b)G.end=[a>b?0:1,'points'];else if(G.adv>=0)G.end=[G.adv,'first-point advantage'];else G.sudden=true}return}}
  // finishing a move, and moves waiting in the buffer
- for(const i of [0,1]){const f=F[i],m=MV[f.act];let done=false;
+ for(const i of [0,1]){const f=F[i];
+  // block already held down while skipping: the guard goes in with them
+  if(f.act==='skip'&&f.wantBlock&&!f.buf&&f.t>=MV.skip.from&&f.t<=MV.skip.to)act(G,i,'block');
+  const m=MV[f.act];let done=false;
   if(ATK.includes(f.act)){const e=f.S+m.a+m.r+f.slip+f.lag;if(!f.hit&&f.t===f.S+m.a+1&&f.act!=='bagsak'&&D<3.2*K){G.idle=0;const dg=F[1-i].dodge>0;if(dg)F[1-i].ctr=CTR;say(G,{k:'miss',by:i,m:f.act,dg})}
    if(!f.hit&&f.act==='bagsak'&&f.t===f.S+m.a)say(G,{k:'empty',by:i});done=f.t>=e}else if(m&&m.len)done=f.t>=m.len/(f.act==='bounce'||f.act==='stun'?1:f.q||1);
   if(done)set(f,f.wantBlock?'block':'idle');if(f.buf&&--f.buf.n<0)f.buf=null;if(f.buf&&(free(f)||(f.act==='skip'&&f.t>=m.from&&m.into.includes(f.buf.a))||(canLink(f,f.buf.a)&&linkNow(f)))){const b=f.buf;f.buf=null;act(G,i,b.a,b.o)}

@@ -53,7 +53,7 @@ function brain(P0,rnd=Math.random){const cold={...P0,react:P0.react+7,def:P0.def
   if(--B.cool<=0){const down=G.score[i]<G.score[1-i]||(G.score[i]===G.score[1-i]&&G.adv===1-i),bored=G.idle/900,tired=me.st<34?.3:1,rate=Math.min(.95,tired*p.rate*(1+.4*down+1.6*bored*bored));B.cool=60+rnd()*90;
    if(rnd()<rate){const w={...p.atk};if(s.act==='bagsak'||(know&&top==='bagsak')){w.jump=0;w.abot=0;w.dukot=0;w.fake=4}if(know&&(top==='kamay'||top==='dukot'))w.fake*=.2;if(know&&top==='abot'){w.fake*=.25;w.jump*=.4}if(know&&top==='abot'){w.abot*=.15;w.dukot=(w.dukot||0)*.3}
      const a=B.want && w[B.want]?B.want:pick(w,rnd()),far={jump:far0(me,'longjump')-.06,fake:far0(me,'longjump')+.05,abot:far0(me,'abot')-.02,dukot:far0(me,'dukot')-.02}[a];
-     if(a==='jump'&&me.st<30)return;if(d>far&&(a==='jump'||a==='abot')&&d<far+.42&&rnd()<p.skip&&me.st>36){B.want=null;B.plan=rnd()<.18?'guard':a;B.when=6+rnd()*5;go('skip');B.cool=120+rnd()*110;return}if(d>far){B.goal=far-.1;B.want=B.want?null:a;B.cool=16+rnd()*22;return}
+     if(a==='jump'&&me.st<30)return;if(d>far&&(a==='jump'||a==='abot')&&d<far+.42&&rnd()<p.skip&&me.st>36){B.want=null;B.plan=rnd()<.28?'guard':a;B.when=6+rnd()*5;go('skip');B.cool=120+rnd()*110;return}if(d>far){B.goal=far-.1;B.want=B.want?null:a;B.cool=16+rnd()*22;return}
      B.want=null;if(a==='jump'||a==='fake'){B.plan=a;B.when=rnd()<.35?13+rnd()*4:6+rnd()*3;go('longjump');B.cool=a==='fake'?70+rnd()*80:130+rnd()*120}else{go(a);B.cool=80+rnd()*80}B.goal=p.gap;return}
    B.goal=p.gap+(rnd()-.5)*.4}
   if(know&&(top==='abot'||top==='kamay'||top==='dukot')&&B.goal<2.15)B.goal=2.15+rnd()*.2;
