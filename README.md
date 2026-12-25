@@ -1,1 +1,39 @@
-# Arnis-game
+# Arnis sparring
+
+A 3D arnis sparring game for phones, played in the browser. First to five touches wins. Fight a rival, or press **Play a friend**, send the link, and fight them.
+
+## Controls
+
+| Move | Buttons | Keyboard |
+|---|---|---|
+| Longjump | Longjump twice (once is a feint) | L |
+| Bagsak | Bagsak | K |
+| Abot | → + Bagsak | → + K |
+| Kamay | ↑ + Bagsak | ↑ + K |
+| Dukot | ↓ + Bagsak | ↓ + K |
+| Block | Block | O |
+| Skip | → → then Bagsak, Longjump or Block | same |
+| Backstep, sidestep | ← ←, ↑ ↑ or ↓ ↓ | same |
+
+## Putting it online
+
+It is a plain web page with nothing to build. In the repository's Settings, open Pages, choose "Deploy from a branch", then the branch and the `/ (root)` folder.
+
+## How a match by link works
+
+The two phones connect directly to each other (WebRTC). The free PeerJS service introduces them, then only button presses are sent. Both phones run the same rules, guess the other player's next presses, and correct themselves when the real ones arrive. Because the connection is direct, the two players' devices learn each other's IP address.
+
+## Files
+
+- `js/bout.js` the rules, with no drawing. `js/rivals.js` the computer fighters.
+- `js/duel.js` keeps two phones in step. `js/link.js` connects them.
+- `js/moves.js`, `fighter.js`, `cast.js`, `stage.js`, `court.js`, `world.js` poses, characters and drawing.
+- `js/game.js` buttons, menus and the main loop.
+
+## Tests
+
+    node tests/rules.test.js
+    node tests/duel.test.js
+    npm i --no-save playwright peer
+    node tests/touch.test.js land a      # land or turned, a or b
+    node tests/online.test.js 60 5       # lag in ms, percent of packets lost

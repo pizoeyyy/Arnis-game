@@ -1,0 +1,157 @@
+{
+const $=i=>document.getElementById(i),A=Bout,L=Rivals.LIST,still=matchMedia('(prefers-reduced-motion:reduce)');
+const O={me:'khelsy',rival:'ceejay',mode:'buttons',reach:true,sound:true,lj:'fast',mood:'day',fps:false};try{Object.assign(O,JSON.parse(localStorage.getItem('arnis-opt2')||'{}'))}catch{}
+const CL=Cast.L;if(!CL[O.me])O.me='khelsy';if(!L.some(r=>r.id===O.rival))O.rival=L[0].id;if(O.mood!=='dusk')O.mood='day';
+// net: a match against a friend over a link, or null. {host,state,foe,ready,foeReady,duel,rtt}
+let net=null;const foe=()=>net?.foe||O.rival,online=()=>!!(net&&net.duel);
+const side=id=>({who:id,sc:CL[id].sc}),fresh=()=>A.create({a:side(O.me),b:side(foe())});
+let slow=0,pun=false;const buzz=n=>{try{navigator.vibrate?.(n)}catch{}};
+let intro=0,ends=0;let G=fresh(),brain=null,playing=false,stop=0,callT=0,keys={},stick=0;
+const save=()=>{try{localStorage.setItem('arnis-opt2',JSON.stringify(O))}catch{}},rv=()=>L.find(r=>r.id===foe())||L[0];
+// ---- sound: short wooden knocks, made on the spot
+let ac=null;const tok=(f,d,v)=>{if(!O.sound||!ac)return;const n=ac.sampleRate*d|0,b=ac.createBuffer(1,n,ac.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++){const t=i/ac.sampleRate;x[i]=(Math.sin(6.283*f*t)*.7+(Math.random()*2-1)*.5*Math.exp(-t*220))*Math.exp(-t*(6/d))*v}const s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start()};
+// ---- call-outs
+const call=(t,s='',n=60)=>{$('call').innerHTML='';$('call').append(t);if(s){const e=document.createElement('small');e.textContent=s;$('call').append(e)}callT=n};
+// dash speeds: frames from the second tap to the strike at full distance
+const LJ={slow:['slow',17],fast:['fast',13],max:['very fast',10]},ljs=()=>LJ[O.lj]||LJ.fast;
+// reaction clock: from the first frame of the rival's attack to your first answer
+let rx=null,was='idle';const sec=n=>(n/60).toFixed(2)+' s';
+function react(){const r=G.f[1],f=P();if((A.ATK.includes(r.act)||r.act==='lunge'||r.act==='skip')&&was!==r.act&&!((r.act==='longjump'||was==='skip')&&rx))rx={m:r.act==='lunge'||r.act==='skip'?'longjump':r.act,from:G.frame,at:A.free(f)&&f.act!=='block'?null:'busy'};if(was==='longjump'||(was==='lunge'||was==='skip')&&!A.ATK.includes(r.act)){if(A.free(r))rx=null}was=r.act;if(rx&&rx.at===null&&f.act!=='idle')rx.at=G.frame-rx.from}
+const again=()=>playing&&P().act==='lunge'&&P().t<=A.MV.lunge.to&&!P().commit;
+// true while one tap on longjump continues a string
+const linked=()=>{const f=P();return playing&&A.canLink(f,'longjump')&&(f.t<f.S+A.MV[f.act].a||A.linkNow(f))&&f.st>=A.need(f,'longjump')&&f.buf?.a!=='longjump'};
+const canC=()=>playing&&P().ctr>0&&P().act!=='longjump'&&G.phase==='fight',canS=()=>playing&&G.phase==='fight'&&A.canSave(G,0)&&(P().act==='bounce'||G.f[1].ctr>0||P().slip>0)&&P().st>=A.saveCost(G);
+const skp=()=>playing&&P().act==='skip'&&P().t<=A.MV.skip.to;
+const rxt=()=>!rx?'':rx.at==='busy'?'':rx.at===null?'You didn’t react in time. ':`You reacted in ${sec(rx.at)}. `;
+const NAME={idle:'an open guard',block:'a block',backstep:'a backstep',sidestep:'a sidestep',lunge:'a feint',skip:'a skip',bounce:'a blocked attack',stun:'a shaken guard'},nm=k=>NAME[k]||'a '+(A.MV[k]?.n||k).toLowerCase(),who=i=>i?rv().n:'You';
+function events(){for(const e of G.ev){
+ if(e.k==='go'){const m=A.RULE.win-1,[a,b]=G.score;if(!G.sudden&&(a===m||b===m))call(a===b?'Last point':'Match point',a===b?'Next touch wins':a===m?'You need one more':`${rv().n} needs one more`,60);else call('Laban!','',38)}
+ else if(e.k==='point'){stop=still.matches?3:9;slow=still.matches?0:G.end?34:22;tok(e.at==='head'?420:620,.12,.9);buzz(e.by===1?60:28);if(e.d)call('Double hit','A point each',75);else call((e.skip?'Skip ':'')+(e.str?.length>1?e.str.map(k=>A.MV[k].n).join(', '):A.MV[e.m].n)+'!',e.by?(pun?'You missed and they caught you open.':e.dry?'You had no stamina left to block.':e.vs==='block'&&e.m==='dukot'?'Dukot goes under a block. Dodge or bagsak it.':e.cnt?'Countered. Press Block after you’re stopped.':`${rxt()||'You were caught mid-move. '}It landed in ${sec(rx?G.frame-rx.from:0)}.`):pun?'They missed and you caught them open':e.cnt?'Your counter landed':`You score against ${nm(e.vs)}`,75);if(!e.d&&(G.end||pun||e.cnt))Stage.cutin(e.by,G.end?(G.score[e.by]>=A.RULE.win?'TAPOS!':'SUDDEN DEATH!'):pun?'EXPOSED!':'COUNTER!',G.end?44:34);if(e.by===1&&!e.d)G.log[G.log.length-1].rx=rxt();rx=null;logs()}
+ else if(e.k==='clash'){stop=still.matches?2:6;tok(880,.07,.7);buzz(12);if(e.by===1)call('Blocked!','Longjump now to counter',34);else call('','Blocked. Press Block to recover!',34)}
+ else if(e.k==='miss'&&e.dg){if(e.by===1)call('Dodged!','Longjump now to counter',34);else call('','They slipped it. Press Block to recover!',34)}
+ else if(e.k==='counter'){tok(240,.09,.8);if(e.by===0||e.n>1)call(e.n>1?`Counter ${e.n}!`:'Counter!','',30)}
+ else if(e.k==='save'&&!e.by)call('Recovered!','',22);
+ else if(e.k==='stale'&&!e.by)call('','Same strike again: slower, and it costs more',34);
+ else if(e.k==='empty'&&!e.by)call('','Nobody swung. Your hand is open!',30);
+ else if(e.k==='slip')call('Slipped',e.by?'Your hand was guarded. Punish it!':'Their hand was guarded',30);
+ else if(e.k==='link')tok(300,.05,.5);
+ else if(e.k==='tired'&&!e.by)call('','Not enough stamina for that',36);
+ if(e.k==='penalty')call('Penalty','Too passive. Both of you.',80);
+ else if(e.k==='break')call('Break','Too close. Back to your lines.',60);
+ else if(e.k==='sudden')call('Sudden death','Next touch wins.',90);
+ else if(e.k==='over')over(e)}}
+function over(e){playing=false;const w=e.w,s=G.score;Stage.O.hero=w;if(w>=0)call(CL[w?foe():O.me].n+' wins!',`${s[w]} to ${s[1-w]}`,200);clearTimeout(ends);$('mt').textContent=w<0?'Both disqualified':w===0?'You win':`${rv().n} wins`;ui();$('ms').textContent=w<0?'Three passivity penalties. Somebody has to attack.':`${s[0]} to ${s[1]}, on ${e.how}.${G.log.length&&G.adv>=0?` ${who(G.adv)} scored first.`:''}`;$('go').textContent='Again';$('menu').dataset.m='end';if(net){net.ready=net.foeReady=false;lobby()}ends=setTimeout(()=>{if(!playing){$('call').innerHTML='';$('menu').hidden=false}},w<0?1500:3200)}
+function logs(){const q=G.log;$('log').innerHTML=q.length?q.slice().reverse().map(p=>`<div><span>${clock(p.sec)}</span><b>${p.score[0]}–${p.score[1]}</b><span>${p.by===2?'Double hit: '+A.MV[p.m].n+' and '+A.MV[p.m2].n:who(p.by)+(p.by?' scored':' scored')+' with '+(p.str?.length>1?p.str:[p.m]).map(k=>A.MV[k].n).join(', then ')+' against '+nm(p.vs)+(p.rx?'. '+p.rx:'')}</span></div>`).join(''):'<p>Fight a match and every point shows up here: what scored, what it beat and how fast you reacted.</p>'}
+const clock=s=>`${s/60|0}:${String(s%60).padStart(2,'0')}`;
+function hud(){for(const i of [0,1]){const f=G.f[i],b=$('t'+i);b.children[0].style.width=f.cap+'%';b.children[1].style.width=f.st+'%';b.classList.toggle('low',f.st<A.TIRED);$('s'+i).textContent=G.score[i];[...$('p'+i).children].forEach((q,n)=>q.classList.toggle('on',(i?4-n:n)<G.score[i]));$('a'+i).hidden=G.adv!==i}
+ const w=canC()?'Counter!':skp()?'Skip!':again()?'Again!':linked()?'Combo!':'Longjump',v=canS()?'Recover!':skp()?'Guard!':'Block';if(bb.textContent!==v){bb.textContent=v;bb.classList.toggle('hot',v!=='Block')}
+ for(const b of $('btns').children){const k=b.dataset.k,c=k==='longjump'?A.COST.lunge:k==='bagsak'?A.COST[aim()]:0;b.classList.toggle('low',playing&&P().st<c)}
+ {const a=aim(),q=ab.querySelector('b'),n=A.MV[a].n;if(q.textContent!==n){q.textContent=n;ab.classList.toggle('alt',a!=='bagsak')}ab.classList.toggle('hot',skp()&&a==='abot')}
+ if(lb.textContent!==w){lb.textContent=w;lb.classList.toggle('hot',w!=='Longjump')}
+ $('clk').textContent=G.sudden?'0:00':clock(Math.ceil(G.clock/60));[...$('pen').children].forEach((e,i)=>e.classList.toggle('on',i<G.pen));const l=Math.ceil(A.RULE.passive-G.idle/60);$('idle').textContent=playing&&G.phase==='fight'&&l<=7?`Penalty in ${l}`:''}
+// before the first bell: a look at each face, then the bow-in. Any tap or key skips it.
+const INTRO=150,meet=()=>{const k=intro>75?1:0,id=k?foe():O.me;if(intro===INTRO||intro===75)call(CL[id].n,k?'Red corner':'Blue corner',74);Stage.O.close=k;Stage.O.face=intro%75<44&&intro%75>0?'focus':null;if(--intro<=0)met()},met=()=>{intro=0;Stage.O.close=-1;Stage.O.face=null;call('Handa','',45)};
+function start(m){const r=rv();G=fresh();if(m?.id)net.duel=Duel.create({me:net.host?0:1,id:m.id,delay:m.delay,sides:[side(m.a),side(m.b)]});brain=net?null:Rivals.brain(r);dress();Stage.reset();Stage.before(G);acc=0;rx=null;was='idle';playing=true;stop=slow=0;$('menu').hidden=true;logs();clearTimeout(ends);intro=still.matches?0:INTRO;if(!intro)call('Handa','',45);if(!net)wake();if(full);else if(!full&&(innerHeight<innerWidth||innerWidth<700))$('arena').scrollIntoView({block:'start'})}
+// sound and full screen are only allowed straight after a tap
+const wake=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}if(!full&&matchMedia('(pointer:coarse)').matches)setFull(true)};
+// ---- full screen landscape. If the browser won't turn the screen, the game turns itself.
+let full=false,native=false;const turned=()=>$('arena').classList.contains('rot');
+const fit=()=>$('arena').classList.toggle('rot',full&&innerHeight>innerWidth);
+async function setFull(v){full=v;document.documentElement.classList.toggle('fs',v);$('arena').classList.toggle('fs',v);$('fs').setAttribute('aria-label',v?'Leave full screen':'Full screen landscape');fit();
+ try{if(v){await document.documentElement.requestFullscreen?.();native=!!document.fullscreenElement;if(matchMedia('(pointer:coarse)').matches)await screen.orientation?.lock?.('landscape')}else if(document.fullscreenElement)await document.exitFullscreen()}catch{}fit()}
+addEventListener('resize',fit);document.addEventListener('fullscreenchange',()=>{if(native&&!document.fullscreenElement){native=false;if(full)setFull(false)}});$('fs').onclick=()=>setFull(!full);
+// ---- the player
+const P=()=>G.f[0],go=(a,o)=>playing&&!intro&&(online()?net.duel.push(a==='sidestep'?(o.side<0?'up':'down'):o?.swap?a+'+':a):A.act(G,0,a,o)),
+ block=v=>{const f=P();if(online())net.duel.held=v;else f.wantBlock=v;if(v)go('block')};
+// One button for four strikes: alone it's bagsak, with forward it's abot (the head), with up kamay (the hand), with down dukot (the foot)
+// (held, or let go within the last few frames, so a quick roll of the thumb counts. After walking in and stopping it's bagsak again)
+let near=null,nearAt=0,heldAt=0;const DIR={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'},let_go=(d,since,t)=>{if(d==='right'?t-since<220:(d==='up'||d==='down')&&P().act!=='sidestep'){near=d;nearAt=performance.now()}};
+const aim=()=>{const d=held==='up'||keys.arrowup||keys.w?'up':held==='down'||keys.arrowdown||keys.s?'down':held==='right'||keys.arrowright||keys.d?'right':performance.now()-nearAt<(near==='right'?250:150)?near:null;return d==='up'?'kamay':d==='down'?'dukot':d==='right'||skp()?'abot':'bagsak'};
+const swap=d=>{const a={up:'kamay',down:'dukot',right:'abot'}[d],f=P();return !!a&&(online()?net.duel.fresh():f.act==='bagsak'||(f.act==='abot'&&a!=='abot'))&&go(a,{swap:true})};
+let held=null;const flash=t=>{$('ink').innerHTML=t};
+// ---- direction pad: hold left or right to step, double tap back to backstep, tap up or down to sidestep
+const DBL=280;let tap={d:null,t:-1e9};
+// double tap: back is a backstep, forward a skip, up or down a sidestep
+const twice=(d,t)=>{if(tap.d===d&&t-tap.t<DBL){tap={d:null,t:-1e9};nearAt=0;near=null;if(d==='left')go('backstep');else if(d==='right')go('skip');else go('sidestep',{side:d==='up'?-1:1});return true}tap={d,t};return false};
+function dir(d,t,fresh){if(d===held)return;t=t||performance.now();if(held)let_go(held,heldAt,t);held=d;heldAt=t;for(const e of $('pad').children)e.classList.toggle('on',e.dataset.d===d);stick=d==='right'?1:d==='left'?-1:0;
+ if(!d)return;if(swap(d))return;if(fresh)twice(d,t)}
+// inside the turned landscape view, the screen's down is the game's right
+const at=e=>{const r=$('arena').getBoundingClientRect();return turned()?[e.clientY-r.top,r.right-e.clientX]:[e.clientX-r.left,e.clientY-r.top]};
+{const z=$('pad');let id=null;const read=(e,f)=>{const r=z.getBoundingClientRect(),cx=e.clientX-(r.left+r.width/2),cy=e.clientY-(r.top+r.height/2),[x,y]=turned()?[cy,-cx]:[cx,cy];if(Math.hypot(x,y)<r.width*.08)return;dir(Math.abs(x)>=Math.abs(y)?(x>0?'right':'left'):y>0?'down':'up',e.timeStamp,f)};
+z.onpointerdown=e=>{e.preventDefault();id=e.pointerId;try{z.setPointerCapture(id)}catch{}held=null;read(e,true)};z.onpointermove=e=>{if(e.pointerId===id)read(e,false)};const up=e=>{if(e.pointerId===id){id=null;dir(null)}};z.onpointerup=up;z.onpointercancel=up}
+{ // right thumb pad: forward is the first longjump tap, a tap while you're in it commits
+const z=$('rz');let p=null;const line=()=>{flash(`<polyline points="${p.q.map(a=>a.join()).join(' ')}" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>`)};
+z.onpointerdown=e=>{e.preventDefault();try{z.setPointerCapture(e.pointerId)}catch{}z.classList.add('used');const c=again()||linked()||canC();p={o:at(e),t:e.timeStamp,s:c?'dash':'block',q:[at(e)]};if(c)go('longjump');else block(true)};
+z.onpointermove=e=>{if(!p)return;const q=at(e),dx=q[0]-p.o[0],dy=q[1]-p.o[1],X=Math.abs(dx),Y=Math.abs(dy);p.q.push(q);line();if(p.s!=='block'||Math.max(X,Y)<25)return;p.s=X>Y?(dx>0?'longjump':'bagsak'):dy<0?'abot':'dukot';block(false);go(p.s)};
+const up=e=>{if(!p)return;if(p.s==='block'){block(false);if(e.type==='pointerup'&&e.timeStamp-p.t<170)go('kamay')}p=null;setTimeout(()=>{if(!p)flash('')},160)};z.onpointerup=up;z.onpointercancel=up}
+const press=(k,d)=>{if(k==='block')block(d);else if(d)go(k==='bagsak'?aim():k)};
+// longjump is the big one in the corner, with block beside it and the strike button above
+$('btns').innerHTML=[['longjump','Longjump'],['bagsak','<small>↑ Kamay</small><small>→ Abot</small><b>Bagsak</b><small>↓ Dukot</small>'],['block','Block']].map(([k,n])=>`<button class="rb" data-k="${k}">${n}</button>`).join('');
+const lb=$('btns').children[0],bb=$('btns').querySelector('[data-k=block]'),ab=$('btns').querySelector('[data-k=bagsak]');$('btns').oncontextmenu=$('pad').oncontextmenu=e=>e.preventDefault();
+for(const b of $('btns').children){const k=b.dataset.k;b.onpointerdown=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch{}press(k,true)};b.onpointerup=b.onpointercancel=()=>press(k,false)}
+const KEY={k:'bagsak',i:'bagsak',l:'longjump',o:'block'};
+addEventListener('keydown',e=>{if(!playing||e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase();if(KEY[k]||/^(arrow|a$|d$|w$|s$| $)/.test(k))e.preventDefault();if(e.repeat)return;keys[k]=e.timeStamp;const d=DIR[k];if(KEY[k])press(KEY[k],true);else if(d){if(!swap(d))twice(d,e.timeStamp)}else if(k===' ')go('backstep')});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(DIR[k]&&keys[k])let_go(DIR[k],keys[k],e.timeStamp);delete keys[k];if(KEY[k])press(KEY[k],false)});addEventListener('blur',()=>{keys={};dir(null);block(false)});
+// ---- menu and options
+function ui(){A.MV.longjump.s=net?LJ.fast[1]:ljs()[1];$('lj').textContent=`Dash: ${ljs()[0]}`;$('riv').innerHTML=L.map(r=>`<button class="b" data-k="${r.id}" aria-pressed="${r.id===O.rival}">${r.n}</button>`).join('');$('me').innerHTML=Object.entries(CL).map(([k,c])=>`<button class="b" data-k="${k}" aria-pressed="${k===O.me}">${c.n}</button>`).join('');$('md').textContent=CL[O.me].say;$('rd').textContent=rv().e;$('rn').textContent=rv().n;$('yn').textContent=`${CL[O.me].n} (you)`;$('mo').textContent=O.mood==='day'?'Court: afternoon':'Court: dusk';$('fr').setAttribute('aria-pressed',O.fps);$('fp').hidden=!O.fps;$('mS').setAttribute('aria-pressed',O.mode==='swipe');$('mB').setAttribute('aria-pressed',O.mode!=='swipe');$('rg').setAttribute('aria-pressed',O.reach);Stage.O.reach=O.reach&&playing;$('sn').setAttribute('aria-pressed',O.sound);$('rz').hidden=O.mode!=='swipe';$('btns').hidden=O.mode==='swipe';save()}
+$('riv').onclick=e=>{const b=e.target.closest('button');if(b){O.rival=b.dataset.k;ui();pose()}};$('me').onclick=e=>{const b=e.target.closest('button');if(b){O.me=b.dataset.k;ui();pose();if(net){net.ready=false;tell();lobby()}}};$('mo').onclick=()=>{O.mood=O.mood==='day'?'dusk':'day';if(Stage.ready)Stage.mood(O.mood);ui()};$('fr').onclick=()=>{O.fps=!O.fps;ui()};$('go').onclick=()=>net?ready():start();$('mS').onclick=()=>{O.mode='swipe';ui()};$('mB').onclick=()=>{O.mode='buttons';ui()};$('rg').onclick=()=>{O.reach=!O.reach;ui()};$('lj').onclick=()=>{const k=Object.keys(LJ);O.lj=k[(k.indexOf(O.lj)+1)%k.length];ui()};$('sn').onclick=()=>{O.sound=!O.sound;ui()};
+// swap in the chosen pair, behind the menu
+const dress=()=>{if(Stage.ready)[O.me,foe()].forEach((id,i)=>{if(Stage.who[i]!==id)Stage.cast(i,id)})};
+let posing=0;const pose=()=>{clearTimeout(posing);posing=setTimeout(()=>{if(playing||!Stage.ready)return;dress();G=fresh();Stage.reset();Stage.before(G);logs()},30)};
+addEventListener('pointerdown',()=>{if(!net&&playing&&intro>0&&intro<INTRO-6)met()},true);addEventListener('keydown',e=>{if(!net&&playing&&intro>0&&!e.repeat)met()},true);
+$('ps').onclick=()=>{if(net)return leave();if(intro)met();playing=false;$('call').innerHTML='';pose();menu();$('menu').hidden=false};const menu=()=>{ui();$('mt').textContent='Choose your fighters';$('ms').textContent='You’re in blue, on the left. Any touch scores, and the first to 5 wins.';$('go').textContent='Laban!';$('go').disabled=false;lobby()};
+// ---- a friend by link. The one who makes the room is the host; the link carries the room's code
+const VER=1,hasNet=!!(window.Link&&window.Duel),FAIL={full:'That match already has two players.',old:'One of you has an older version of the game. Reload the page on both phones.',blocked:'Your two networks won’t connect to each other. Try with both phones on Wi-Fi.',none:'This browser can’t play online. Open the link in Chrome or Safari.'};
+const tell=()=>net?.state==='linked'&&Link.send({t:'hi',v:VER,who:O.me,ready:net.ready});
+function lobby(){const n=net;$('lr').parentElement.hidden=!!n;$('ol').hidden=!n;$('pf').hidden=!hasNet;$('pf').textContent=n?'Leave':'Play a friend';if(!n)return;
+ const link=n.state==='linked',name=n.foe?CL[n.foe].n:'';$('inv').hidden=!n.host||link;
+ $('os').textContent=n.say||(link?(n.foe?`${name} is across the mat. ${n.foeReady?'They’re ready.':n.ready?'Waiting for them to press Ready.':'Press Ready when you are.'}${n.rtt?` Connection: ${n.rtt<90?'good':n.rtt<180?'fair, some hits may look late':'slow, expect corrections'} (${Math.round(n.rtt)} ms).`:''}`:'Connected.'):n.state==='waiting'?'Send this link to your friend. Keep this page open; the match starts when you’re both ready.':n.host?'Opening a room…':'Finding your friend. They need to have the game open.');
+ if(!playing&&$('menu').dataset.m!=='end'){$('mt').textContent=n.host?'Play a friend':'You’ve been challenged';$('ms').textContent='You both see yourselves in blue, on the left. First to 5.'}
+ $('go').textContent=n.ready?'Not ready':'Ready';$('go').disabled=!link||!n.foe||!Stage.ready}
+function join(code,host){leave(true);net={host,code,state:'opening',foe:null,ready:false,foeReady:false,duel:null,rtt:0,say:''};
+ history.replaceState(null,'',(host?'#host=':'#join=')+code);$('ou').value=location.href.split('#')[0]+'#join='+code;ui();lobby();
+ Link.open(code,host,{state(s,why){if(!net)return;const was=net.state;net.state=s;net.say=FAIL[why]||'';if(s==='linked')tell();else if(was==='linked'){net.ready=net.foeReady=false;if(playing)halted('The connection dropped, so this match was stopped.');else if(!net.host&&!why)net.say='Your friend left or lost the connection. Trying again…'}lobby()},
+  rtt(ms){if(net){net.rtt=ms;if(!playing)lobby()}},msg(m){if(net)heard(m)}})}
+function heard(m){if(m.t==='i'){net.duel?.take(m);return}
+ if(m.t==='hi'){if(m.v!==VER){net.say=FAIL.old;lobby();return}if(!Object.hasOwn(CL,m.who))return;const c=net.foe!==m.who;net.say='';if(playing)return;net.foe=m.who;net.foeReady=!!m.ready;if(c){ui();pose()}lobby();begin()}
+ else if(m.t==='go'&&!net.host&&!playing&&Number.isInteger(m.id)&&m.a===net.foe&&m.b===O.me&&m.delay>=1&&m.delay<=6){net.ready=true;net.moved=performance.now();$('menu').dataset.m='';start(m)}
+ else if(m.t==='bye'){if(playing)halted('Your friend left the match.');else{net.foe=null;net.ready=net.foeReady=false;net.say='Your friend left.';lobby()}}}
+// the host starts it once both are ready, and picks how many frames to hold presses back: more on a slow line, so there is less to correct
+function begin(){if(!net.host||!net.ready||!net.foeReady||playing||!Stage.ready)return;const m={t:'go',id:Date.now()%1e9|0,a:O.me,b:net.foe,delay:Math.max(2,Math.min(4,Math.round(net.rtt/2/16.7-1.5)))};Link.send(m);net.moved=performance.now();$('menu').dataset.m='';start(m)}
+function ready(){net.ready=!net.ready;if(net.ready)wake();tell();lobby();begin()}
+function halted(why){playing=false;intro=stop=slow=0;Stage.O.close=-1;Stage.O.face=null;clearTimeout(ends);$('call').innerHTML='';if(net){net.duel=null;net.ready=net.foeReady=false}ui();$('menu').hidden=false;$('menu').dataset.m='end';$('mt').textContent='Match stopped';$('ms').textContent=why;if(net)net.say=why;lobby();tell()}
+function leave(quiet){if(!net)return;Link.send({t:'bye'});Link.close();net=null;history.replaceState(null,'',location.pathname+location.search);if(quiet)return;$('menu').dataset.m='';playing=false;intro=stop=slow=0;Stage.O.close=-1;Stage.O.face=null;clearTimeout(ends);$('call').innerHTML='';pose();menu();$('menu').hidden=false}
+// presses go out every frame; while waiting for the other phone, say so, and give up after a while
+let sent=0;function pump(n){const d=net.duel;if(n-sent>=15){sent=n;Link.fast(d.packet())}if(playing&&!intro&&d.stuck()){const w=n-net.moved;if(w>15000)halted('Your friend stopped answering.');else if(w>900&&callT<2)call('',`Waiting for ${rv().n}…`,20);if(callT>0&&w>900)callT=20}}
+const invited=()=>{const m=/^#(host|join)=([a-z0-9]{6,20})$/.exec(location.hash);if(m&&hasNet)join(m[2],m[1]==='host')};
+$('pf').onclick=()=>net?leave():join(Link.code(),true);
+$('oc').onclick=async()=>{const u=$('ou');try{await navigator.clipboard.writeText(u.value)}catch{u.select();document.execCommand?.('copy')}$('oc').textContent='Copied';setTimeout(()=>$('oc').textContent='Copy link',1600)};
+$('oh').hidden=!navigator.share;$('oh').onclick=()=>navigator.share({title:'Arnis sparring',text:'Fight me in arnis. First to 5.',url:$('ou').value}).catch(()=>{});
+addEventListener('hashchange',()=>{const m=location.hash.slice(6);if(!playing&&m&&m!==net?.code)invited()});
+// ---- move list and table
+const ar=(d,x='')=>`<svg viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="29" fill="#1c1511"/><g fill="none" stroke="#f0c864" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></g>${x}</svg>`,dot='<circle cx="29" cy="29" r="8" fill="#f0c864"/>';
+$('mv').innerHTML=[['Longjump','tap twice','First tap: you burst forward. Second tap: you commit. It reaches a step past where both your sticks touch the other’s hand. During a counter or a combo, one tap is enough.',ar('M9 29h40M40 20l9 9-9 9')],['Skip','→ →','Double tap forward to slide in along the floor, then strike for an abot, Longjump, or Block. It adds just over half a metre, and the longjump needs only one tap.',ar('M8 38q9-18 18 0q9-18 18 0M40 30l5 8-9 2')],['Feint','tap once','Just the first tap. Draw a bagsak or a block, then hit what it opened. Your own hand is out while you do it.',ar('M15 23h26q6 6 0 12H17M24 28l-8 7 8 7')],['Skip block','→ → Block','Slide in behind your guard and bait the attack you want to counter. The guard comes up a little late, and dukot still goes under it.',ar('M8 38q9-18 18 0M36 14v30M44 14v30')],['Lean in','hold →','Walk in and your weight goes forward for a moment: longjump, skip and abot reach further, but your block comes up later and your backstep is short.',ar('M20 45L36 13M30 13h8v8')],['Lean back','hold ←','Walk back and your weight sits behind you: a longer backstep and blocks that cost half as much, but your attacks fall short.',ar('M38 45L22 13M28 13h-8v8')],['Kamay','↑ + Bagsak','Goes for the hand. Only lands on an open hand, marked with a gold ring. Miss and you’re exposed.',ar('',dot)],['Abot','→ + Bagsak','Tap or hold forward, then strike. Step in and strike the head. Shorter than the longjump. Miss and you’re exposed. Repeat any strike within four seconds and it gets slower and costs more.',ar('M17 29h22M32 21l8 8-8 8')],['Dukot','↓ + Bagsak','Goes for the foot, under a block. Miss and you’re exposed.',ar('M29 13v32M20 36l9 9 9-9')],['Bagsak','','The strike button alone. Wait for their attack and drop one strike on it with the wrist. If nobody comes, your hand is open.',ar('M41 17Q19 15 17 41M9 33l8 8 9-7')],['Block','','Tap or hold. The stick hangs across your face and stops everything except dukot, and opens a counter.',ar('',dot+'<circle cx="29" cy="29" r="17" fill="none" stroke="#f0c864" stroke-width="4"/>')],['Backstep','← ←','Double tap back. Make them miss and you can counter.',ar('M41 29H19M26 21l-8 8 8 8')],['Sidestep','↑ ↑ or ↓ ↓','Double tap up or down. The dash runs past you, and you can counter.',ar('M29 13v32M21 21l8-8 8 8M21 37l8 8 8-8')]].map(([n,k,t,s])=>`<div>${s}<b>${n}${k?`<kbd>${k}</kbd>`:''}</b><span>${t} ${n.startsWith('Lean')?'Free.':n==='Block'?'Holding it drains stamina.':`Costs ${n==='Feint'?A.COST.lunge:n==='Longjump'?A.COST.lunge+A.COST.longjump:n==='Skip block'?A.COST.skip+A.COST.guard:A.COST[n.toLowerCase()]} stamina.`}</span></div>`).join('');
+const TB={Kamay:[[35,35],[30,30],[45,15],[40,25],[50,15]],Abot:[[30,45],[20,40],[55,12],[35,30],[55,12]],Dukot:[[20,55],[60,15],[50,15],[35,30],[50,18]],Longjump:[[40,35],[45,25],[60,10],[20,45],[62,10]],'Delayed longjump':[[22,50],[30,40],[65,10],[30,35],[45,20]],Feint:[[55,12],[45,18],[10,8],[25,15],[20,15]]};
+$('mx').innerHTML='<span></span>'+['Bagsak','Block','Back-step','Side-step','Stand still'].map(t=>`<span class="c">${t}</span>`).join('')+Object.entries(TB).map(([k,r])=>`<span>${k}</span>`+r.map(([a,b])=>{const v=a-b,q=Math.min(1,Math.abs(v)/52);return`<i style="background:${v>0?`color-mix(in srgb,#f0c864 ${30+q*70|0}%,#1c1511)`:v<0?`color-mix(in srgb,#d92a1f ${30+q*70|0}%,#1c1511)`:'#3a3029'};color:${v>0&&q>.35?'#1c1511':'#fff'}">${v>0?'+':v<0?'−':''}${Math.abs(v)}</i>`}).join('')).join('');
+// ---- loop
+// against a friend: this phone's presses go in, what is certain comes out as events, and G is drawn from the best guess of right now
+function netTick(){const d=net.duel;if(d.early())return;const k=keys,was=d.now,ev=d.tick(stick||((k.arrowright||k.d?1:0)-(k.arrowleft||k.a?1:0))),by=d.show(G);if(d.now>was)net.moved=performance.now();
+ for(const i of [0,1])Stage.track(G.f[i],i);G.ev=ev.map(by);for(const e of G.ev)if(e.k==='point')pun=e.pun;react();events();for(const e of G.ev)if(e.k==='point'||e.k==='clash')Stage.event(e,G,e.k==='point'&&pun);
+ if(d.bad&&playing)halted('The two phones fell out of step, so this match was stopped.')}
+let last=0,acc=0,on=true;const io=new IntersectionObserver(e=>on=e[e.length-1].isIntersecting);io.observe($('arena'));
+let nf=0,tf=0,cine=false;
+// one frame of the match: the rules, then what they looked like
+function tick(){if(intro>0&&playing){Stage.before(G);meet();return}if(callT>0&&--callT===0)$('call').innerHTML='';if(slow>0)slow--;Stage.before(G);if(!playing){G.ev.length=0;G.pt++;return}
+ if(online())return netTick();
+ const k=keys,ex=G.f.map(A.exposed);P().walk=stick||((k.arrowright||k.d?1:0)-(k.arrowleft||k.a?1:0));brain(G,1);A.step(G);for(const i of [0,1])Stage.track(G.f[i],i);
+ for(const e of G.ev)if(e.k==='point')pun=!e.d&&ex[1-e.by];react();events();for(const e of G.ev)if(e.k==='point'||e.k==='clash')Stage.event(e,G,e.k==='point'&&pun)}
+function frame(n){requestAnimationFrame(frame);const raw=n-last,dt=Math.min(.06,raw/1000);last=n;if(!on||document.hidden)return;
+ if(O.fps){nf++;tf+=raw;if(tf>500){$('fp').textContent=Math.round(nf*1000/tf)+' frames a second';nf=tf=0}}
+ let g=slow>0?dt*.34:dt;if(playing||G.phase==='over'){if(stop>0){stop-=dt*60;g=0}else{acc+=g*60;while(acc>=1){acc--;tick();if(stop>0){acc=1;break}}}}else acc=1;
+ if(online())pump(n);
+ Stage.O.reach=O.reach&&playing&&!intro;{const c=intro>0||G.phase==='over';if(c!==cine)$('arena').classList.toggle('cine',cine=c)}Stage.draw(G,stop>0||slow<=0?dt:dt*.45,stop>0?1:Math.min(1,acc),g);hud()}
+ui();hud();const fonts=Promise.race([document.fonts?.load?.('800 40px "Saira Condensed"'),new Promise(r=>setTimeout(r,1500))]).catch(()=>{});
+fonts.then(()=>{Stage.who[0]=O.me;Stage.who[1]=O.rival;Stage.O.mood=O.mood;return Stage.init($('stage'),{still:still.matches,drag:false,reach:true,progress:t=>$('mt').textContent=t+'…'})}).then(()=>{menu();invited();Stage.before(G);requestAnimationFrame(frame)}).catch(e=>{console.error(e);$('mt').textContent='3D couldn’t start';$('ms').textContent='Try another browser, or turn on hardware acceleration.'});
+const snap=()=>({playing,rival:O.rival});window.claude?.hot?.snapshot(snap);
+window.__t={get net(){return net},get G(){return G},set G(v){G=v},start,play:v=>playing=v,get stop(){return stop}};
+}

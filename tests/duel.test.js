@@ -1,0 +1,21 @@
+// Two copies of the match joined by a bad connection: they must agree on everything.
+const D=require('../js/duel.js'),B=require('../js/bout.js');let bad=0;const ok=(n,v)=>{if(!v)bad++;console.log(v?'pass':'FAIL',n)};
+let e=0;for(let i=0;i<2e5;i++){const x=(Math.random()-.5)*40,y=(Math.random()-.5)*8,z=(Math.random()-.5)*8;e=Math.max(e,Math.abs(B.trig.sin(x)-Math.sin(x)),Math.abs(B.trig.cos(x)-Math.cos(x)),Math.abs(B.trig.atan2(y,z)-Math.atan2(y,z)))}
+ok(`own sin, cos and atan2 match the built-in ones (worst ${e.toExponential(1)})`,e<1e-12);
+ok('atan2 on the axes',[[0,1],[0,-1],[1,0],[-1,0],[0,0]].every(([y,x])=>Math.abs(B.trig.atan2(y,x)-Math.atan2(y,x))<1e-15));
+const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647,ids=['jell','khelsy','cate','jello','ceejay','carl','vj'],SC={};
+function player(r){let w=0,h=0,n=0;return d=>{if(--n<0){n=r()*30|0;w=[-1,0,1,1,1][r()*5|0];h=r()<.15}d.held=h;if(r()<.07)d.push(D.ACT[1+(r()*12|0)]);return w}}
+// one way delay in frames, jitter, loss, and how much slower the second phone runs
+function match(seed,{lag=3,jit=2,loss=.05,slow=0,delay=2,freeze=0}){const r=rng(seed),s=[{who:ids[seed%7],sc:1},{who:ids[(seed*3+1)%7],sc:.95}],d=[0,1].map(me=>D.create({me,id:7,sides:D.copy(s),delay})),pl=[player(rng(seed+11)),player(rng(seed+99))],wire=[],ev=[[],[]],G=[0,1].map(()=>B.create({}));let deep=0,stuck=0,ear=0,t=0,agree=true;
+ for(;t<14000&&!(d[0].C.over&&d[1].C.over);t++){for(let i=wire.length-1;i>=0;i--)if(wire[i].at<=t){const w=wire.splice(i,1)[0];d[w.to].take(w.p)}
+  for(const i of [0,1]){if(i&&slow&&t%slow===0)continue;if(i&&freeze&&t>600&&t<600+freeze)continue;
+   if(!d[i].C.over){if(d[i].early())ear++;else{if(d[i].stuck())stuck++;const w=d[i].stuck()?0:pl[i](d[i]);for(const e of d[i].tick(w))ev[i].push(e);deep=Math.max(deep,d[i].guessed);const by=d[i].show(G[i]);if(i&&Math.abs(G[1].f[0].x+d[1].S.f[1].x)>1e-12)agree=false}}
+   if(r()>loss)wire.push({at:t+Math.max(1,Math.round(lag+(r()-.3)*jit)),to:1-i,p:JSON.parse(JSON.stringify(d[i].packet()))})}}
+ return{d,ev,G,deep,stuck,ear,t,agree}}
+for(const [n,o] of Object.entries({'good Wi-Fi':{lag:1,jit:1,loss:0},'mobile data, 50 ms each way':{lag:3,jit:3,loss:.05},'poor signal, 130 ms each way, 20% lost':{lag:8,jit:8,loss:.2},'one phone 10% slower':{slow:10},'one phone frozen for 5 seconds':{freeze:300}})){let same=true,evs=true,views=true,over=0,deep=0,stuck=0,frames=0,badm=false,lens=[];
+ for(let q=1;q<=12;q++){const m=match(q*37,o),[a,b]=m.d;same=same&&D.mark(a.C)===D.mark(b.C);evs=evs&&JSON.stringify(m.ev[0])===JSON.stringify(m.ev[1])&&m.ev[0].length>5;badm=badm||a.bad||b.bad;over+=!!(a.C.over&&b.C.over);deep=Math.max(deep,m.deep);stuck+=m.stuck;frames+=a.now;
+  const [g,h]=m.G;views=views&&m.agree&&g.score[0]===h.score[1]&&g.score[1]===h.score[0]&&g.log.length===h.log.length&&(!g.over||g.over.w<0||g.over.w===1-h.over.w)}
+ ok(`${n}: same match on both phones, ${over} of 12 finished, guessed up to ${deep} frames, waited ${(100*stuck/frames).toFixed(1)}%`+(same&&evs&&views&&!badm?"":` [same ${same} events ${evs} views ${views} desync ${badm}]`),same&&evs&&views&&!badm&&over===12)}
+{const [a,b]=match(5,{}).d;const c=D.create({me:0,id:1,sides:[{who:'jell',sc:1},{who:'vj',sc:1}],delay:2});c.take({m:1,s:2,i:[999],k:1,f:1,v:0,c:[0,0]});c.take({m:1,s:2,i:'x'});c.take({m:2,s:2,i:[1],k:3});c.take({});ok('nonsense from the other side is ignored',c.packet().k===2)}
+{const mk=me=>D.create({me,id:1,sides:[{who:'jell',sc:1},{who:'vj',sc:me?1:1.01}],delay:2}),a=mk(0),b=mk(1);for(let i=0;i<200;i++){a.tick(1);b.tick(1);a.take(b.packet());b.take(a.packet())}ok('two matches that differ are noticed on both sides',a.bad&&b.bad)}
+console.log(bad?bad+' failed':'all duel tests pass');process.exit(bad?1:0);
