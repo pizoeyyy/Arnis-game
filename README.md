@@ -17,6 +17,10 @@ A 3D arnis sparring game for phones, played in the browser. First to five touche
 | Backstep, sidestep | ← ←, ↑ ↑ or ↓ ↓ | same |
 | Double backstep | ← ← ← | same |
 
+## Stamina
+
+Below about a third of the bar a fighter is out of breath: every strike heaves back first, lands late (an abot takes 12 frames fresh, 22 when it starts, 37 on an empty bar) and takes longer to recover, and the block comes up late. Reach stays the same. Standing still brings it back.
+
 ## Difficulty
 
 Easy, Normal, Hard or Expert, picked in the menu. It changes how fast a rival reacts and how well they read you. It never changes their speed, reach or stamina, and it doesn't apply to matches by link.

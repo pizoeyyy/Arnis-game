@@ -17,8 +17,8 @@ const MV={
  // The longjump is two taps. The first is a burst forward (lunge); alone, it's a feint. The second commits to the dash.
  lunge:{n:'Feint',len:28,go:.24,burst:8,from:3,to:18,free:8},
  longjump:{n:'Longjump',s:13,a:4,r:36,go:.74,far:1,rc:1.52,at:'head',low:0},
- // The extended longjump: a long wind-up, then the arm goes round like a windmill. Two palos, and the second one (gap frames later, go2 further) is there for whoever stepped back from the first.
- extended:{n:'Extended longjump',s:27,a:4,r:38,go:.68,go2:.60,chase:.45,gap:13,rc:1.52,at:'head',low:0},
+ // The extended longjump: a longjump with a doblete in it. A long wind-up, then one dash with two palos on the same line: the first on the way in, the second as they land (gap frames later, go2 further on), which is there for whoever stepped back.
+ extended:{n:'Extended longjump',s:27,a:4,r:38,go:.68,go2:.60,chase:.45,gap:12,rc:1.52,at:'head',low:0},
  // Double tap forward: a hop that carries into an abot, a longjump or a block, no feint tap needed.
  skip:{n:'Skip',len:20,go:.46,mv:10,from:5,to:18,into:['abot','longjump','block']},
  // Bagsak waits with the stick up and drops by itself on whoever attacks into it.
@@ -30,13 +30,16 @@ const CTR=46; // frames a counter stays open. A rally has no limit but stamina: 
 // stamina: move costs follow the simulation's energy table. A tired fighter is slower and travels less; the ceiling drops over the match.
 const COST={kamay:9,abot:11,dukot:11,longjump:12,extended:21,lunge:6,bagsak:11,backstep:9,sidestep:8,skip:7,guard:4},TIRED=35;
 const ATK=['kamay','abot','dukot','longjump','extended','bagsak'],MAT=3.75*K,START=1.55*K,RULE={win:5,time:105,passive:15,maxPen:3};
-const mk=(x,o)=>({x,z:0,h:x<0?0:Math.PI,act:'idle',t:0,walk:0,sc:1,quick:1,side:1,held:false,delay:0,step:0,buf:null,n:1,used:[],ctr:0,bt:0,dodge:0,far:0,lag:0,last:null,lastAt:-999,rep:0,paid:0,carry:0,skip:false,palo:0,chase:false,S1:0,run:0,dbl:false,d2:0,st:100,cap:100,drain:1,...o});
+const mk=(x,o)=>({x,z:0,h:x<0?0:Math.PI,act:'idle',t:0,walk:0,sc:1,quick:1,side:1,held:false,delay:0,step:0,buf:null,n:1,used:[],ctr:0,bt:0,dodge:0,far:0,lag:0,last:null,lastAt:-999,rep:0,paid:0,carry:0,skip:false,palo:0,gp:0,wu:0,chase:false,S1:0,run:0,dbl:false,d2:0,st:100,cap:100,drain:1,...o});
 function create(o={}){const G={f:[mk(-START,o.a),mk(START,o.b)],score:[0,0],adv:-1,pen:0,clock:RULE.time*60,idle:0,phase:'ready',pt:0,sudden:false,ev:[],log:[],frame:0,clinch:0,rally:0,over:null,lean:o.lean!==false};return G}
 const dist=G=>hypot(G.f[1].x-G.f[0].x,G.f[1].z-G.f[0].z),gap=G=>dist(G)-FOOT*(G.f[0].sc+G.f[1].sc);
-const free=f=>f.act==='idle'||f.act==='block',spd=f=>f.quick*(f.st>=TIRED?1:.5+.5*f.st/TIRED);
+const free=f=>f.act==='idle'||f.act==='block',// Out of breath: nothing above TIRED, then it hits at once and grows to 1 on an empty bar.
+ heavy=f=>f.st>=TIRED?0:.45+.55*(1-f.st/TIRED),spd=f=>f.quick*(1-.5*heavy(f));
+// A tired arm has to be swung: frames of heaving back before the strike even starts, and as many again (HEAVE.r) to get the stick back afterwards.
+const HEAVE={kamay:11,abot:13,dukot:13,longjump:11,extended:13,bagsak:7,r:15},tireUp=(f,h)=>{if(!h)return;const w=Math.round(HEAVE[f.act]*h);f.wu=w;f.S+=w;if(f.S0)f.S0+=w;f.lag+=Math.round(HEAVE.r*h);if(f.act==='extended')f.gp=Math.round(6*h)};
 const live=f=>{const m=MV[f.act];return ATK.includes(f.act)&&f.t>=f.S&&f.t<f.S+m.a};
 const pay=(f,a,k=1)=>{const c=(COST[a]||0)*k*f.drain;f.st=Math.max(0,f.st-c);f.cap=Math.max(55,f.cap-c*.07)};
-const set=(f,a)=>{f.act=a;f.t=0;f.delay=0;f.hit=false;f.slip=0;f.lag=0;f.carry=0;f.skip=false;f.lt=0;f.palo=0;f.chase=false;f.run=0;f.dbl=false;f.d2=0};
+const set=(f,a)=>{f.act=a;f.t=0;f.delay=0;f.hit=false;f.slip=0;f.lag=0;f.carry=0;f.skip=false;f.lt=0;f.palo=0;f.gp=0;f.wu=0;f.S0=0;f.chase=false;f.run=0;f.dbl=false;f.d2=0};
 const mixed=(G,f,a)=>{f.last=a;f.lastAt=G.frame;f.rep=0};
 // A hand is only a target when its owner has put it out there: striking, recovering, faking, knocked open, or too tired to hold it up.
 const open=f=>{const m=MV[f.act];if(f.st<20&&f.act!=='block')return true;if(f.act==='bounce'||f.act==='stun')return true;if(f.act==='lunge')return f.t>=9&&f.t<24;if(f.act==='bagsak')return f.t>=f.S+m.a;return ATK.includes(f.act)&&f.t>(f.act==='longjump'?3:f.act==='extended'&&f.palo<2?f.S-14:f.act==='extended'?0:f.S-6)&&f.t<f.S+m.a+m.r-5};
@@ -48,7 +51,7 @@ const canLink=(f,a)=>ATK.includes(f.act)&&ATK.includes(a)&&a!=='extended'&&f.act
 const STANCE={fwd:{go:{longjump:1.12,extended:1.08,skip:1.15,abot:1.25,lunge:1.15,backstep:.65},s:{longjump:-1,abot:-1,extended:-1},block:4},back:{go:{longjump:.8,extended:.85,skip:.85,abot:.7,lunge:.85,backstep:1.25},s:{longjump:2,abot:2,extended:2},block:0,save:.5}};
 // Every fighter's own stance comes first; leaning forward or back changes it further.
 const OWN={jell:{go:{longjump:.86,extended:1.1,backstep:1.12},s:{extended:-4},block:-2,save:.5},jasmin:{go:{extended:1.06,abot:.94},s:{extended:-4,bagsak:-2,abot:2,kamay:1},catch:1.08,block:2},khelsy:{go:{longjump:1.12,abot:1.08,backstep:.75},s:{longjump:-1}},cate:{go:{abot:1.05},s:{abot:-1,kamay:2,bagsak:-2}},jello:{go:{kamay:1.35,skip:.8},s:{kamay:-2}},ceejay:{go:{skip:1.18,backstep:1.18},block:3},carl:{go:{backstep:1.15,skip:.85},block:-2,save:.4},vj:{go:{longjump:1.08,abot:1.2}}};
-const goK=f=>(STANCE[f.stance]?.go[f.act]||1)*(OWN[f.who]?.go[f.act]||1),sK=(f,a)=>(STANCE[f.stance]?.s[a]||0)+(OWN[f.who]?.s?.[a]||0),blkS=f=>(f.skip?3:0)+Math.max(0,MV.block.s+(STANCE[f.stance]?.block||0)+(OWN[f.who]?.block||0)),blkC=f=>(STANCE[f.stance]?.save||1)*(OWN[f.who]?.save||1);
+const goK=f=>(STANCE[f.stance]?.go[f.act]||1)*(OWN[f.who]?.go[f.act]||1),sK=(f,a)=>(STANCE[f.stance]?.s[a]||0)+(OWN[f.who]?.s?.[a]||0),blkS=f=>(f.skip?3:0)+Math.round(5*heavy(f))+Math.max(0,MV.block.s+(STANCE[f.stance]?.block||0)+(OWN[f.who]?.block||0)),blkC=f=>(STANCE[f.stance]?.save||1)*(OWN[f.who]?.save||1);
 // Right after abot, kamay or dukot finds nothing there is a stretch where you can do nothing at all: no block, no combo.
 const LOCK=16,lock=f=>f.act==='abot'||f.act==='kamay'||f.act==='dukot'?LOCK:0,exposed=f=>lock(f)>0&&f.slip>0?f.t<=f.S+MV[f.act].a+LOCK:lock(f)>0&&!f.hit&&f.t>f.S+MV[f.act].a&&f.t<=f.S+MV[f.act].a+LOCK;
 const LEAN={on:9,off:20};
@@ -62,7 +65,7 @@ const canCounter=(G,i)=>{const f=G.f[i];return f.ctr>0&&(free(f)||f.act==='stun'
 // The same strike again within four seconds is read: slower to start, slower to recover, dearer each time.
 const STALE={kamay:1,abot:1,dukot:1},FADE=240;
 function repeat(G,f,a){if(!STALE[a])return 0;const n=f.last===a&&G.frame-f.lastAt<FADE?Math.min(3,f.rep+1):0;f.prev=[f.last,f.lastAt,f.rep];f.last=a;f.lastAt=G.frame;f.rep=n;return n}
-function act(G,i,a,o={}){const r=act0(G,i,a,o),f=G.f[i];if(r&&f.t===0&&ATK.includes(f.act)){const k=sK(f,f.act);f.S+=k;if(f.S0)f.S0+=k}return r}
+function act(G,i,a,o={}){const f=G.f[i],h=heavy(o.swap?{st:f.st+(a==='extended'?COST.lunge*f.drain:f.paid)}:f),r=act0(G,i,a,o);if(r&&f.t===0&&ATK.includes(f.act)){const k=sK(f,f.act);f.S+=k;if(f.S0)f.S0+=k;tireUp(f,h)}return r}
 function windmill(G,f,lt,carry){set(f,'extended');f.buf=null;f.n=1;f.used=['extended'];f.far=0;f.cnt=false;f.palo=1;f.carry=carry;f.q=spd(f);pay(f,'extended');mixed(G,f,'extended');f.S=Math.max(12,Math.round(MV.extended.s/f.q)-lt);return true}
 function act0(G,i,a,o={}){const f=G.f[i];if(G.phase!=='fight')return false;
  // the strike button pressed a moment before the arrow
@@ -75,7 +78,7 @@ function act0(G,i,a,o={}){const f=G.f[i];if(G.phase!=='fight')return false;
  if(a==='longjump'&&canCounter(G,i)){set(f,'longjump');f.buf=null;f.commit=false;f.ctr=0;f.n=1;f.used=['longjump'];f.far=1;f.q=spd(f);pay(f,'longjump',.7);f.S=f.S0=Math.round(12/f.q);f.cnt=true;mixed(G,f,'longjump');G.rally++;say(G,{k:'counter',by:i,n:G.rally});return true}
  if(a==='longjump'&&f.ctr>0&&(f.act==='backstep'||f.act==='sidestep')){f.buf={a,o,n:14};return false}
  if(a==='block'&&canSave(G,i)){const c=saveCost(G);if(f.st<c){say(G,{k:'tired',by:i});return false}f.st-=c;set(f,'block');f.buf=null;f.bt=MV.block.tap;say(G,{k:'save',by:i});return true}
- if(canLink(f,a)){if(!linkNow(f)){const e=f.S+MV[f.act].a;if(f.t<e||(f.t>=e+lock(f)-10&&f.t<e+lock(f)))f.buf={a,o,n:45};return false}
+ if(canLink(f,a)){if(!linkNow(f)){if(f.t<f.S+MV[f.act].a+lock(f))f.buf={a,o,n:45};return false}
   if(f.st<need(f,a)){f.buf=null;say(G,{k:'tired',by:i});return false}
   const n=f.n,u=[...f.used,a];set(f,a);f.buf=null;f.q=spd(f);pay(f,a,LINK[n]);f.n=n+1;f.used=u;f.far=1;mixed(G,f,a);f.S=f.S0=Math.round((MV[a].s+(a==='longjump'?5+(f.bwelo||0):0))/f.q);say(G,{k:'link',by:i,n:f.n});return true}
  const m=MV[f.act];
@@ -106,21 +109,23 @@ function step(G,rules=RULE){G.frame++;G.pt++;G.ev.length=0;
    // walking is how you lean: hold a direction for a moment and the weight goes that way, and stays there for a moment after
    if(G.lean){if(f.walk){if((f.lw||0)*f.walk<0)f.lw=0;f.lw=(f.lw||0)+f.walk;if(Math.abs(f.lw)>=LEAN.on)f.stance=f.walk>0?'fwd':'back';if(f.stance)f.lk=LEAN.off}else{f.lw=0;if(f.stance&&--f.lk<=0)f.stance=null}}
    const v=f.walk*(f.walk>0?1.25:1.15)*K*spd(f)/f.quick/60*(f.act==='block'?.6:1);go=f.act==='block'&&f.carry>0&&f.t<=8?f.carry/8:v;f.step+=Math.abs(v)}
-  else if(f.act==='longjump'){const n=f.S0+2;if(f.t<=f.S+2)go=f.carry/n+(f.far?m.far:m.go)*goK(f)*f.sc*(.72+.28*f.q/f.quick)/n*(1.45-.9*Math.min(1,(f.t-.5)/n));else if(f.t<f.S+12&&!f.hit)go=.022*K*(1-(f.t-f.S-2)/10);
+  else if(f.wu&&f.t<=f.wu&&ATK.includes(f.act))go=f.t<f.wu*.5?-.006*K:0; // heaving back, going nowhere
+  else if(f.act==='longjump'){const n=f.S0-f.wu+2,T=f.t-f.wu;if(f.t<=f.S+2)go=f.carry/n+(f.far?m.far:m.go)*goK(f)*f.sc*(.72+.28*f.q/f.quick)/n*(1.45-.9*Math.min(1,(T-.5)/n));else if(f.t<f.S+12&&!f.hit)go=.022*K*(1-(f.t-f.S-2)/10);
    // the dash strikes as soon as they come into reach, so a close longjump lands sooner
-   const rc=m.rc*(.45+.55*f.sc),D=hypot(o.x-f.x,o.z-f.z);if(f.S===f.S0&&f.t>=(f.n>1?14:f.skip?13:7)&&f.t<f.S-3&&D<=rc+go*3)f.S=f.t+3}
+   const rc=m.rc*(.45+.55*f.sc),D=hypot(o.x-f.x,o.z-f.z);if(f.S===f.S0&&T>=(f.n>1?14:f.skip?13:7)&&f.t<f.S-3&&D<=rc+go*3)f.S=f.t+3}
   else if(f.act==='extended'){const pw=goK(f)*f.sc*(.72+.28*f.q/f.quick);
    // sink and wind up on the spot, then go. After the first palo they turn to follow you, and the arm comes round again
-   if(f.palo===1&&!f.hit&&f.t>=f.S+m.a){f.palo=2;f.S1=f.S;f.S+=m.gap}
-   const S1=f.palo===2?f.S1:f.S,w=Math.round(S1*.4);if(f.t<=S1)go=(m.go*pw+f.carry)*(f.t<=w?.2:1)/(w*.2+S1-w);else if(!f.hit&&f.t<=S1+m.gap){go=(m.go2+(o.act==='backstep'||f.chase?m.chase:0))*pw/m.gap;if(o.act==='backstep')f.chase=true;let d=want-f.h;d=atan2(sin(d),cos(d));f.h+=d*.1}}
-  else if(ATK.includes(f.act)){if(f.t<=f.S)go=(m.go*goK(f)*f.sc+f.carry)/f.S;else if(f.t>f.S+m.a+4&&f.t<f.S+m.a+14)go=-m.go*.02}
+   if(f.palo===1&&!f.hit&&f.t>=f.S+m.a){f.palo=2;f.S1=f.S;f.S+=m.gap+f.gp}
+   const S1=f.palo===2?f.S1:f.S,N=S1-f.wu,w=Math.round(N*.4);if(f.t<=S1)go=(m.go*pw+f.carry)*(f.t-f.wu<=w?.2:1)/(w*.2+N-w);else if(!f.hit&&f.t<=S1+m.gap+f.gp){go=(m.go2+(o.act==='backstep'||f.chase?m.chase:0))*pw/(m.gap+f.gp);if(o.act==='backstep')f.chase=true;let d=want-f.h;d=atan2(sin(d),cos(d));f.h+=d*.1}}
+  else if(ATK.includes(f.act)){if(f.t<=f.S)go=(m.go*goK(f)*f.sc+f.carry)/(f.S-f.wu);else if(f.t>f.S+m.a+4&&f.t<f.S+m.a+14)go=-m.go*.02}
   else if(f.act==='lunge'){const L=MV.lunge;if(f.t<=L.burst){go=L.go*goK(f)*f.sc/L.burst*(1.5-(f.t-.5)/L.burst);f.run+=go}else if(f.t>L.to)go=-L.go*.75/(L.len-L.to);
-   if(f.commit&&f.t>=L.from){const lt=f.t;f.commit=false;set(f,'longjump');f.lt=lt;f.n=1;f.used=['longjump'];f.q=spd(f);pay(f,'longjump');mixed(G,f,'longjump');f.S=f.S0=Math.round((MV.longjump.s+(f.bwelo||0))/f.q)+sK(f,'longjump')}}
+   if(f.commit&&f.t>=L.from){const lt=f.t,h=heavy(f);f.commit=false;set(f,'longjump');f.lt=lt;f.n=1;f.used=['longjump'];f.q=spd(f);pay(f,'longjump');mixed(G,f,'longjump');f.S=f.S0=Math.round((MV.longjump.s+(f.bwelo||0))/f.q)+sK(f,'longjump');f.S0=f.S;tireUp(f,h)}}
   else if(f.act==='skip'&&f.t<=m.mv)go=m.go*goK(f)/m.mv*f.sc*f.q;
   else if(f.act==='backstep'&&f.t<=m.mv)go=-m.go*goK(f)/m.mv*f.q;
   else if(f.act==='backstep'&&f.dbl&&f.t>f.d2&&f.t<=f.d2+m.mv)go=-m.go*m.far*goK(f)/m.mv*f.q;
   else if(f.act==='sidestep'&&f.t<=m.mv){sd=m.go/m.mv*f.side*f.q;go=.004*K}
   else if((f.act==='bounce'||f.act==='stun')&&f.t<8)go=-.02*K;
+  if(f.act==='extended'&&f.t===f.S&&!f.hit)say(G,{k:'palo',by:i,n:f.palo});
   const px=f.x,pz=f.z;f.x+=c*go-s*sd;f.z+=s*go+c*sd;f.x=Math.max(-MAT,Math.min(MAT,f.x));f.z=Math.max(-MAT,Math.min(MAT,f.z));
   const D=hypot(o.x-f.x,o.z-f.z);if(D<.68*K){f.x=px;f.z=pz}f.v=go;if(f.ctr>0)f.ctr--;if(f.dodge>0)f.dodge--;if(f.bt>0)f.bt--;
   f.st=Math.max(0,Math.min(f.cap,f.st+(f.act==='idle'?(f.walk?5:8.5):f.act==='block'?-5:0)/60))}
@@ -156,5 +161,5 @@ function step(G,rules=RULE){G.frame++;G.pt++;G.ev.length=0;
  G.clinch=D<.85*K?G.clinch+1:0;if(G.clinch>75){say(G,{k:'break'});halt(G,'break');return}
  if(!G.first){G.idle++;if(G.idle>=rules.passive*60){G.pen++;G.idle=0;say(G,{k:'penalty',n:G.pen});if(G.pen>=rules.maxPen){finish(G,-1,'double disqualification');return}}}
  if(!G.sudden&&--G.clock<=0&&!G.first){const [a,b]=G.score;G.clock=0;if(a!==b)finish(G,a>b?0:1,'points');else if(a===0||G.adv<0){G.sudden=true;say(G,{k:'sudden'});halt(G,'sudden')}else finish(G,G.adv,'first-point advantage')}}
-return{trig:{sin,cos,atan2,hypot},K,MAT,STANCE,OWN,LEAN,reach,exposed,LOCK,canSave,canCounter,saveCost,LINK,COST,TIRED,MV,ATK,RULE,FOOT,create,step,act,open,canLink,linkNow,need,gap,dist,free,live}})();
+return{trig:{sin,cos,atan2,hypot},K,MAT,STANCE,OWN,LEAN,reach,exposed,heavy,LOCK,canSave,canCounter,saveCost,LINK,COST,TIRED,MV,ATK,RULE,FOOT,create,step,act,open,canLink,linkNow,need,gap,dist,free,live}})();
 if(typeof module!=='undefined')module.exports=Bout;

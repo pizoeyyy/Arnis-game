@@ -60,16 +60,20 @@ const T={
  j4:P({root:.24,drop:.47,lean:40,tw:70,rl:-8,hw:-16,nod:-20,tl:5,hr:[.46,.94,-.32],st:[.2,-.6,-.76],hl:[-.56,1.5,-.4],fr:[-.58,0,.17],pr:58,fl:[.66,0,-.08],pl:0}),
  j5:P({root:.1,drop:.28,lean:16,tw:46,rl:4,hw:-6,nod:-4,hr:[.4,1.32,-.08],st:[.0,.94,-.3],cg:[.22,.03,-.02],fr:[.14,.12,.17],pr:14,fl:[.16,0,-.13],pl:8}),
  jb:P({root:-.16,drop:.27,lean:-20,tw:10,rl:16,hw:6,nod:4,tl:-8,hr:[.36,1.74,.3],st:[-.1,.98,.2],hl:[-.44,1.24,-.5],fr:[-.6,.04,.16],pr:40,fl:[.54,.06,-.08],pl:-16}),
- // extended longjump: the arm goes round like a windmill. Sink and coil with the hand low behind, then up the back, over the top and down;
- // the wheel never stops, it goes under, comes up behind again while the back leg passes, and falls a second time from a longer step.
+ // extended longjump: one longjump with a doblete in it. Coil with the hand low behind, drive, and the first palo lands while the legs are still crossing.
+ // The palm turns down, the tip drops outside and loops back past the ear, a small circle from elbow and wrist, and the second palo falls on the same line as the leading foot comes down.
  wa:P({root:-.08,drop:.42,lean:20,tw:-30,rl:9,hw:22,nod:-8,tl:-5,hr:[-.28,.9,.46],st:[-.72,-.66,.2],hl:[.44,1.3,-.16],fr:[.44,.0,.1],pr:-4,fl:[-.46,0,-.15],pl:46}),
- wb:P({root:.12,drop:.33,lean:20,tw:-8,rl:7,hw:22,nod:-10,hr:[-.26,1.62,.42],st:[-.84,.52,.12],hl:[.26,1.3,-.34],fr:[-.14,.03,.14],pr:56,fl:[.28,.1,-.03],pl:10}),
- wc:P({root:.2,drop:.28,lean:18,tw:18,rl:2,hw:6,nod:-10,hr:[.16,1.94,.2],st:[-.1,.99,.08],hl:[-.14,1.3,-.46],fr:[-.62,.06,.15],pr:66,fl:[.66,.05,-.06],pl:-8}),
- w1:P({root:.22,drop:.34,lean:38,tw:54,rl:-10,hw:-8,nod:-16,tl:5,hr:[.84,1.26,.0],st:[.985,.08,-.08],hl:[-.54,1.44,-.44],fr:[-.7,.08,.16],pr:68,fl:[.7,0,-.06],pl:4}),
- w2:P({root:.24,drop:.36,lean:40,tw:44,rl:-6,hw:0,nod:-18,hr:[.5,.7,.16],st:[.12,-.98,.1],hl:[-.4,1.5,-.42],fr:[-.4,.12,.15],pr:46,fl:[.56,0,-.06],pl:22}),
- w3:P({root:.2,drop:.32,lean:28,tw:-6,rl:8,hw:18,nod:-12,hr:[-.24,1.06,.48],st:[-.97,-.14,.2],hl:[.2,1.36,-.4],fr:[.16,.12,.12],pr:8,fl:[.14,0,-.1],pl:40}),
- w4:P({root:.2,drop:.27,lean:16,tw:16,rl:4,hw:14,nod:-8,hr:[.12,1.96,.22],st:[-.16,.98,.1],hl:[-.06,1.32,-.46],fr:[.62,.08,.1],pr:-14,fl:[-.36,0,-.14],pl:50}),
- w5:P({root:.3,drop:.4,lean:44,tw:68,rl:-12,hw:4,nod:-18,tl:8,hr:[.86,1.22,-.02],st:[.985,.05,-.1],hl:[-.58,1.54,-.42],fr:[.78,0,.1],fl:[-.62,0,-.16],pl:66}),
+ wb:P({root:.12,drop:.36,lean:28,tw:-8,rl:7,hw:22,nod:-14,hr:[-.16,1.5,.44],st:[-.86,.46,.2],hl:[.26,1.3,-.34],fr:[.18,.0,.12],pr:26,fl:[-.24,.09,-.09],pl:52}),
+ wc:P({root:.2,drop:.32,lean:26,tw:18,rl:2,hw:14,nod:-14,hr:[.3,1.86,.24],st:[-.12,.99,.08],hl:[-.1,1.3,-.46],fr:[-.08,.01,.13],pr:46,fl:[.08,.13,-.05],pl:34}),
+ w1:P({root:.22,drop:.33,lean:34,tw:48,rl:-9,hw:4,nod:-16,tl:4,hr:[.8,1.34,.03],st:[.98,.14,-.06],hl:[-.46,1.42,-.45],fr:[-.34,.03,.14],pr:58,fl:[.36,.12,-.04],pl:8}),
+ w2:P({root:.22,drop:.32,lean:32,tw:32,rl:-2,hw:4,nod:-14,hr:[.52,1.3,.24],st:[.22,-.7,.67],hl:[-.36,1.4,-.46],fr:[-.48,.05,.15],pr:62,fl:[.5,.13,-.05],pl:0}),
+ w3:P({root:.22,drop:.31,lean:28,tw:12,rl:7,hw:8,nod:-12,tl:-4,hr:[.18,1.58,.36],st:[-.88,-.12,.46],hl:[-.2,1.36,-.46],fr:[-.6,.07,.15],pr:66,fl:[.6,.12,-.05],pl:-6}),
+ w4:P({root:.22,drop:.3,lean:26,tw:16,rl:6,hw:6,nod:-10,tl:-3,hr:[.3,1.88,.24],st:[-.16,.98,.1],hl:[-.24,1.38,-.46],fr:[-.72,.1,.16],pr:70,fl:[.7,.08,-.06],pl:-14}),
+ w5:P({root:.28,drop:.36,lean:47,tw:66,rl:-13,hw:-12,nod:-18,tl:8,hr:[.9,1.26,-.03],st:[.985,.06,-.09],hl:[-.64,1.56,-.42],fr:[-.84,.17,.16],pr:76,fl:[.78,.01,-.06],pl:-10}),
+ // out of breath: no snap left in the arm, so the whole body heaves the stick back first. High for the head and the hand, dragged low for the rest.
+ hv:P({root:-.24,drop:.34,lean:-22,tw:-44,rl:18,hw:24,nod:16,tl:-14,hr:[-.26,1.72,.56],st:[-.86,.3,.42],hl:[.42,.96,-.16],fr:[.42,.12,.1],pr:-24,fl:[-.54,0,-.17],pl:26}),
+ hd:P({root:-.2,drop:.44,lean:18,tw:-48,rl:16,hw:26,nod:-2,tl:-12,hr:[-.38,.84,.52],st:[-.66,-.72,.2],hl:[.48,.92,-.1],fr:[.44,.03,.1],pr:-10,fl:[-.56,0,-.17],pl:52}),
+ hb:P({root:-.14,drop:.28,lean:-12,tw:-6,rl:12,hw:12,nod:12,tl:-8,hr:[.08,1.92,.34],st:[-.72,.6,.34],hl:[.3,.94,-.2],fr:[.38,.04,.1],pr:-10,fl:[-.48,0,-.16],pl:12}),
  // bagsak: a small lift of the hand, then one drop of the wrist onto theirs. The body barely moves.
  b0:P({root:-.08,drop:.24,lean:2,tw:16,rl:5,hw:8,nod:2,tl:-3,hr:[.32,1.46,.16],st:[-.08,.99,.08],cg:[.2,.08,-.02],fr:[.34,.0,.1],pr:-2,fl:[-.42,0,-.15],pl:10}),
  b1:P({root:.09,drop:.33,lean:20,tw:46,rl:-7,hw:4,nod:-10,tl:4,hr:[.6,1.14,.03],st:[.97,-.22,-.06],cg:[.2,.12,-.02],fr:[.44,0,.1],fl:[-.44,0,-.15],pl:34}),
@@ -130,7 +134,7 @@ const at=(L,t,K,o)=>{const n=L.length-1;if(t<=L[0][0])return put(o,L[0][1],L[0][
 const CH=[[['root','drop','sway','fr','fl','pr','pl','hw'],2.4,.4],[['lean','tw','rl'],1,.6],[['hr'],0,-.8],[['st'],-1.1,-2.4],[['hl','cf','cg'],-1.5,-2.6],[['nod','tl'],1.4,1.6]];
 const kf=(L,t,S)=>{if(S===undefined)return at(L,t,KEYS,{});const o={};for(const [K,a,b] of CH)at(L,Math.max(0,t+(t<S?a*ss(0,S*.4,t)*ss(0,4.5,S-t):b*ss(0,5,t-S))),K,o);return o};
 // one strike: coil, creep, step, whip, contact; then fall through, loop round and back up. If nothing was there, it drags the body with it.
-function swing(f,t,w,step,lead,hit,thru,loop,miss,fall){const S=f.S,m=Bout.MV[f.act],a=m.a,e=S+a+m.r+(f.slip||0);
+function swing(f,t,w,step,lead,hit,thru,loop,miss,fall){const S=f.S,m=Bout.MV[f.act],a=m.a,e=S+a+m.r+(f.slip||0)+(f.lag||0);
  const K=[[0,B],[S*.42,w,'o'],[S*.6,w],[S-4.3,step],[S-1.8,lead,'i'],[S,hit,'o']];
  // abot goes straight out of the guard
  if(f.act==='abot')K.splice(1,4,[S*.5,w],[S-2.2,lead]);const lp=Math.min(18,m.r-5);
@@ -171,17 +175,22 @@ function pick(f,t,G,i,time){const S=f.S||1,m=Bout.MV[f.act];
   t+=G.pt;if(G.why==='point'&&n>27){const c=cheer(f,n,time,1-ss(50,60,n));return n>40?c:mx(move(f,t,G,i,time,S,m),c,E.s((n-27)/13))}if(f.act!=='idle'&&m&&t>(S+(m.a||0)+(m.r||0)+(f.slip||0))&&m.a)return ready(f,G,i,time)}
  if(G.phase==='over'&&G.over.w>=0){const n=G.pt,q=Math.sin(time*2.1);if(G.over.w===i)return cheer(f,n,time,Math.max(0,1-n/150));const p=kf([[0,T.h3],[22,T.kd,'x'],[26,T.kd]],n);p.lean-=4*q;p.nod+=4*q;p.drop-=.012*q;return p}
  return move(f,t,G,i,time,S,m)}
-function move(f,t,G,i,time,S,m){switch(f.act){
+// a tired strike: rear back, hang there shaking, then the ordinary move comes out of it
+function move(f,t,G,i,time,S,m){const w=f.wu;if(!w||!Bout.ATK.includes(f.act))return move0(f,t,G,i,time,S,m);
+ const H=f.act==='abot'||f.act==='kamay'?T.hv:f.act==='bagsak'?T.hb:T.hd,s0=f.lt?kf([[0,B],...FT],f.lt):B;
+ if(t<=w){const p=kf([[0,s0],[w*.62,H,'s'],[w+.01,H]],t),q=ss(w*.4,w,t);p.hr=[p.hr[0],p.hr[1]+.022*Math.sin(time*46)*q,p.hr[2]];p.rl+=2.2*Math.sin(time*39)*q;return p}
+ const g={...f,S:f.S-w,S1:f.S1-w,lt:0,skip:false};if(f.hx!==undefined)g.hx=f.hx-w;const p=move0(g,t-w,G,i,time,S-w,m);if(g.hx!==undefined&&f.hx===undefined)f.hx=g.hx+w;return mx(H,p,ss(0,(S-w)*.55,t-w))}
+function move0(f,t,G,i,time,S,m){switch(f.act){
  case'abot':return swing(f,t,T.a0,T.a0,T.aL,T.a2,T.a3,T.a5,T.am,T.an);
  case'kamay':return swing(f,t,T.k0,T.k0,T.kL,T.k1,T.k3,T.k5,T.km,T.kn);
  case'dukot':return swing(f,t,T.d0,T.d0,T.dL,T.d1,T.d3,T.d5,T.dm,T.dn);
  case'skip':return kf([[0,B],[2.2,T.s0,'o'],[6,T.s1,'o'],[9.5,T.s2,'i'],[15,T.s2],[20,B]],t);
  case'lunge':return kf([[0,B],...FT,[17,T.l1,'o'],[28,B]],t);
- case'longjump':return kf([...(f.lt?[[0,kf([[0,B],...FT],f.lt)],[S*(f.lt<7?.22:.08),T.jd,'o']]:[[0,f.skip?T.s2:T.l0],[S*.18,T.j0,'o'],[S*.36,T.jd]]),[S*.54,T.jx],[S*.7,T.j2,'o'],[S*.8,T.j2],[S-2,T.jc],[S,T.j3,'o'],[S+3,T.j3],[S+9,T.j4,'o'],[S+m.a+12,T.j4],[S+m.a+m.r*.7,T.j5],[S+m.a+m.r,B]],t);
- case'extended':{const s1=f.palo===2?f.S1:S,s2=s1+m.gap,e=s2+m.a+m.r,K=[[0,B],[s1*.3,T.wa,'o'],[s1*.52,T.wa],[s1*.72,T.wb,'i'],[s1-2.6,T.wc],[s1,T.w1,'o']];
-  if(f.hit&&f.palo<2)return kf([...K,[s1+3,T.w1],[s1+11,T.a3,'o'],[s1+24,T.a5],[s1+38,B]],t,s1);
-  K.push([s1+1.5,T.w1],[s1+4.5,T.w2,'l'],[s1+7.7,T.w3,'l'],[s2-2,T.w4,'l'],[s2,T.w5,'o'],[s2+3,T.w5]);
-  return t<s1+4?kf(K,t,s1):kf([...K,...(f.hit?[[s2+11,T.a3,'o'],[s2+15,T.a3],[s2+28,T.a5]]:[[s2+9,T.am,'o'],[s2+15,T.am],[s2+27,T.an]]),[e,B]],t,s2)}
+ case'longjump':return kf([...(f.lt?[[0,kf([[0,B],...FT],f.lt)],[S*(f.lt<7?.22:.08),T.jd,'o']]:[[0,f.skip?T.s2:T.l0],[S*.18,T.j0,'o'],[S*.36,T.jd]]),[S*.54,T.jx],[S*.7,T.j2,'o'],[S*.8,T.j2],[S-2,T.jc],[S,T.j3,'o'],[S+3,T.j3],[S+9,T.j4,'o'],[S+m.a+12,T.j4],[S+m.a+m.r*.7+(f.lag||0),T.j5],[S+m.a+m.r+(f.lag||0),B]],t);
+ case'extended':{const s1=f.palo===2?f.S1:S,gp=m.gap+(f.gp||0),s2=s1+gp,L=f.lag||0,K=[[0,B],[s1*.3,T.wa,'o'],[s1*.55,T.wa],[s1*.72,T.wb,'i'],[s1-4.6,T.wc],[s1-3.4,T.wc],[s1,T.w1,'o']];
+  if(f.hit&&f.palo<2)return kf([...K,[s1+3,T.w1],[s1+11,T.j4,'o'],[s1+15,T.j4],[s1+28,T.j5],[s1+40,B]],t,s1);
+  K.push([s1+1.6,T.w1],[s1+gp*.3,T.w2,'l'],[s1+gp*.47,T.w3,'l'],[s2-4.6,T.w4,'l'],[s2-3.4,T.w4],[s2,T.w5,'o'],[s2+4,T.w5]);
+  return t<s1+1.5?kf(K,t,s1):kf([...K.slice(-7),[s2+11,T.j4,'o'],[s2+15,T.j4],[s2+m.a+m.r*.7+L,T.j5],[s2+m.a+m.r+L,B]],t,s2)}
  case'bagsak':{const e=S+m.a,d=f.hit?(f.hx??=t):e-2,K=d<5?[[0,B],[d-1,T.b0,'o']]:[[0,B],[4,T.b0,'o'],[d-1,T.b0]],p=kf([...K,[d+2,T.b1,'i'],[d+6,T.b1],[d+12,T.b2],[d+18,T.b2],[d+32,B]],t);if(t>4&&t<d-1){const q=time*7;p.drop+=.012*Math.sin(q);p.hr[1]+=.012*Math.sin(q+1);p.st[0]+=.07*Math.sin(q*.7)}return p}
  case'block':{if(f.skip)return f.jolt>0?mx(T.g4,T.g5,ss(0,7,f.jolt)):guardIdle(kf([[0,T.s1],[3,T.g3,'o'],[8,T.g4,'o'],[18,T.g4],[26,T.g5]],t),time,i);
   if(f.jolt>0)return f.jolt>7?mx(T.g0,T.g1,ss(12.5,9.5,f.jolt)):mx(T.g2,T.g1,ss(0,7,f.jolt));return guardIdle(kf([[0,B],[2,T.gs,'l'],[4,T.g0,'o'],[7,T.g0]],t),time,i)}

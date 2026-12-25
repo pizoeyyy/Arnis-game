@@ -55,6 +55,11 @@ G=at(1.6);B.act(G,0,'abot');B.act(G,1,'abot');run(G,25);ok('simultaneous abot is
  {const g=at(3);B.act(g,0,'longjump');run(g,4);B.act(g,0,'longjump');run(g,2);ok('a longjump already committed stays one',!B.act(g,0,'extended',{swap:true})&&g.f[0].act==='longjump')}
  {const go=(two)=>{const g=at(2);const x=g.f[0].x;run(g,60,(g,i)=>{if(!i||(two&&i===12))B.act(g,0,'backstep')});return x-g.f[0].x};const a=go(0),b=go(1);ok('a third tap back goes further ('+a.toFixed(2)+' to '+b.toFixed(2)+' m)',b>a*1.8&&b<a*2.1)}
  const me=w=>{const g=B.create({a:{who:w}});g.phase='fight';B.act(g,0,'extended');return g.f[0].S+sK(w)},sK=()=>0;ok('Jell and Jasmin start it sooner',me('jell')<me('carl')&&me('jasmin')<me('carl'))}
+// low stamina: the wind-up shows, the strike is late, and it never costs reach
+{const t=(a,st)=>{const g=at(3.4);g.f[0].st=st;B.act(g,0,a);return g.f[0]},row=a=>[100,34,18,0].map(s=>t(a,s).S);
+ for(const a of ['abot','kamay','dukot','extended','bagsak']){const r=row(a);ok(a+' lands later the emptier the bar ('+r.join(', ')+' frames)',r[1]>=r[0]+(a==='bagsak'?4:7)&&r[2]>r[1]&&r[3]>r[2]&&t(a,100).wu===0&&t(a,34).wu>2)}
+ const jl=st=>{const g=at(2.3);g.f[0].st=st;let n=0;jump(g,0,90,8,g=>{if(!g.score[0])n++});return g.score[0]?n:0};ok('so does a longjump ('+jl(100)+' then '+jl(20)+' frames)',jl(20)>jl(100)+12);
+ const far=st=>{let m=0;for(let d=1.4;d<2.2;d+=.02){const g=at(d);g.f[0].st=st;B.act(g,0,'abot');run(g,70);if(g.score[0])m=d}return m};ok('a tired abot still reaches as far ('+far(100).toFixed(2)+', '+far(15).toFixed(2)+')',Math.abs(far(100)-far(15))<.06)}
 // difficulty: the same rival wins more at each step up, with a seeded coin so the answer never wobbles
 {global.Bout=B;const R=require('../js/rivals.js'),rng=s=>()=>{s=s*16807%2147483647;return s/2147483647},wins=R.LEVELS.map(l=>{let w=0;for(const id of ['jell','cate','khelsy','carl'])for(let k=1;k<=20;k++){const me=R.LIST.find(r=>r.id===id),G=B.create({a:{who:id,sc:1},b:{who:'jello',sc:1}}),x=R.brain(R.level(me,l.id),rng(k*7919)),y=R.brain(R.LIST.find(r=>r.id==='jello'),rng(k*104729));for(let n=0;G.phase!=='over'&&n<24000;n++){x(G,0);y(G,1);B.step(G)}if(G.over?.w===0)w++}return w});
  ok('each difficulty wins more than the one below ('+R.LEVELS.map((l,i)=>l.n+' '+wins[i]+'/80').join(', ')+')',wins.every((w,i)=>!i||w>wins[i-1]));
