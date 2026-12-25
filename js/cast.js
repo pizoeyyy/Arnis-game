@@ -2,8 +2,9 @@
 const Cast=(()=>{
 const PK={kit:'team',pants:'#e2382b',tee:'#fbf8ff'},S=(ch,sp,pe,ua,fa,th,sh,hd=1)=>({chest:ch,spine:sp,pelvis:pe,ua,fa,th,sh,head:hd});
 const L={
- jell:{n:'Jell',sc:.9,...PK,skin:'#f3b179',shoe:['#33406f','#f2e4cb','#f2e4cb'],hair:'#7a3b22',iris:'#c98a1e',b:S([.95,1,.92],[.9,1,.86],[.94,1,.94],[.92,1,.92],[.94,1,.94],[.92,1,.92],[.96,1,.96],1.05),tail:{k:'curl',at:[-.125,1.655],n:5,len:.2,m:22,r:.022,a:.066},say:'Low and square. Blocks come up at once and cost half. The longjump is her worst move, and it falls short.'},
+ jell:{n:'Jell',sc:.9,...PK,skin:'#f3b179',shoe:['#33406f','#f2e4cb','#f2e4cb'],hair:'#7a3b22',iris:'#c98a1e',b:S([.95,1,.92],[.9,1,.86],[.94,1,.94],[.92,1,.92],[.94,1,.94],[.92,1,.92],[.96,1,.96],1.05),tail:{k:'curl',at:[-.125,1.655],n:5,len:.2,m:22,r:.022,a:.066},say:'Low and square. Blocks come up at once and cost half. Her longjump falls short, but the extended one starts sooner and carries far.'},
  khelsy:{n:'Khelsy',sc:1.05,...PK,skin:'#f3b27c',shoe:['#f0569d','#fff4f7','#ffd3e4'],hair:'#9c4526',iris:'#8a8f2e',b:S([.97,1,.93],[.88,1,.84],[.97,1,.96],[.96,1,.96],[.95,1,.95],[.97,1,.97],[.95,1,.95],.96),tail:{k:'wave',at:[-.12,1.7],n:12,len:.6,m:28,r:.036,a:.074},say:'Long and leaning in. Her longjump goes furthest and starts soonest, but she’s slow to get back out.'},
+ jasmin:{n:'Jasmin',sc:1.01,kit:'carl',pants:'#e6dccd',tee:'#4a2f63',skin:'#eaa36e',shoe:['#f4efe6','#4a2f63','#c9a4e0'],hair:'#2b1b20',iris:'#8a4f22',b:S([.97,1,.94],[.89,1,.86],[.98,1,.97],[.96,1,.96],[.96,1,.96],[1,1,1],[.98,1,.98],.98),tail:{k:'wave',at:[-.12,1.72],n:12,len:.5,m:26,r:.036,a:.05},say:'Stick chambered over the shoulder. Her bagsak drops sooner and reaches further, and the extended longjump comes round early. Abot and block are slow.'},
  cate:{n:'Cate',sc:.98,...PK,skin:'#efa871',shoe:['#2b2830','#e8402c','#e8402c'],hair:'#2a3468',iris:'#6d83a8',b:S([.96,1,.92],[.89,1,.85],[.95,1,.95],[.93,1,.93],[.94,1,.94],[.95,1,.95],[.95,1,.95],.98),tail:{k:'sleek',at:[-.12,1.69],n:12,len:.56,m:5,r:.034,a:.02},say:'Stick held high. Bagsak and abot come out sooner. Her kamay is slower.'},
  jello:{n:'Jello',sc:1.05,...PK,skin:'#f0ab74',shoe:['#2f3f7d','#ffffff','#5a6db5'],hair:'#6a3b25',iris:'#6b3d1f',pad:1,b:S([1.1,1,1.08],[1.04,1,1],[1.02,1,1.02],[1.12,1,1.12],[1.06,1,1.06],[1.04,1,1.04],[1.03,1,1.03],.96),nape:'curl',say:'His own odd stance, stick already out at your hand. Kamay is faster and longer. The bad knee shortens his skip.'},
  ceejay:{n:'Ceejay',sc:.95,...PK,skin:'#f2b07a',shoe:['#17a3c9','#ffffff','#7fe0f2'],hair:'#5b4c4c',iris:'#3c342f',b:S([.97,1,.95],[.93,1,.9],[.95,1,.95],[.96,1,.96],[.96,1,.96],[.95,1,.95],[.97,1,.97],1.03),nape:'spike',say:'Back heel up, ready to go. The longest skip and backstep of the group. His block comes up late.'},
@@ -14,6 +15,7 @@ const L={
 const FC={
  jell:{e:[70,52,10,10,34,14,1,.34],b:[15,-66,-100,-92],m:'grin',fr:'curl',j:.94},
  khelsy:{e:[74,40,12,20,30,15,1.3,.36],b:[13,-56,-96,-98],m:'smirk',fr:'wave',j:.9},
+ jasmin:{e:[73,41,8,24,31,15,1.25,.22],b:[12,-60,-98,-96],m:'smirk',fr:'wave',j:.89},
  cate:{e:[71,42,6,18,32,14,1.1,.12],b:[11,-68,-94,-88],m:'calm',fr:'part',j:.87},
  jello:{e:[68,44,8,8,30,11,0,.1],b:[21,-82,-112,-88],m:'laugh',fr:'curl',j:1.02},
  ceejay:{e:[62,64,6,4,21,9,0,-.1],b:[13,-104,-130,-108],m:'daze',fr:'spike',j:.95},

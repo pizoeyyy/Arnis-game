@@ -3,7 +3,7 @@
 // When the real presses arrive, S is rebuilt from C, so a wrong guess corrects itself within a frame.
 const Duel=(()=>{
 const B=typeof Bout!=='undefined'?Bout:require('./bout.js');
-const ACT=['','kamay','abot','dukot','longjump','bagsak','block','backstep','skip','up','down','kamay+','dukot+','abot+'];
+const ACT=['','kamay','abot','dukot','longjump','bagsak','block','backstep','skip','up','down','kamay+','dukot+','abot+','extended','extended+'];
 const AHEAD=10,CHECK=60; // most frames we guess ahead; how often both sides compare notes
 const NONE=1,pack=(walk,held,a)=>(walk+1)|(held?4:0)|a<<3,valid=n=>Number.isInteger(n)&&n>=0&&(n&3)<3&&n>>3<ACT.length;
 const guess=n=>n&7; // keep walking or blocking, press nothing new

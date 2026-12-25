@@ -7,6 +7,7 @@ A 3D arnis sparring game for phones, played in the browser. First to five touche
 | Move | Buttons | Keyboard |
 |---|---|---|
 | Longjump | Longjump twice (once is a feint) | L |
+| Extended longjump | Longjump, flick → | J |
 | Bagsak | Bagsak | K |
 | Abot | Bagsak, flick → | → + K |
 | Kamay | Bagsak, flick ↑ | ↑ + K |
@@ -14,6 +15,7 @@ A 3D arnis sparring game for phones, played in the browser. First to five touche
 | Block | Block | O |
 | Skip | → → then Bagsak, Longjump or Block | same |
 | Backstep, sidestep | ← ←, ↑ ↑ or ↓ ↓ | same |
+| Double backstep | ← ← ← | same |
 
 ## Difficulty
 
