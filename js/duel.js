@@ -9,7 +9,7 @@ const NONE=1,pack=(walk,held,a)=>(walk+1)|(held?4:0)|a<<3,valid=n=>Number.isInte
 // frames to hold a press back before it acts, from the round trip in ms. Less feels quicker; more means the rival's moves appear with fewer frames missing
 const hold=rtt=>rtt<160?1:rtt<260?2:3;
 // what may be shown the moment the guess says so, and how many frames off it may be and still count as the same one
-const SOON=['point','clash','palo','counter','slip','miss','save','stale','link','tired','fwd','empty'],NEAR=12;
+const SOON=['point','clash','palo','counter','slip','miss','save','stale','link','tired','fwd','spent','empty'],NEAR=12;
 const guess=n=>n&7; // keep walking or blocking, press nothing new
 function press(G,i,n){const f=G.f[i],a=ACT[n>>3];f.walk=(n&3)-1;f.wantBlock=!!(n&4);if(!a)return;
  if(a==='up'||a==='down')B.act(G,i,'sidestep',{side:(a==='up'?-1:1)});else if(a.endsWith('+'))B.act(G,i,a.slice(0,-1),{swap:true});else B.act(G,i,a)}
