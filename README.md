@@ -23,6 +23,8 @@ Easy, Normal, Hard or Expert, picked in the menu. It changes how fast a rival re
 
 It is a plain web page with nothing to build. In the repository's Settings, open Pages, choose "Deploy from a branch", then the branch and the `/ (root)` folder.
 
+Browsers keep files for a while. After changing anything in `js/`, raise the `?v=` number on the script lines in `index.html`, so nobody plays with half old and half new files.
+
 ## How a match by link works
 
 The two phones connect directly to each other (WebRTC). The free PeerJS service introduces them, then only button presses are sent. Both phones run the same rules, guess the other player's next presses, and correct themselves when the real ones arrive. Because the connection is direct, the two players' devices learn each other's IP address.
