@@ -50,7 +50,7 @@ Auto, Light or High, on the button next to Play a friend. Auto uses simpler figh
 
 ## Playing a friend
 
-Presses go straight from phone to phone. Each phone guesses the frames it hasn't heard about yet and shows hits at once; only the score waits for both to agree, and a wrong guess is taken back. Your own press acts after 1 frame, or 2 to 3 on a slow line.
+Presses go straight from phone to phone. Each phone guesses the frames it hasn't heard about yet and shows hits at once; only the score waits for both to agree, and a wrong guess is taken back. Your own press acts after 1 frame, or 2 to 3 on a slow line. An invited phone connects first and builds the 3D after.
 
 Either phone can hold the room: if the page that made it is closed, whoever opens the link next takes it over. Both pages have to be on the screen for a match to start. The lobby says which problem it is: the friend's page is asleep, the two networks won't connect, or the matchmaking service can't be reached.
 
