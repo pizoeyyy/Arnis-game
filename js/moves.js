@@ -11,10 +11,9 @@ const ID={root:0,drop:.2,lean:10,tw:38,rl:0,hw:0,nod:2,tl:0,sway:0,hr:[.44,1.06,
  // The free hand never hangs. cf 1: it's folded in front of the chest and moves with it, at cg. cf 0: it goes to hl.
  P=o=>({...ID,...o,cf:o.cf??(o.hl?0:1)});
 const T={
- // abot: coil away with the front knee up, long step, hips through
- a0:P({root:-.13,drop:.25,lean:-8,tw:-30,rl:9,hw:20,nod:8,tl:-6,hr:[-.14,1.46,.38],st:[-.72,.5,.48],hl:[.46,1.34,-.12],fr:[.3,.17,.1],pr:-10,pl:4}),
- a1:P({root:.08,drop:.24,lean:9,tw:-16,rl:6,hw:28,nod:2,tl:-4,hr:[-.1,1.58,.36],st:[-.8,.44,.4],hl:[.5,1.28,-.16],fr:[.62,.11,.1],pr:-26,fl:[-.42,0,-.14],pl:38}),
- aL:P({root:.17,drop:.33,lean:18,tw:34,rl:-6,hw:22,nod:-10,tl:4,hr:[.34,1.62,.26],st:[-.56,.8,.24],hl:[.1,1.3,-.42],fr:[.66,.0,.1],pr:0,fl:[-.5,0,-.15],pl:50}),
+ // abot: no wind-up. The hand rises out of the guard as the front foot goes, and the stick snaps over with the hips
+ a0:P({root:.05,drop:.25,lean:10,tw:26,rl:4,hw:14,nod:-2,tl:-2,hr:[.46,1.3,.18],st:[.34,.93,.1],hl:[.24,1.26,-.2],fr:[.52,.12,.1],pr:-18,fl:[-.44,0,-.14],pl:26}),
+ aL:P({root:.16,drop:.32,lean:17,tw:42,rl:-4,hw:18,nod:-8,tl:3,hr:[.56,1.46,.16],st:[-.12,.98,.12],hl:[.02,1.28,-.42],fr:[.66,.0,.1],pr:0,fl:[-.5,0,-.15],pl:46}),
  a2:P({root:.22,drop:.36,lean:24,tw:66,rl:-13,hw:8,nod:-14,tl:8,hr:[.74,1.4,-.02],st:[.985,.1,-.12],hl:[-.46,1.36,-.5],fr:[.66,0,.1],fl:[-.58,0,-.16],pl:58}),
  a3:P({root:.25,drop:.4,lean:31,tw:80,rl:-9,hw:-4,nod:-20,tl:8,hr:[.26,.84,-.34],st:[-.2,-.62,-.76],hl:[-.58,1.5,-.34],fr:[.66,0,.1],fl:[-.56,0,-.16],pl:60}),
  // the way back: up past the free shoulder and over into the guard, weight coming off the front foot
@@ -122,7 +121,9 @@ const kf=(L,t,S)=>{if(S===undefined)return at(L,t,KEYS,{});const o={};for(const 
 // one strike: coil, creep, step, whip, contact; then fall through, loop round and back up. If nothing was there, it drags the body with it.
 function swing(f,t,w,step,lead,hit,thru,loop,miss,fall){const S=f.S,m=Bout.MV[f.act],a=m.a,e=S+a+m.r+(f.slip||0);
  const K=[[0,B],[S*.42,w,'o'],[S*.6,w],[S-4.3,step],[S-1.8,lead,'i'],[S,hit,'o']];
- return f.hit&&!f.slip?kf([...K,[S+a,hit],[S+a+7,thru,'o'],[S+a+10,thru],[S+a+18,loop],[e,B]],t,S):kf([...K,[S+1,hit],[S+a+2,miss,'o'],[S+a+9,miss],[S+a+16,fall],[e+2,B]],t,S)}
+ // abot goes straight out of the guard
+ if(f.act==='abot')K.splice(1,4,[S*.5,w],[S-2.2,lead]);const lp=Math.min(18,m.r-5);
+ return f.hit&&!f.slip?kf([...K,[S+a,hit],[S+a+7,thru,'o'],[S+a+Math.min(10,lp-2),thru],[S+a+lp,loop],[e,B]],t,S):kf([...K,[S+1,hit],[S+a+2,miss,'o'],[S+a+9,miss],[S+a+16,fall],[e+2,B]],t,S)}
 // Everyone's own ready stance, taken from their design sheet.
 const RD={jell:P({drop:.21,lean:8,hr:[.42,1.04,.1],st:[.52,.84,-.1],cg:[.2,.12,.0],fr:[.34,0,.1],fl:[-.36,0,-.17],pl:4}),
  khelsy:P({root:.1,drop:.25,lean:22,nod:-8,hr:[.56,1.0,.1],st:[.84,.54,-.08],cg:[.21,.06,-.03],fr:[.44,0,.1],fl:[-.5,0,-.16],pl:14}),
@@ -159,7 +160,7 @@ function pick(f,t,G,i,time){const S=f.S||1,m=Bout.MV[f.act];
  if(G.phase==='over'&&G.over.w>=0){const n=G.pt,q=Math.sin(time*2.1);if(G.over.w===i)return cheer(f,n,time,Math.max(0,1-n/150));const p=kf([[0,T.h3],[22,T.kd,'x'],[26,T.kd]],n);p.lean-=4*q;p.nod+=4*q;p.drop-=.012*q;return p}
  return move(f,t,G,i,time,S,m)}
 function move(f,t,G,i,time,S,m){switch(f.act){
- case'abot':return swing(f,t,T.a0,T.a1,T.aL,T.a2,T.a3,T.a5,T.am,T.an);
+ case'abot':return swing(f,t,T.a0,T.a0,T.aL,T.a2,T.a3,T.a5,T.am,T.an);
  case'kamay':return swing(f,t,T.k0,T.k0,T.kL,T.k1,T.k3,T.k5,T.km,T.kn);
  case'dukot':return swing(f,t,T.d0,T.d0,T.dL,T.d1,T.d3,T.d5,T.dm,T.dn);
  case'skip':return kf([[0,B],[2.2,T.s0,'o'],[6,T.s1,'o'],[9.5,T.s2,'i'],[15,T.s2],[20,B]],t);

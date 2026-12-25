@@ -12,7 +12,7 @@ const K=typeof KTEST==='undefined'?1.2:KTEST;
 // Range rule of thumb: both arms and sticks out, and each tip reaches the other's hand (2.1 m between hips) is comfortably in range; the edge is a step further, 2.4 m. A skip first adds .45 m.
 const MV={
  kamay:{n:'Kamay',s:11,a:3,r:23,go:.16,rc:1.60,at:'hand',low:0},
- abot:{n:'Abot',s:16,a:4,r:25,go:.42,rc:1.40,at:'head',low:0},
+ abot:{n:'Abot',s:12,a:4,r:21,go:.42,rc:1.40,at:'head',low:0},
  dukot:{n:'Dukot',s:17,a:4,r:25,go:.33,rc:1.46,at:'foot',low:1},
  // The longjump is two taps. The first is a burst forward (lunge); alone, it's a feint. The second commits to the dash.
  lunge:{n:'Feint',len:28,go:.24,burst:8,from:3,to:18,free:8},
@@ -44,7 +44,7 @@ const canLink=(f,a)=>ATK.includes(f.act)&&ATK.includes(a)&&!f.hit&&f.n<LINK.leng
 // Stances trade one thing for another. go: how far moves carry. s: frames added to the wind-up.
 const STANCE={fwd:{go:{longjump:1.12,skip:1.15,abot:1.25,lunge:1.15,backstep:.65},s:{longjump:-1,abot:-1},block:4},back:{go:{longjump:.8,skip:.85,abot:.7,lunge:.85,backstep:1.25},s:{longjump:2,abot:2},block:0,save:.5}};
 // Every fighter's own stance comes first; leaning forward or back changes it further.
-const OWN={jell:{go:{longjump:.86,backstep:1.12},block:-2,save:.5},khelsy:{go:{longjump:1.12,abot:1.08,backstep:.75},s:{longjump:-1}},cate:{go:{abot:1.05},s:{abot:-2,kamay:2,bagsak:-2}},jello:{go:{kamay:1.35,skip:.8},s:{kamay:-2}},ceejay:{go:{skip:1.18,backstep:1.18},block:3},carl:{go:{backstep:1.15,skip:.85},block:-2,save:.4},vj:{go:{longjump:1.08,abot:1.2}}};
+const OWN={jell:{go:{longjump:.86,backstep:1.12},block:-2,save:.5},khelsy:{go:{longjump:1.12,abot:1.08,backstep:.75},s:{longjump:-1}},cate:{go:{abot:1.05},s:{abot:-1,kamay:2,bagsak:-2}},jello:{go:{kamay:1.35,skip:.8},s:{kamay:-2}},ceejay:{go:{skip:1.18,backstep:1.18},block:3},carl:{go:{backstep:1.15,skip:.85},block:-2,save:.4},vj:{go:{longjump:1.08,abot:1.2}}};
 const goK=f=>(STANCE[f.stance]?.go[f.act]||1)*(OWN[f.who]?.go[f.act]||1),sK=(f,a)=>(STANCE[f.stance]?.s[a]||0)+(OWN[f.who]?.s?.[a]||0),blkS=f=>(f.skip?3:0)+Math.max(0,MV.block.s+(STANCE[f.stance]?.block||0)+(OWN[f.who]?.block||0)),blkC=f=>(STANCE[f.stance]?.save||1)*(OWN[f.who]?.save||1);
 // Right after abot, kamay or dukot finds nothing there is a stretch where you can do nothing at all: no block, no combo.
 const LOCK=16,lock=f=>f.act==='abot'||f.act==='kamay'||f.act==='dukot'?LOCK:0,exposed=f=>lock(f)>0&&f.slip>0?f.t<=f.S+MV[f.act].a+LOCK:lock(f)>0&&!f.hit&&f.t>f.S+MV[f.act].a&&f.t<=f.S+MV[f.act].a+LOCK;
@@ -76,11 +76,11 @@ function act0(G,i,a,o={}){const f=G.f[i];if(G.phase!=='fight')return false;
  // out of a skip: whatever is left of the hop is carried into the strike, so timing never costs reach
  if(f.act==='skip'&&m.into.includes(a)&&f.t<=m.to){if(f.t<m.from){f.buf={a,o,n:9};return false}
   const left=m.go*goK(f)*f.sc*f.q*Math.max(0,1-f.t/m.mv),r=a==='abot'?repeat(G,f,a):0;set(f,a);f.buf=null;f.n=1;f.used=[a];f.cnt=false;f.commit=false;f.far=1;f.carry=left;f.skip=true;f.q=spd(f);pay(f,a,1+.4*r);f.lag=r*5;
-  if(a==='longjump')mixed(G,f,a);f.S=f.S0=Math.round((a==='longjump'?15+(f.bwelo||0):14+r*3)/f.q);say(G,{k:'skip',by:i,m:a});return true}
+  if(a==='longjump')mixed(G,f,a);f.S=f.S0=Math.round((a==='longjump'?15+(f.bwelo||0):11+r*2)/f.q);say(G,{k:'skip',by:i,m:a});return true}
  if(a==='longjump'){if(f.act==='lunge'){if(f.t<=m.to)f.commit=true;return f.t<=m.to}if(free(f)){f.commit=false;a='lunge'}}
  if(!(free(f)||(f.act==='lunge'&&f.t>=m.free))){f.buf={a,o,n:a==='block'?16:9};return false}
  const st0=f.st;set(f,a);f.buf=null;f.n=1;f.used=[a];f.far=0;f.cnt=false;f.q=spd(f);pay(f,a);if(a==='sidestep')f.side=o.side||1;if(a==='block')f.bt=MV.block.tap;if(a==='backstep'||a==='sidestep')f.dodge=44;
- if(ATK.includes(a)){const r=repeat(G,f,a);if(r){const c=COST[a]*.4*r*f.drain;f.st=Math.max(0,f.st-c);say(G,{k:'stale',by:i,n:r})}f.lag=r*5;f.paid=st0-f.st;f.S=Math.round((MV[a].s+r*3)/f.q)}return true}
+ if(ATK.includes(a)){const r=repeat(G,f,a);if(r){const c=COST[a]*.4*r*f.drain;f.st=Math.max(0,f.st-c);say(G,{k:'stale',by:i,n:r})}f.lag=r*5;f.paid=st0-f.st;f.S=Math.round((MV[a].s+r*2)/f.q)}return true}
 const say=(G,e)=>G.ev.push({...e,frame:G.frame});
 function halt(G,why){G.phase='halt';G.pt=0;G.why=why}
 function line(G){G.f.forEach((f,i)=>{Object.assign(f,mk(i?START:-START),{sc:f.sc,quick:f.quick,bwelo:f.bwelo,who:f.who,sw:f.sw,drain:f.drain,cap:f.cap,st:Math.min(f.cap,f.st+18),wantBlock:f.wantBlock,last:f.last,lastAt:f.lastAt,rep:f.rep})});G.idle=0;G.clinch=0;G.rally=0}
