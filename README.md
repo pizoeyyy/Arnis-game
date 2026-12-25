@@ -18,6 +18,10 @@ A 3D arnis sparring game for phones, played in the browser. First to five touche
 | Backstep block | ← ← then Block, or hold it | ← ← then O |
 | Double backstep | ← ← ← | same |
 
+## What beats what up close
+
+Abot goes in under a bagsak. Kamay takes the hand an abot brings, if it is thrown as the abot starts. Bagsak stops a longjump. A bagsak that finds nobody leaves the weight too far forward: a longjump has time to land, and a block or a backstep out of it comes late, so it has to be timed.
+
 ## Backstep
 
 The head pulls away first and most of the ground is covered in the first few frames. The first of the two back taps already counts as the start of the step. Stepping as a longjump's dash begins makes it fall short; an abot has to be read beforehand; an extended longjump follows. Block can be added during the step.

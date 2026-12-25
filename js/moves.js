@@ -78,6 +78,9 @@ const T={
  b0:P({root:-.08,drop:.24,lean:2,tw:16,rl:5,hw:8,nod:2,tl:-3,hr:[.32,1.46,.16],st:[-.08,.99,.08],cg:[.2,.08,-.02],fr:[.34,.0,.1],pr:-2,fl:[-.42,0,-.15],pl:10}),
  b1:P({root:.09,drop:.33,lean:20,tw:46,rl:-7,hw:4,nod:-10,tl:4,hr:[.6,1.14,.03],st:[.97,-.22,-.06],cg:[.2,.12,-.02],fr:[.44,0,.1],fl:[-.44,0,-.15],pl:34}),
  b2:P({root:.05,drop:.3,lean:16,tw:42,rl:-3,nod:-8,hr:[.54,1.02,.06],st:[.86,-.5,-.04],cg:[.2,.1,-.02],fr:[.44,0,.1],fl:[-.44,0,-.15],pl:26}),
+ // nobody was there: the weight runs on over the front foot, head down, the back heel off the floor. b4 is dragging it back
+ b3:P({root:.2,drop:.38,lean:37,tw:46,rl:-6,hw:6,nod:-4,tl:5,hr:[.62,.74,.02],st:[.74,-.66,-.08],hl:[-.3,1.02,-.34],fr:[.44,0,.1],pr:4,fl:[-.5,.05,-.15],pl:48}),
+ b4:P({root:.1,drop:.35,lean:22,tw:30,rl:3,hw:8,nod:6,tl:2,hr:[.5,.86,.1],st:[.8,-.55,.1],hl:[.02,1.06,-.36],fr:[.44,0,.1],fl:[-.48,.01,-.15],pl:32}),
  // block, from the clip: hand above and in front of the helmet, stick hanging tip-down across the face
  g0:P({root:-.03,drop:.25,lean:3,tw:18,rl:4,hw:6,nod:2,tl:-4,hr:[.38,1.86,.1],st:[-.16,-.98,-.12],cg:[.2,.17,-.04],fr:[.4,0,.1],fl:[-.46,0,-.16],pl:8}),
  // backstep block: sitting back on the rear leg, sliding, the stick already hanging in front of the face
@@ -193,12 +196,12 @@ function move0(f,t,G,i,time,S,m){switch(f.act){
   if(f.hit&&f.palo<2)return kf([...K,[s1+3,T.w1],[s1+11,T.j4,'o'],[s1+15,T.j4],[s1+28,T.j5],[s1+40,B]],t,s1);
   K.push([s1+1.6,T.w1],[s1+gp*.3,T.w2,'l'],[s1+gp*.47,T.w3,'l'],[s2-4.6,T.w4,'l'],[s2-3.4,T.w4],[s2,T.w5,'o'],[s2+4,T.w5]);
   return t<s1+1.5?kf(K,t,s1):kf([...K.slice(-7),[s2+11,T.j4,'o'],[s2+15,T.j4],[s2+m.a+m.r*.7+L,T.j5],[s2+m.a+m.r+L,B]],t,s2)}
- case'bagsak':{const e=S+m.a,d=f.hit?(f.hx??=t):e-2,K=d<5?[[0,B],[d-1,T.b0,'o']]:[[0,B],[4,T.b0,'o'],[d-1,T.b0]],p=kf([...K,[d+2,T.b1,'i'],[d+6,T.b1],[d+12,T.b2],[d+18,T.b2],[d+32,B]],t);if(t>4&&t<d-1){const q=time*7;p.drop+=.012*Math.sin(q);p.hr[1]+=.012*Math.sin(q+1);p.st[0]+=.07*Math.sin(q*.7)}return p}
- case'block':{if(f.back&&!(f.jolt>0))return guardIdle(kf([[0,T.r0],[4,T.rb,'o'],[13,T.rb],[22,T.g0]],t),time,i);if(f.skip)return f.jolt>0?mx(T.g4,T.g5,ss(0,7,f.jolt)):guardIdle(kf([[0,T.s1],[3,T.g3,'o'],[8,T.g4,'o'],[18,T.g4],[26,T.g5]],t),time,i);
+ case'bagsak':{const e=S+m.a,d=f.hit?(f.hx??=t):e-2,K=d<5?[[0,B],[d-1,T.b0,'o']]:[[0,B],[4,T.b0,'o'],[d-1,T.b0]],p=kf([...K,[d+2,T.b1,'i'],...(f.hit?[[d+6,T.b1],[d+12,T.b2],[d+18,T.b2]]:[[d+4,T.b1],[d+11,T.b3,'o'],[d+28,T.b3],[d+36,T.b4]]),[d+46,B]],t);if(t>4&&t<d-1){const q=time*7;p.drop+=.012*Math.sin(q);p.hr[1]+=.012*Math.sin(q+1);p.st[0]+=.07*Math.sin(q*.7)}return p}
+ case'block':{if(f.slow&&!f.back&&!(f.jolt>0)){const w=f.slow;return guardIdle(kf([[0,T.b3],[w*.75,T.b4,'s'],[w+1.5,T.gs,'l'],[w+4,T.g0,'o'],[w+7,T.g0]],t),time,i)}if(f.back&&!(f.jolt>0))return guardIdle(kf([[0,T.r0],[4,T.rb,'o'],[13,T.rb],[22,T.g0]],t),time,i);if(f.skip)return f.jolt>0?mx(T.g4,T.g5,ss(0,7,f.jolt)):guardIdle(kf([[0,T.s1],[3,T.g3,'o'],[8,T.g4,'o'],[18,T.g4],[26,T.g5]],t),time,i);
   if(f.jolt>0)return f.jolt>7?mx(T.g0,T.g1,ss(12.5,9.5,f.jolt)):mx(T.g2,T.g1,ss(0,7,f.jolt));return guardIdle(kf([[0,B],[2,T.gs,'l'],[4,T.g0,'o'],[7,T.g0]],t),time,i)}
  case'bounce':if(f.bm==='longjump'||f.bm==='extended')return kf([[0,f.bm==='extended'?T.w5:T.j3],[4,T.jb,'o'],[11,T.jb],[20,T.q1],[30,B]],t,.01);return kf([[0,f.bm==='kamay'?T.k1:T.a2],[3.5,T.q0,'o'],[9,T.q0],[18,T.q1],[30,B]],t,.01);
  case'stun':return kf([[0,T.g0],[2,T.g1,'o'],[9,T.g1]],t);
- case'backstep':if(f.dbl){const d=f.d2;return kf([[0,B],[3,T.r0,'o'],[8,T.r0],[Math.min(11,d),T.r1,'o'],[d+3,T.r0,'o'],[d+8,T.r0],[d+12,T.r1,'o'],[d+14,T.r1],[d+19,B]],t)}return kf([[0,B],[3,T.r0,'o'],[8,T.r0],[12,T.r1,'o'],[14,T.r1],[19,B]],t);
+ case'backstep':if(f.slow){const w=f.slow,e=f.dbl?f.d2:w;return kf([[0,T.b3],[w*.8,T.b4,'s'],[w+3,T.r0,'o'],...(f.dbl?[[w+8,T.r0],[Math.max(w+9,e),T.r1,'o'],[e+3,T.r0,'o']]:[]),[e+8,T.r0],[e+12,T.r1,'o'],[e+14,T.r1],[e+19,B]],t)}if(f.dbl){const d=f.d2;return kf([[0,B],[3,T.r0,'o'],[8,T.r0],[Math.min(11,d),T.r1,'o'],[d+3,T.r0,'o'],[d+8,T.r0],[d+12,T.r1,'o'],[d+14,T.r1],[d+19,B]],t)}return kf([[0,B],[3,T.r0,'o'],[8,T.r0],[12,T.r1,'o'],[14,T.r1],[19,B]],t);
  case'sidestep':{const s=f.side,p=kf([[0,B],[4,T.v0,'o'],[12,T.r1],[21,B]],t),k=ss(0,4,t)*(1-ss(6,13,t)),l=ss(8,13,t)*(1-ss(14,21,t));p.rl+=s*(16*k-9*l);p.sway+=0;p.tl-=s*6*k;p.hw+=s*8*k;return p}}
  return ready(f,G,i,time)}
 // a raised guard breathes and hunts for the strike; it isn't a statue

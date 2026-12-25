@@ -36,14 +36,22 @@ function brain(P0,rnd=Math.random){const cold={...P0,react:P0.react+7,def:P0.def
   if(B.guard>0){B.guard--;me.wantBlock=true;if(B.ctr>0)return;if(B.guard<=0||you.act==='bounce'){me.wantBlock=false;B.guard=0}return}
   // their own strings: decide once, as the attack finds nothing
   if(A.ATK.includes(me.act)&&!B.save&&!B.linked&&A.linkNow(me)&&(B.linked=1)&&rnd()<p.link/me.n){const o=A.open(you)&&d<1.9?'kamay':s.act==='block'&&d<1.78?'dukot':d<1.8?'abot':d<2.4?'longjump':null;if(o&&A.canLink(me,o)&&me.st>=A.need(me,o)+12)go(o)}
+  // their own bagsak found nobody: drag a guard or a step back out of it, some sooner than others
+  if(me.act==='bagsak'&&!me.hit&&me.t===me.S+A.MV.bagsak.a+1)B.rise=rnd()<p.save*.9?A.MV.bagsak.out+(rnd()*(14-8*p.read)|0):0;
+  if(me.act==='bagsak'&&B.rise>0&&--B.rise<=0){if(rnd()<.6){B.guard=22+rnd()*12;me.wantBlock=true;go('block')}else go('backstep');return}
   // some of them cover the retreat
   if(me.act==='backstep'&&!B.dbl&&me.t===6&&B.bb!==G.frame-me.t){B.bb=G.frame-me.t;if(rnd()<.12+.4*p.read){B.guard=16+rnd()*14;me.wantBlock=true;go('block');return}}
   if(B.dbl>0&&--B.dbl<=0&&me.act==='backstep'&&rnd()<p.read+.2)go('backstep');
   if(me.act!=='idle')return;B.linked=0;
   // a short strike that falls short leaves you exposed: step in and take it
   if(['abot','kamay','dukot'].includes(you.act)&&s.act===you.act&&s.id===G.frame-you.t&&B.pun!==s.id&&you.t>=you.S&&!you.hit){const R=A.MV[you.act].rc/A.K*(.45+.55*you.sc)+.05;if(d>R){B.pun=s.id;if(rnd()<p.pun){if(d<far0(me,'abot')-.02){go('abot');B.cool=60;return}if(d<far0(me,'longjump')-.05&&me.st>30){B.plan='jump';B.when=3;go('longjump');B.cool=90;return}}}}
+  // a bagsak that comes down on nothing leaves you leaning in: a longjump has time to land
+  if(you.act==='bagsak'&&!you.hit&&B.pun!==G.frame-you.t&&you.t>=you.S+A.MV.bagsak.a-3&&d>1.25){B.pun=G.frame-you.t;if(rnd()<p.pun*.7&&d<far0(me,'longjump')-.05&&me.st>30){B.plan='jump';B.when=3;go('longjump');B.cool=90;return}}
+  // they know your abot is coming: a kamay takes the hand it brings
+  if(top==='abot'&&know&&you.act==='abot'&&you.t<=5&&B.ak!==G.frame-you.t&&d<far0(you,'abot')+.05){B.ak=G.frame-you.t;if(rnd()<.1+.4*p.read){go('kamay');B.cool=50;return}}
   const fake=B.fakes.length?B.fakes.reduce((a,b)=>a+b)/B.fakes.length:.3,L=far0(you,'longjump')+.1,rch={extended:far0(you,'extended')+.1,skip:L+.35,lunge:L,longjump:L+(s.skip?.4:0),abot:far0(you,'abot')+.12,kamay:1.95,dukot:1.9}[s.act]||0;
   if(rch&&s.id!==B.seen&&d<rch+.1){B.seen=s.id;if(rnd()<Math.min(.95,p.def*(s.act==='lunge'?1-.4*fake:1)+(sa(s.act)===top&&know?.12+.5*p.read:0))){const w={...p.d};if(me.fnt>0)w.bagsak=0;if(edge<.8){w.backstep=0;w.sidestep=(w.sidestep||0)+2}// two palos: a step back only delays it, so anyone who has learned waits behind a block or drops a bagsak into it
+    if(s.act==='abot'){w.bagsak=0;w.kamay=(w.kamay||0)+2*p.read}
     if(s.act==='extended'){w.block=(w.block||1)*(1+2*p.read);w.bagsak=(w.bagsak||0)+4*p.read;w.backstep=(w.backstep||0)*(1-p.read);w.sidestep=(w.sidestep||0)*(1-.6*p.read)}
     if(s.act==='lunge'||s.act==='skip')w.kamay=(w.kamay||0)*.3;if(s.act==='dukot'){w.block=0;if(p.read>0){w.sidestep=0;w.bagsak=(w.bagsak||0)+(know&&top==='dukot'?4:1)}}else if(know&&sa(s.act)===top){w.block=(w.block||1)*4;w.kamay=0;if(top==='kamay')w.bagsak=0}const a=pick(w,rnd());
     if(a==='block'){B.guard=(s.act==='extended'?30:18)+rnd()*14;me.wantBlock=true}else{go(a,{side:rnd()<.5?1:-1});if(a==='backstep'&&s.act==='extended')B.dbl=9+rnd()*6|0}B.cool=Math.max(B.cool,30+rnd()*40);return}}
@@ -60,7 +68,7 @@ function brain(P0,rnd=Math.random){const cold={...P0,react:P0.react+7,def:P0.def
   if(rec&&rnd()<.13*(.4+p.def)){if(d<1.8){go(know&&top==='kamay'&&A.open(you)&&rnd()<.6?'kamay':'abot');B.cool=60;return}}
   if(s.act==='block'&&s.t>12&&d<1.75&&rnd()<.035){go('dukot');B.cool=80;return}
   if(--B.cool<=0){const down=G.score[i]<G.score[1-i]||(G.score[i]===G.score[1-i]&&G.adv===1-i),bored=G.idle/900,tired=me.st<34?.3:1,rate=Math.min(.95,tired*p.rate*(1+.4*down+1.6*bored*bored));B.cool=60+rnd()*90;
-   if(rnd()<rate){const w={...p.atk};if(s.act==='bagsak'||(know&&top==='bagsak')){w.jump=0;w.extended=0;w.abot=0;w.dukot=0;w.fake=4}if(know&&(top==='kamay'||top==='dukot'))w.fake*=.2;if(know&&top==='abot'){w.fake*=.25;w.jump*=.4}if(know&&top==='abot'){w.abot*=.15;w.dukot=(w.dukot||0)*.3}
+   if(rnd()<rate){const w={...p.atk};if(s.act==='bagsak'||(know&&top==='bagsak')){w.jump=0;w.extended=0;w.abot=(w.abot||0)*.5+(d<far0(me,'abot')?3*p.read:0);w.dukot=0;w.fake=4}if(know&&(top==='kamay'||top==='dukot'))w.fake*=.2;if(know&&top==='abot'){w.fake*=.25;w.jump*=.4}if(know&&top==='abot'){w.abot*=.15;w.dukot=(w.dukot||0)*.3}
      const a=B.want && w[B.want]?B.want:pick(w,rnd()),far={jump:far0(me,'longjump')-.06,fake:far0(me,'longjump')+.05,extended:far0(me,'extended')-.12,abot:far0(me,'abot')-.02,dukot:far0(me,'dukot')-.02}[a];
      if((a==='jump'&&me.st<30)||(a==='extended'&&me.st<40))return;if(d>far&&(a==='jump'||a==='abot')&&d<far+.42&&rnd()<p.skip&&me.st>36){B.want=null;B.plan=rnd()<.28?'guard':a;B.when=6+rnd()*5;go('skip');B.cool=120+rnd()*110;return}if(d>far){B.goal=far-.1;B.want=B.want?null:a;B.cool=16+rnd()*22;return}
      B.want=null;if(a==='jump'||a==='fake'){B.plan=a;B.when=rnd()<.35?13+rnd()*4:6+rnd()*3;go('longjump');B.cool=a==='fake'?70+rnd()*80:130+rnd()*120}else{go(a);B.cool=80+rnd()*80}B.goal=p.gap;return}

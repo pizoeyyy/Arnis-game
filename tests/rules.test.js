@@ -27,7 +27,7 @@ G=at(1.6);G.score=[4,4];G.adv=1;B.act(G,0,'abot');B.act(G,1,'abot');run(G,100);o
 G=at(1.75);B.act(G,0,'abot');run(G,45,(g,k)=>{if(k===8)B.act(g,1,'backstep')});ok('a backstep that makes them miss opens a counter',B.canCounter(G,1)||G.f[1].ctr>0);
 G=at(1.75);B.act(G,0,'abot');s=run(G,70,(g,k)=>{if(k===8)B.act(g,1,'backstep');if(k===22)B.act(g,1,'longjump')});ok('and the counter reaches them',G.score[1]===1);
 G=at(1.7);G.f[0].st=5;G.f[0].cap=5;G.f[1].wantBlock=true;B.act(G,1,'block');run(G,3);B.act(G,0,'abot');run(G,34);tap(G,0);ok('no stamina: no recovery',G.f[0].act==='bounce');
-for(const [a,d] of [['abot',1.7],['dukot',1.7],['longjump',2]])for(const k of [0,8]){G=at(d);run(G,60,(g,i)=>{if(i===0||(a==='longjump'&&i===8))B.act(g,1,a);if(i===k)B.act(g,0,'bagsak')});ok('bagsak started '+k+' frames in beats '+a,G.score.join()==='1,0')}
+for(const [a,d] of [['dukot',1.7],['longjump',2]])for(const k of [0,8]){G=at(d);run(G,60,(g,i)=>{if(i===0||(a==='longjump'&&i===8))B.act(g,1,a);if(i===k)B.act(g,0,'bagsak')});ok('bagsak started '+k+' frames in beats '+a,G.score.join()==='1,0')}
 G=at(1.7);run(G,60,(g,i)=>{if(!i)B.act(g,1,'bagsak');if(i===2)B.act(g,0,'longjump');if(i===30)B.act(g,0,'kamay')});ok('a feint draws the bagsak out, then kamay takes the hand',G.score.join()==='1,0');
 G=at(1.6);s=(B.act(G,0,'kamay'),run(G,30));ok('kamay at a guarded hand slips',s.includes('slip')&&G.score[0]===0);
 G=at(1.7);G.f[1].wantBlock=true;B.act(G,1,'block');run(G,60,(g,k)=>{if(!k)B.act(g,0,'longjump');if(k===10)B.act(g,0,'dukot')});ok('one tap then dukot beats a block',G.score[0]===1);
@@ -55,6 +55,17 @@ G=at(1.6);B.act(G,0,'abot');B.act(G,1,'abot');run(G,25);ok('simultaneous abot is
  {const g=at(3);B.act(g,0,'longjump');run(g,4);B.act(g,0,'longjump');run(g,2);ok('a longjump already committed stays one',!B.act(g,0,'extended',{swap:true})&&g.f[0].act==='longjump')}
  {const go=(two)=>{const g=at(2);const x=g.f[0].x;run(g,60,(g,i)=>{if(!i||(two&&i===12))B.act(g,0,'backstep')});return x-g.f[0].x};const a=go(0),b=go(1);ok('a third tap back goes further ('+a.toFixed(2)+' to '+b.toFixed(2)+' m)',b>a*1.8&&b<a*2.1)}
  const me=w=>{const g=B.create({a:{who:w}});g.phase='fight';B.act(g,0,'extended');return g.f[0].S+sK(w)},sK=()=>0;ok('Jell and Jasmin start it sooner',me('jell')<me('carl')&&me('jasmin')<me('carl'))}
+// up close: abot goes in under a bagsak, kamay takes the hand of an abot. The user's rules
+{const duel=(d,a,b,k)=>{const g=at(d),A0=Math.max(0,-k),B0=Math.max(0,k);run(g,90,(g,i)=>{if(i===A0)B.act(g,0,a);if(i===B0)B.act(g,1,b)});return g.score.join()},all=(a,b,ds,ks,w)=>ds.every(d=>ks.every(k=>duel(d,a,b,k)===w));
+ ok('abot beats a bagsak at every distance and timing in its reach',all('abot','bagsak',[1.3,1.5,1.7],[-3,0,2,4,6,8,10,14],'1,0'));
+ ok('kamay beats an abot, thrown up to 7 frames after it',all('kamay','abot',[1.1,1.3,1.5,1.7],[0,-1,-3,-5,-7],'1,0'));ok('any later and the abot is in',duel(1.5,'kamay','abot',-10)==='0,1');
+ ok('kamay with no abot to meet only slips',(()=>{const g=at(1.5);run(g,60,(g,i)=>{if(!i)B.act(g,0,'kamay')});return g.score.join()==='0,0'})())}
+// a bagsak nobody ran into: the weight is forward, a longjump has time to land, and a guard or a step back comes late
+{const go=(lj,def,when)=>{const g=at(2.3);let first=0;run(g,110,(g,i)=>{if(!i)B.act(g,0,'bagsak');if(i===lj)B.act(g,1,'longjump');if(i===lj+5)B.act(g,1,'longjump');if(def&&i===when)B.act(g,0,def);if(!first&&def&&g.f[0].act===def)first=i});return{hit:g.score[1],first,g}};
+ ok('longjump begun 12 to 40 frames after it lands, if they stand there',[12,18,24,30,36,40].every(k=>go(k).hit===1));
+ for(const d of ['block','backstep']){const early=[25,28].map(w=>go(99,d,w).first),ok1=go(99,d,34);ok(d+' out of it: not in the first '+B.MV.bagsak.out+' frames (pressed at 25, 28: '+early+'), then at 34: '+ok1.first,early[0]===0&&ok1.first>=32&&ok1.first<=35);
+  const saves=k=>[...Array(40)].map((_,i)=>i+25).filter(w=>go(k,d,w).hit===0).length;ok(d+' saves them from a longjump only if timed: '+[14,18,22,26,30].map(k=>k+': '+saves(k)).join(', ')+' of 40 moments',saves(14)===0&&saves(26)>0&&saves(26)<30)}
+ const g=at(3);run(g,64,(g,i)=>{if(!i)B.act(g,0,'bagsak');if(i>24)B.act(g,0,'abot')});ok('nothing else comes out of it',g.f[0].act==='bagsak')}
 // a feint flows into anything but a bagsak, however early the next press comes
 for(const a of ['kamay','dukot','abot','block','backstep'])ok('feint, then '+a+' pressed 1 to 20 frames later',[1,2,4,6,7,8,12,20].every(k=>{const g=at(3.4);let hit=false;run(g,40,(g,i)=>{if(!i)B.act(g,0,'longjump');if(i===k)B.act(g,0,a);if(g.f[0].act===a)hit=true});return hit}));
 // the weight is forward after a feint (the user's rule): no bagsak until it would have been over, whatever is tried in between
