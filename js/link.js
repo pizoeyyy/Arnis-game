@@ -34,8 +34,9 @@ function take(c){if(!c)return;conn=c;slack=true;asked=performance.now();const g=
  const gone=()=>{if(!mine())return;if(asked&&!heardFrom(c))why=answered(c)?'blocked':why;lost()};
  c.on('data',m=>{if(mine())got(m)});c.on('close',gone);c.on('error',()=>{if(!c.open)gone()})}
 const heardFrom=c=>c.open||heard>=asked;
+// rtt: the best of the last few answers. The slower ones are a busy page, not the line
 function got(m){if(!m||typeof m!=='object')return;heard=performance.now();slack=!!m.b;
- if(m.t==='p')fast({t:'q',n:m.n});else if(m.t==='q'){const r=performance.now()-m.n;if(r>=0&&r<5000){rtts.push(r);if(rtts.length>8)rtts.shift();on.rtt(Math.min(...rtts))} // the best of the last few: the rest is a busy page, not the line}
+ if(m.t==='p')fast({t:'q',n:m.n});else if(m.t==='q'){const r=performance.now()-m.n;if(r>=0&&r<5000){rtts.push(r);if(rtts.length>8)rtts.shift();on.rtt(Math.min(...rtts))}}
  else if(m.t==='full'){why='full';drop();wait();later(call,4000)}else on.msg(m)}
 const drop=()=>{const c=conn;conn=null;ch=null;try{c?.close()}catch{}};
 function lost(){drop();wait();if(!seat)later(call,1500);else if(!peer||peer.destroyed)later(boot,500);else if(peer.disconnected)later(()=>peer.destroyed?boot():peer.disconnected&&peer.reconnect(),500)}
