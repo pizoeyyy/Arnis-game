@@ -73,7 +73,7 @@ Auto, Light or High, on the main menu. Auto uses simpler fighters and shadows on
 
 ## Sound
 
-Every effect is in one file, `snd/fx.bin`: the length of an index, the index (name, start, size, volume), then short mp3 clips. A name that ends in a number is one take of a sound with several. The announcer's clips go in `snd/voice.bin` in the same form; its switch in the menu only shows when that file is there. The voice is computer-made with Kokoro-82M, an open model under the Apache 2.0 licence. The hits are layered from made noise and real recordings by [Kenney](https://kenney.nl) (impact sounds and RPG audio, CC0). Nothing plays before the first touch, because browsers don't allow it.
+Every effect is in one file, `snd/fx.bin`: the length of an index, the index (name, start, size, volume), then short mp3 clips. A name that ends in a number is one take of a sound with several. The announcer's clips go in `snd/voice.bin` in the same form; its switch in the menu only shows when that file is there. The voice is made with [ElevenLabs](https://elevenlabs.io) (voice Brian, model Eleven v4) on its free plan, which allows non-commercial use only and asks for "elevenlabs.io" in the title: keep the credit in the page title and on the main menu, and move to a paid plan or another voice before the game earns any money. The hits are layered from made noise and real recordings by [Kenney](https://kenney.nl) (impact sounds and RPG audio, CC0). Nothing plays before the first touch, because browsers don't allow it.
 
 ## Playing a friend
 
