@@ -49,6 +49,9 @@ const T={
  g3:P({root:.02,drop:.4,lean:20,tw:10,rl:5,hw:12,nod:-8,hr:[.16,1.1,.26],st:[.1,.98,-.16],hl:[.26,1.34,-.02],fr:[.36,.02,.1],pr:-6,fl:[.0,.015,-.1],pl:42}),
  g4:P({root:.18,drop:.45,lean:25,tw:34,rl:-4,hw:14,nod:-14,hr:[.42,1.1,.18],st:[.02,.8,-.6],hl:[.42,1.42,-.12],fr:[.66,0,.1],fl:[-.52,0,-.15],pl:58}),
  g5:P({root:.04,drop:.5,lean:12,tw:30,rl:-2,hw:8,nod:-6,hr:[.32,1.1,.16],st:[.02,.82,-.57],hl:[.33,1.42,-.12],fr:[.6,0,.1],pr:-8,fl:[-.58,0,-.16],pl:46}),
+ // it catches: the weight drops under the strike and the arms give, then the legs drive up and the stick sweeps theirs away
+ g6:P({root:-.05,drop:.57,lean:15,tw:40,rl:-6,hw:16,nod:-10,hr:[.27,1.1,.2],st:[.0,.84,-.54],hl:[.29,1.42,-.1],fr:[.62,0,.1],pr:-4,fl:[-.6,0,-.16],pl:50}),
+ g7:P({root:.14,drop:.36,lean:13,tw:-4,rl:7,hw:6,nod:-2,hr:[.46,1.52,.36],st:[.24,.72,.65],hl:[.3,1.2,-.36],fr:[.66,0,.1],fl:[-.5,0,-.15],pl:48}),
  // longjump, from the reference clip and Khelsy's sheet: stick hand low behind the hip, stick-side heel up and knee in beside the front leg,
  // then the arm punches out level and stays out while the other leg crosses past and leads; a short lift and chop at the very end.
  // It travels forward, not up: the hips and head stay at stance height and the feet skim the mat.
@@ -200,7 +203,7 @@ function move0(f,t,G,i,time,S,m){switch(f.act){
  case'block':{if(f.slow&&!f.back&&!(f.jolt>0)){const w=f.slow;return guardIdle(kf([[0,T.b3],[w*.75,T.b4,'s'],[w+1.5,T.gs,'l'],[w+4,T.g0,'o'],[w+7,T.g0]],t),time,i)}if(f.back&&!(f.jolt>0))return guardIdle(kf([[0,T.r0],[4,T.rb,'o'],[13,T.rb],[22,T.g0]],t),time,i);if(f.skip)return f.jolt>0?mx(T.g4,T.g5,ss(0,7,f.jolt)):guardIdle(kf([[0,T.s1],[3,T.g3,'o'],[8,T.g4,'o'],[18,T.g4],[26,T.g5]],t),time,i);
   if(f.jolt>0)return f.jolt>7?mx(T.g0,T.g1,ss(12.5,9.5,f.jolt)):mx(T.g2,T.g1,ss(0,7,f.jolt));return guardIdle(kf([[0,B],[2,T.gs,'l'],[4,T.g0,'o'],[7,T.g0]],t),time,i)}
  case'bounce':if(f.bm==='longjump'||f.bm==='extended')return kf([[0,f.bm==='extended'?T.w5:T.j3],[4,T.jb,'o'],[11,T.jb],[20,T.q1],[30,B]],t,.01);return kf([[0,f.bm==='kamay'?T.k1:T.a2],[3.5,T.q0,'o'],[9,T.q0],[18,T.q1],[30,B]],t,.01);
- case'stun':return kf([[0,T.g0],[2,T.g1,'o'],[9,T.g1]],t);
+ case'stun':if(f.skip)return kf([[0,T.g4],[2.5,T.g6,'o'],[6,T.g6],[10,T.g7,'o'],[14,T.g7],[20,T.g0]],t);return kf([[0,T.g0],[2,T.g1,'o'],[9,T.g1]],t);
  case'backstep':if(f.slow){const w=f.slow,e=f.dbl?f.d2:w;return kf([[0,T.b3],[w*.8,T.b4,'s'],[w+3,T.r0,'o'],...(f.dbl?[[w+8,T.r0],[Math.max(w+9,e),T.r1,'o'],[e+3,T.r0,'o']]:[]),[e+8,T.r0],[e+12,T.r1,'o'],[e+14,T.r1],[e+19,B]],t)}if(f.dbl){const d=f.d2;return kf([[0,B],[3,T.r0,'o'],[8,T.r0],[Math.min(11,d),T.r1,'o'],[d+3,T.r0,'o'],[d+8,T.r0],[d+12,T.r1,'o'],[d+14,T.r1],[d+19,B]],t)}return kf([[0,B],[3,T.r0,'o'],[8,T.r0],[12,T.r1,'o'],[14,T.r1],[19,B]],t);
  case'sidestep':{const s=f.side,p=kf([[0,B],[4,T.v0,'o'],[12,T.r1],[21,B]],t),k=ss(0,4,t)*(1-ss(6,13,t)),l=ss(8,13,t)*(1-ss(14,21,t));p.rl+=s*(16*k-9*l);p.sway+=0;p.tl-=s*6*k;p.hw+=s*8*k;return p}}
  return ready(f,G,i,time)}

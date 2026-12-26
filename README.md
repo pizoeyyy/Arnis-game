@@ -30,9 +30,15 @@ A longjump or an extended longjump ends the attack. Only a block can follow unti
 
 The head pulls away first and most of the ground is covered in the first few frames. The first of the two back taps already counts as the start of the step. Stepping as a longjump's dash begins makes it fall short; an abot has to be read beforehand; an extended longjump follows. Block can be added during the step.
 
+The step stays short enough to answer from. The counter dashes as far as the gap that is left, and can be pressed during the step: it waits for the miss. Whoever was stepped away from gets a block up 10 frames late. A counter thrown within about a quarter of a second lands; a slow one can be blocked.
+
 ## Walang malinaw
 
-When both strikes land together nobody scores. Both go back to their lines and fight on.
+When both strikes land together (within 2 frames, a thirtieth of a second) nobody scores. Both go back to their lines and fight on. A longjump and an extended longjump are equals: whichever lands first scores.
+
+## Skip block
+
+Double tap forward, then Block. It stops a longjump and an extended longjump and opens a counter. Catching a strike costs 1.6 times what a standing block pays, on top of the 7 for the skip.
 
 ## Block
 

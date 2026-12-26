@@ -20,17 +20,18 @@ const MV={
  // The extended longjump: a longjump with a doblete in it. A long wind-up, then one dash with two palos on the same line: the first on the way in, the second as they land (gap frames later, go2 further on), which is there for whoever stepped back.
  extended:{n:'Extended longjump',s:27,a:4,r:38,go:.68,go2:.60,chase:.56,gap:12,rc:1.52,at:'head',low:0},
  // Double tap forward: a hop that carries into an abot, a longjump or a block, no feint tap needed.
- skip:{n:'Skip',len:20,go:.46,mv:10,from:5,to:18,into:['abot','longjump','block']},
+ skip:{n:'Skip',len:20,go:.46,mv:10,from:5,to:18,guard:2,into:['abot','longjump','block']},
  // Bagsak waits with the stick up and drops by itself on whoever attacks into it.
  bagsak:{n:'Bagsak',s:4,a:20,r:44,out:8,slow:8,go:0,rc:1.22,catch:1.62,at:'hand',low:0},
  // a third tap back while it's still going adds a second hop (go*far)
- backstep:{n:'Backstep',len:19,go:.74,mv:12,lean:.34,more:17,far:.95,guard:4},sidestep:{n:'Sidestep',len:21,go:.62,mv:12},
- block:{n:'Block',s:2,tap:26,again:20},bounce:{n:'',len:30},stun:{n:'',len:9}};for(const a in MV)for(const k of ['go','go2','chase','rc','catch'])if(MV[a][k])MV[a][k]*=K;
+ backstep:{n:'Backstep',len:19,go:.62,mv:12,lean:.46,more:17,far:1.15,guard:4},sidestep:{n:'Sidestep',len:21,go:.62,mv:12},
+ block:{n:'Block',s:2,tap:26,again:20},bounce:{n:'',len:30},stun:{n:'',len:9,push:20}};for(const a in MV)for(const k of ['go','go2','chase','rc','catch'])if(MV[a][k])MV[a][k]*=K;
+const SKIPC=1.6; // catching a strike in a skip costs this many times what a standing block does, on top of the hop
 const CTR=46; // frames a counter stays open. A rally has no limit but stamina: each recovery costs more
 // stamina: move costs follow the simulation's energy table. A tired fighter is slower and travels less; the ceiling drops over the match.
 const COST={kamay:9,abot:11,dukot:11,longjump:15,extended:25,lunge:6,bagsak:11,backstep:7,sidestep:8,skip:7,guard:4},TIRED=35;
 const ATK=['kamay','abot','dukot','longjump','extended','bagsak'],MAT=3.75*K,START=1.55*K,RULE={win:5,time:105};
-const mk=(x,o)=>({x,z:0,h:x<0?0:Math.PI,act:'idle',t:0,walk:0,sc:1,quick:1,side:1,held:false,delay:0,step:0,buf:null,n:1,used:[],ctr:0,bt:0,dodge:0,far:0,lag:0,last:null,lastAt:-999,rep:0,paid:0,carry:0,skip:false,palo:0,gp:0,back:false,bk:0,owe:0,hs:0,fnt:0,slow:0,spent:0,gd:0,met:false,wu:0,chase:false,S1:0,run:0,dbl:false,d2:0,st:100,cap:100,drain:1,...o});
+const mk=(x,o)=>({x,z:0,h:x<0?0:Math.PI,act:'idle',t:0,walk:0,sc:1,quick:1,side:1,held:false,delay:0,step:0,buf:null,n:1,used:[],ctr:0,bt:0,dodge:0,far:0,lag:0,last:null,lastAt:-999,rep:0,paid:0,carry:0,skip:false,palo:0,gp:0,back:false,bk:0,owe:0,hs:0,fnt:0,slow:0,spent:0,past:false,gd:0,met:false,wu:0,chase:false,S1:0,run:0,dbl:false,d2:0,st:100,cap:100,drain:1,...o});
 function create(o={}){const G={f:[mk(-START,o.a),mk(START,o.b)],score:[0,0],adv:-1,clock:RULE.time*60,idle:0,phase:'ready',pt:0,sudden:false,ev:[],log:[],frame:0,clinch:0,rally:0,over:null,lean:o.lean!==false};return G}
 const dist=G=>hypot(G.f[1].x-G.f[0].x,G.f[1].z-G.f[0].z),gap=G=>dist(G)-FOOT*(G.f[0].sc+G.f[1].sc);
 const free=f=>f.act==='idle'||f.act==='block',// Out of breath: nothing above TIRED, then it hits at once and grows to 1 on an empty bar.
@@ -40,7 +41,7 @@ const HEAVE={kamay:11,abot:13,dukot:13,longjump:11,extended:13,bagsak:7,r:15},ti
 const live=f=>{const m=MV[f.act];return ATK.includes(f.act)&&f.t>=f.S&&f.t<f.S+m.a};
 const pay=(f,a,k=1)=>{const c=(COST[a]||0)*k*f.drain;f.st=Math.max(0,f.st-c);f.cap=Math.max(55,f.cap-c*.07)};
 // a guard that met nothing takes a moment before it can go up again (MV.block.again), so nobody can sit behind block, block, block. One that stopped a strike is ready at once, and one that is held stays with them through a skip or a backstep
-const set=(f,a)=>{if(f.act==='block'&&a!=='block'&&!f.met&&!(f.wantBlock&&(a==='skip'||a==='backstep')))f.gd=MV.block.again;if(a==='block')f.met=false;f.act=a;f.t=0;f.delay=0;f.hit=false;f.slip=0;f.lag=0;f.carry=0;f.skip=false;f.lt=0;f.palo=0;f.gp=0;f.back=false;f.owe=0;f.hs=0;f.slow=0;f.wu=0;f.S0=0;f.chase=false;f.run=0;f.dbl=false;f.d2=0};
+const set=(f,a)=>{if(f.act==='block'&&a!=='block'&&!f.met&&!(f.wantBlock&&(a==='skip'||a==='backstep')))f.gd=MV.block.again;if(a==='block')f.met=false;f.act=a;f.t=0;f.delay=0;f.hit=false;f.slip=0;f.lag=0;f.carry=0;f.skip=false;f.lt=0;f.palo=0;f.gp=0;f.back=false;f.owe=0;f.hs=0;f.slow=0;f.past=false;f.wu=0;f.S0=0;f.chase=false;f.run=0;f.dbl=false;f.d2=0};
 const mixed=(G,f,a)=>{f.last=a;f.lastAt=G.frame;f.rep=0};
 // A hand is only a target when its owner has put it out there: striking, recovering, faking, knocked open, or too tired to hold it up.
 const open=f=>{const m=MV[f.act];if(f.slow&&f.t<f.slow)return true;if(f.st<20&&f.act!=='block')return true;if(f.act==='bounce'||f.act==='stun')return true;if(f.act==='lunge')return f.t>=9&&f.t<24;if(f.act==='bagsak')return f.t>=f.S+m.a;return ATK.includes(f.act)&&f.t>(f.act==='longjump'?3:f.act==='extended'&&f.palo<2?f.S-14:f.act==='extended'?0:f.act==='abot'?f.S-8:f.S-6)&&f.t<f.S+m.a+m.r-5};
@@ -55,9 +56,11 @@ const LONG=a=>a==='longjump'||a==='extended',OFFENCE=a=>ATK.includes(a)||a==='sk
  spent=f=>f.spent>0||(f.act==='longjump'&&f.t>f.S+MV.longjump.a)||(f.act==='extended'&&f.palo===2&&f.t>f.S+MV.extended.a)||(f.act==='bounce'&&LONG(f.bm));
 // Stances trade one thing for another. go: how far moves carry. s: frames added to the wind-up.
 const STANCE={fwd:{go:{longjump:1.12,extended:1.08,skip:1.15,abot:1.25,lunge:1.15,backstep:.65},s:{longjump:-1,abot:-1,extended:-1},block:4},back:{go:{longjump:.8,extended:.85,skip:.85,abot:.7,lunge:.85,backstep:1.25},s:{longjump:2,abot:2,extended:2},block:0,save:.5}};
+// How much further than usual a counter may dash, and how late a guard comes up after a strike that was stepped away from: the weight is out over the front foot.
+const CHASE=.75,LATE=10;
 // Every fighter's own stance comes first; leaning forward or back changes it further.
 const OWN={jell:{go:{longjump:.86,extended:1.1,backstep:1.12},s:{extended:-4},block:-2,save:.5},jasmin:{go:{extended:1.06,abot:.94},s:{extended:-4,bagsak:-2,abot:2,kamay:1},catch:1.08,block:2},khelsy:{go:{longjump:1.12,abot:1.08,backstep:.75},s:{longjump:-1}},cate:{go:{abot:1.05},s:{abot:-1,kamay:2,bagsak:-2}},jello:{go:{kamay:1.35,skip:.8},s:{kamay:-2}},ceejay:{go:{skip:1.18,backstep:1.18},block:3},carl:{go:{backstep:1.15,skip:.85},block:-2,save:.4},vj:{go:{longjump:1.08,abot:1.2}}};
-const goK=f=>(STANCE[f.stance]?.go[f.act]||1)*(OWN[f.who]?.go[f.act]||1),sK=(f,a)=>(STANCE[f.stance]?.s[a]||0)+(OWN[f.who]?.s?.[a]||0),blkS=f=>(f.skip||f.back?3:0)+f.slow+Math.round(5*heavy(f))+Math.max(0,MV.block.s+(STANCE[f.stance]?.block||0)+(OWN[f.who]?.block||0)),blkC=f=>(STANCE[f.stance]?.save||1)*(OWN[f.who]?.save||1);
+const goK=f=>(STANCE[f.stance]?.go[f.act]||1)*(OWN[f.who]?.go[f.act]||1),sK=(f,a)=>(STANCE[f.stance]?.s[a]||0)+(OWN[f.who]?.s?.[a]||0),blkS=f=>(f.skip?1:f.back?3:0)+f.slow+Math.round(5*heavy(f))+Math.max(0,MV.block.s+(STANCE[f.stance]?.block||0)+(OWN[f.who]?.block||0)),blkC=f=>(STANCE[f.stance]?.save||1)*(OWN[f.who]?.save||1);
 // Right after abot, kamay or dukot finds nothing there is a stretch where you can do nothing at all: no block, no combo.
 const LOCK=16,lock=f=>f.act==='abot'||f.act==='kamay'||f.act==='dukot'?LOCK:0,exposed=f=>f.act==='bagsak'?!f.hit&&f.t>f.S+MV.bagsak.a&&f.t<=f.S+MV.bagsak.a+30:lock(f)>0&&f.slip>0?f.t<=f.S+MV[f.act].a+LOCK:lock(f)>0&&!f.hit&&f.t>f.S+MV[f.act].a&&f.t<=f.S+MV[f.act].a+LOCK;
 const LEAN={on:9,off:20};
@@ -67,6 +70,7 @@ const linkNow=f=>f.t>=f.S+MV[f.act].a+lock(f)&&f.t<=f.S+MV[f.act].a+16+lock(f);
 // Blocked or dodged, you can still save yourself: pay stamina to pull back into a block before the counter lands.
 const saveCost=G=>10+4*G.rally;
 const canSave=(G,i)=>{const f=G.f[i],m=MV[f.act];return ((f.act==='bounce'&&f.t>=3)||(ATK.includes(f.act)&&f.act!=='bagsak'&&f.t>f.S+m.a+lock(f)))};
+const coming=o=>o.act==='lunge'?o.commit:ATK.includes(o.act)&&o.act!=='bagsak'&&!o.hit&&o.t<=o.S+MV[o.act].a+(o.act==='extended'&&o.palo<2?20:0);
 const canCounter=(G,i)=>{const f=G.f[i];return f.ctr>0&&(free(f)||f.act==='stun'||((f.act==='backstep'||f.act==='sidestep')&&f.t>=8))};
 // The same strike again within four seconds is read: slower to start, slower to recover, dearer each time.
 const STALE={kamay:1,abot:1,dukot:1},FADE=240;
@@ -83,9 +87,13 @@ function act0(G,i,a,o={}){const f=G.f[i];if(G.phase!=='fight')return false;
   if(f.act!=='lunge'||f.t>18||f.commit)return false;const lt=f.t,run=f.run;f.st=Math.min(f.cap,f.st+COST.lunge*f.drain);return windmill(G,f,lt,-run)}
  if(a==='extended'&&(free(f)||(f.act==='lunge'&&f.t>=MV.lunge.free)))return windmill(G,f,0,0);
  if(a==='backstep'&&f.act==='backstep'&&!f.dbl&&f.t<=MV.backstep.more+f.hs+f.slow){pay(f,a);f.dbl=true;f.d2=Math.max(MV.backstep.mv+f.slow,f.t);f.dodge=44;f.buf=null;say(G,{k:'double',by:i});return true}
- if(a==='longjump'&&canCounter(G,i)){set(f,'longjump');f.buf=null;f.commit=false;f.ctr=0;f.n=1;f.used=['longjump'];f.far=1;f.q=spd(f);pay(f,'longjump',.7);f.S=f.S0=Math.round(12/f.q);f.cnt=true;mixed(G,f,'longjump');G.rally++;say(G,{k:'counter',by:i,n:G.rally});return true}
+ if(a==='longjump'&&canCounter(G,i)){const o=G.f[1-i],D=hypot(o.x-f.x,o.z-f.z);set(f,'longjump');f.buf=null;f.commit=false;f.ctr=0;f.n=1;f.used=['longjump'];f.far=1;f.q=spd(f);pay(f,'longjump',.7);f.S=f.S0=Math.round(12/f.q);f.cnt=true;
+  // it goes as far as they stepped away, up to CHASE
+  f.carry=Math.max(0,Math.min(CHASE,D-MV.longjump.rc*(.45+.55*f.sc)-MV.longjump.far*goK(f)*f.sc*(.72+.28*f.q/f.quick)+.1));mixed(G,f,'longjump');G.rally++;say(G,{k:'counter',by:i,n:G.rally});return true}
  if(a==='longjump'&&f.ctr>0&&(f.act==='backstep'||f.act==='sidestep')){f.buf={a,o,n:14};return false}
- if(a==='block'&&canSave(G,i)){const c=saveCost(G);if(f.st<c){say(G,{k:'tired',by:i});return false}f.st-=c;const m=MV[f.act];f.spent=LONG(f.act)?f.S+m.a+m.r+f.slip+f.lag-f.t:f.act==='bounce'&&LONG(f.bm)?m.len-f.t:0;set(f,'block');f.buf=null;f.bt=MV.block.tap;say(G,{k:'save',by:i});return true}
+ // pressed while still stepping away, before the strike has missed: it waits for the miss and goes then
+ if(a==='longjump'&&(f.act==='backstep'||f.act==='sidestep')&&coming(G.f[1-i])){f.buf={a,o,n:40,wait:true};return false}
+ if(a==='block'&&canSave(G,i)){const c=saveCost(G);if(f.st<c){say(G,{k:'tired',by:i});return false}f.st-=c;const m=MV[f.act];f.spent=LONG(f.act)?f.S+m.a+m.r+f.slip+f.lag-f.t:f.act==='bounce'&&LONG(f.bm)?m.len-f.t:0;const late=f.past?LATE:0;set(f,'block');f.buf=null;f.slow=late;f.bt=MV.block.tap+late;say(G,{k:'save',by:i});return true}
  if(a==='block'&&f.act==='block')return false;
  if(a==='block'&&f.gd>0){f.buf={a,o,n:7};return false}
  if(canLink(f,a)){if(!linkNow(f)){if(f.t<f.S+MV[f.act].a+lock(f))f.buf={a,o,n:45};return false}
@@ -96,7 +104,7 @@ function act0(G,i,a,o={}){const f=G.f[i];if(G.phase!=='fight')return false;
  if(f.act==='backstep'&&a==='block'){if(f.t<m.guard+f.slow){f.buf={a,o,n:9};return false}
   const p=m0(f),left=p*(1-slid(f.t-f.slow))+f.owe+(f.dbl?p*m.far*(1-slid(f.t-f.d2)):0);set(f,'block');f.buf=null;f.carry=-left;f.back=true;f.bt=MV.block.tap;pay(f,'guard');say(G,{k:'back',by:i});return true}
  // skip block: the hop slides on behind the stick. The guard comes up a little later than a standing one, and dukot still goes under it
- if(f.act==='skip'&&a==='block'&&f.t<=m.to){if(f.t<m.from){f.buf={a,o,n:9};return false}
+ if(f.act==='skip'&&a==='block'&&f.t<=m.to){if(f.t<m.guard){f.buf={a,o,n:9};return false}
   const left=m.go*goK(f)*f.sc*f.q*Math.max(0,1-f.t/m.mv);set(f,'block');f.buf=null;f.carry=left;f.skip=true;f.bt=MV.block.tap;pay(f,'guard');say(G,{k:'skip',by:i,m:a});return true}
  // out of a skip: whatever is left of the hop is carried into the strike, so timing never costs reach
  if(f.act==='skip'&&m.into.includes(a)&&f.t<=m.to){if(f.t<m.from){f.buf={a,o,n:9};return false}
@@ -169,7 +177,7 @@ function step(G,rules=RULE){G.frame++;G.pt++;G.ev.length=0;
   if(al>rc||al<.2*K||off>(bag?.42:m.at==='hand'?.3:.36)*K)continue;
   const guard=o.act==='block'&&o.t>=blkS(o)&&o.st>0&&!m.low&&!bag;f.hit=true;G.idle=0;
   if(f.act==='kamay'&&!op&&!guard){f.slip=12;say(G,{k:'slip',by:i});continue}
-  if(guard){o.met=true;o.spent=0;const sg=o.skip,bk=o.back;o.st=Math.max(0,o.st-({longjump:8,extended:10,kamay:2}[f.act]||4)*blkC(o));const big=f.act==='longjump'||f.act==='extended';o.ctr=CTR;say(G,{k:'clash',by:i,m:f.act,sg,bk});f.bm=f.act;set(f,'bounce');if(big){set(o,'stun')}else{o.t=99;o.bt=Math.max(o.bt,8)}continue}
+  if(guard){o.met=true;o.spent=0;const sg=o.skip,bk=o.back;o.st=Math.max(0,o.st-({longjump:8,extended:10,kamay:2}[f.act]||4)*blkC(o)*(sg?SKIPC:1));const big=f.act==='longjump'||f.act==='extended';o.ctr=CTR;say(G,{k:'clash',by:i,m:f.act,sg,bk});f.bm=f.act;set(f,'bounce');if(big||sg){set(o,'stun');o.skip=sg}else{o.t=99;o.bt=Math.max(o.bt,8)}continue}
   if(!G.first)G.first={by:i,m:f.act,at:m.at,vs:o.act,n:0,d:false,str:[...f.used],cnt:f.cnt,skip:f.skip,dry:o.act==='block'&&o.st<=0};else{G.first.d=true;G.first.m2=f.act}}
  if(G.first){if(G.first.n++>=2){const h=G.first;G.first=null;if(!h.d)G.score[h.by]++; // both land: walang malinaw, nobody scores
    if(G.adv<0&&!h.d&&G.score[0]+G.score[1]===1)G.adv=h.by;
@@ -179,13 +187,13 @@ function step(G,rules=RULE){G.frame++;G.pt++;G.ev.length=0;
  // finishing a move, and moves waiting in the buffer
  for(const i of [0,1]){const f=F[i];
   // block already held down while skipping: the guard goes in with them
-  if(f.act==='skip'&&f.wantBlock&&!f.gd&&!f.buf&&f.t>=MV.skip.from&&f.t<=MV.skip.to)act(G,i,'block');
+  if(f.act==='skip'&&f.wantBlock&&!f.gd&&!f.buf&&f.t>=MV.skip.guard&&f.t<=MV.skip.to)act(G,i,'block');
   // held through a backstep: late enough that a third tap can still make it a double
   if(f.act==='backstep'&&f.wantBlock&&!f.gd&&!f.buf&&f.t>=(f.dbl?f.d2+6:10+f.slow))act(G,i,'block');
   const m=MV[f.act];let done=false;
-  if(ATK.includes(f.act)){const e=f.S+m.a+m.r+f.slip+f.lag;if(!f.hit&&f.t===f.S+m.a+1&&f.act!=='bagsak'&&D<3.2*K){G.idle=0;const dg=F[1-i].dodge>0;if(dg)F[1-i].ctr=CTR;say(G,{k:'miss',by:i,m:f.act,dg})}
-   if(!f.hit&&f.act==='bagsak'&&f.t===f.S+m.a)say(G,{k:'empty',by:i});done=f.t>=e}else if(m&&m.len)done=f.t>=(f.dbl?f.d2+m.len:m.len+f.slow)/(f.act==='bounce'||f.act==='stun'?1:f.q||1);
-  if(done)set(f,f.wantBlock&&!f.gd?'block':'idle');if(f.buf&&--f.buf.n<0){if(f.buf.a==='bagsak'&&forward(f))say(G,{k:'fwd',by:i});else if(f.buf.late&&f.ctr<=0)say(G,{k:'spent',by:i});f.buf=null}if(f.buf&&!(OFFENCE(f.buf.a)&&spent(f))&&!(f.buf.a==='bagsak'&&f.fnt>0)&&!(f.buf.a==='block'&&f.gd>0)&&(free(f)||(f.act==='lunge'&&f.t>=MV.lunge.free&&!f.commit)||(f.act==='backstep'&&f.buf.a==='block'&&f.t>=m.guard+f.slow)||(canRise(f)&&(f.buf.a==='block'||f.buf.a==='backstep'))||(f.act==='skip'&&f.t>=m.from&&m.into.includes(f.buf.a))||(canLink(f,f.buf.a)&&linkNow(f)))){const b=f.buf;f.buf=null;act(G,i,b.a,b.o)}
+  if(ATK.includes(f.act)){const e=f.S+m.a+m.r+f.slip+f.lag;if(!f.hit&&f.t===f.S+m.a+1&&f.act!=='bagsak'&&D<3.2*K){G.idle=0;const dg=F[1-i].dodge>0;if(dg){F[1-i].ctr=CTR;f.past=true}say(G,{k:'miss',by:i,m:f.act,dg})}
+   if(!f.hit&&f.act==='bagsak'&&f.t===f.S+m.a)say(G,{k:'empty',by:i});done=f.t>=e}else if(m&&m.len)done=f.t>=(f.dbl?f.d2+m.len:(f.act==='stun'&&f.skip?m.push:m.len)+f.slow)/(f.act==='bounce'||f.act==='stun'?1:f.q||1);
+  if(done)set(f,f.wantBlock&&!f.gd?'block':'idle');if(f.buf&&--f.buf.n<0){if(f.buf.a==='bagsak'&&forward(f))say(G,{k:'fwd',by:i});else if(f.buf.late&&f.ctr<=0)say(G,{k:'spent',by:i});f.buf=null}if(f.buf&&!(f.buf.wait&&!(f.ctr>0)&&coming(F[1-i]))&&!(OFFENCE(f.buf.a)&&spent(f))&&!(f.buf.a==='bagsak'&&f.fnt>0)&&!(f.buf.a==='block'&&f.gd>0)&&(free(f)||(f.buf.a==='longjump'&&canCounter(G,i))||(f.act==='lunge'&&f.t>=MV.lunge.free&&!f.commit)||(f.act==='backstep'&&f.buf.a==='block'&&f.t>=m.guard+f.slow)||(canRise(f)&&(f.buf.a==='block'||f.buf.a==='backstep'))||(f.act==='skip'&&f.t>=(f.buf.a==='block'?m.guard:m.from)&&m.into.includes(f.buf.a))||(canLink(f,f.buf.a)&&linkNow(f)))){const b=f.buf;f.buf=null;act(G,i,b.a,b.o)}
   if(f.act==='idle'&&f.wantBlock&&!f.gd)set(f,'block');if(f.act==='block'&&!f.wantBlock&&f.bt<=0)set(f,'idle')}
  if(F.every(f=>f.act==='idle'&&f.ctr<=0))G.rally=0;
  // drift the fight line back to the camera's plane between actions
