@@ -3,7 +3,7 @@ const {chromium}=require('playwright');const part=process.argv[2];
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const vp=part==='turned'?{width:390,height:760}:{width:844,height:340};const c=await b.newContext({viewport:vp,hasTouch:true,isMobile:true,deviceScaleFactor:1.5,reducedMotion:'reduce'});const p=await c.newPage();let errs=0;p.on('pageerror',e=>{errs++;console.log('ERR',e.message)});
 await p.addInitScript(()=>{Element.prototype.requestFullscreen=()=>Promise.reject(new Error('blocked'))}); // worst case: the app refuses full screen
 await p.route(/fonts\.g/,r=>r.abort());await p.goto('file://'+require('path').join(__dirname,'../index.html'),{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>Stage.ready&&!document.getElementById('go').disabled,null,{timeout:45000});
-await p.evaluate(()=>{window.D=Stage.draw;Stage.draw=()=>{};Rivals.brain=()=>()=>{}});await p.tap('#go');await p.waitForTimeout(1300);
+await p.evaluate(()=>{window.D=Stage.draw;Stage.draw=()=>{};Rivals.brain=()=>()=>{}});await p.tap('#so');await p.tap('#go');await p.waitForTimeout(1300);
 console.log(part,'state',JSON.stringify(await p.evaluate(()=>{const a=document.getElementById('arena'),r=a.getBoundingClientRect();return{cls:a.className,covers:[r.left,r.top,r.width,r.height].map(Math.round),inner:[a.clientWidth,a.clientHeight],view:[innerWidth,innerHeight]}})));
 const cdp=await c.newCDPSession(p);const T=(type,pts)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:pts});
 const ctr=s=>p.evaluate(s=>{const r=document.querySelector(s).getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}},s);const S=n=>p.waitForTimeout(n);

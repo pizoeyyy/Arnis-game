@@ -126,9 +126,12 @@ const WN={khelsy:P({root:.02,drop:.07,lean:-7,tw:-30,rl:-7,hw:16,nod:-6,tl:8,hr:
  jello:P({drop:.1,lean:-16,tw:-26,rl:-8,hw:12,nod:-18,tl:6,hr:[.1,1.56,.6],st:[.1,.98,.2],hl:[.1,1.5,-.6],fr:[.3,0,.14],fl:[-.28,0,-.2],pl:0}),
  ceejay:P({drop:.08,lean:6,tw:-30,rl:7,hw:10,nod:10,tl:-9,hr:[.16,.98,.3],st:[.5,-.8,.2],hl:[-.02,1.74,-.18],fr:[.2,0,.1],fl:[-.18,0,-.13],pl:0}),
  carl:P({drop:.05,lean:0,tw:-34,rl:3,hw:12,nod:2,tl:-3,hr:[.22,1.02,.2],st:[.34,-.93,-.1],hl:[.02,.98,-.3],fr:[.22,0,.12],fl:[-.24,0,-.16],pl:0}),
+ raf:P({drop:.13,lean:-14,tw:-28,rl:10,hw:14,nod:-16,tl:10,hr:[.12,1.86,.42],st:[.2,.9,.38],hl:[.1,1.84,-.44],fr:[.32,0,.15],fl:[-.3,0,-.2],pl:0}),
+ thirdy:P({drop:.03,lean:-2,tw:-20,rl:0,hw:8,nod:-2,tl:0,hr:[.3,1.3,.1],st:[.05,.99,.05],hl:[.2,1.18,-.12],fr:[.1,0,.1],fl:[-.1,0,-.1],pl:0}),
+ mj:P({drop:.03,lean:3,tw:-38,rl:-3,hw:14,nod:8,tl:3,hr:[.14,.86,.3],st:[-.5,-.84,.1],hl:[.02,1.0,-.28],fr:[.16,0,.1],fl:[-.16,0,-.13],pl:0}),
  vj:P({drop:.12,lean:-9,tw:-26,rl:-9,hw:16,nod:-8,tl:9,hr:[-.02,1.6,.38],st:[-.1,.05,-.99],hl:[.3,1.2,-.36],fr:[.34,0,.16],fl:[-.32,0,-.2],pl:0})};
 // How they wait: speed, sway, bounce, and how much the stick circles. Carl barely moves; Khelsy can't stand still.
-const ID0={rate:3.1,sway:1,hop:1,circ:1},WAY={khelsy:{rate:4.1,sway:1.25,hop:1.7,circ:1.2},jell:{rate:4.6,sway:.8,hop:1.5,circ:.8},jasmin:{rate:2.5,sway:1,hop:.7,circ:1.9},cate:{rate:2.6,sway:.7,hop:.6,circ:1.5},jello:{rate:3.3,sway:1.8,hop:1.1,circ:2.1},ceejay:{rate:2.2,sway:2,hop:.8,circ:.7},carl:{rate:1.6,sway:.5,hop:.35,circ:.45},vj:{rate:2.7,sway:1.6,hop:1.2,circ:1.7}};
+const ID0={rate:3.1,sway:1,hop:1,circ:1},WAY={khelsy:{rate:4.1,sway:1.25,hop:1.7,circ:1.2},jell:{rate:4.6,sway:.8,hop:1.5,circ:.8},jasmin:{rate:2.5,sway:1,hop:.7,circ:1.9},cate:{rate:2.6,sway:.7,hop:.6,circ:1.5},jello:{rate:3.3,sway:1.8,hop:1.1,circ:2.1},ceejay:{rate:2.2,sway:2,hop:.8,circ:.7},carl:{rate:1.6,sway:.5,hop:.35,circ:.45},raf:{rate:3.9,sway:1.7,hop:1.6,circ:1.4},thirdy:{rate:3.4,sway:.6,hop:1.1,circ:.5},mj:{rate:2,sway:.5,hop:.5,circ:.6},vj:{rate:2.7,sway:1.6,hop:1.2,circ:1.7}};
 const E={l:u=>u,s:u=>u*u*(3-2*u),o:u=>1-(1-u)**3,i:u=>u*u*u,x:u=>u<.5?8*u**4:1-(2-2*u)**4/2},C=(v,a,b)=>Math.max(a,Math.min(b,v)),ss=(a,b,v)=>{v=C((v-a)/(b-a),0,1);return v*v*(3-2*v)};
 // from one place to another round a centre, so a hand swings instead of sliding along a line
 const arc=(a,b,t,p,q)=>{const u=[a[0]-p[0],a[1]-p[1],a[2]-p[2]],v=[b[0]-q[0],b[1]-q[1],b[2]-q[2]],m=Math.hypot(...u)||1e-6,n=Math.hypot(...v)||1e-6,d=C((u[0]*v[0]+u[1]*v[1]+u[2]*v[2])/m/n,-1,1),w=Math.acos(d);let f=1-t,g=t;if(w>.02&&w<2.8){const s=Math.sin(w);f=Math.sin((1-t)*w)/s;g=Math.sin(t*w)/s}const r=m+(n-m)*t;let o=[0,1,2].map(i=>u[i]/m*f+v[i]/n*g);const l=Math.hypot(...o)||1;return o.map((x,i)=>x/l*(l<.2?l:1)*r+p[i]+(q[i]-p[i])*t)};
@@ -155,6 +158,9 @@ const RD={jell:P({drop:.21,lean:8,hr:[.42,1.04,.1],st:[.52,.84,-.1],cg:[.2,.12,.
  jello:P({root:.06,drop:.29,lean:28,nod:-12,hr:[.6,1.1,.08],st:[.86,.5,-.06],cg:[.21,.0,-.07],fr:[.48,0,.1],fl:[-.44,0,-.2],pl:6}),
  ceejay:P({root:.05,drop:.24,lean:27,nod:-12,hr:[.5,.94,.12],st:[.9,.42,-.06],cg:[.2,-.06,-.05],fr:[.36,0,.1],fl:[-.36,0,-.15],pl:46}),
  carl:P({drop:.27,lean:9,hr:[.52,1.16,.1],st:[.7,.71,-.08],cg:[.2,.05,.0],fr:[.48,0,.1],fl:[-.62,0,-.17],pl:8}),
+ raf:P({root:.02,drop:.2,lean:15,nod:-6,rl:4,hr:[.46,.96,.22],st:[.8,.55,.16],cg:[.24,.02,-.08],fr:[.4,0,.13],fl:[-.36,0,-.22],pl:12}),
+ thirdy:P({drop:.15,lean:3,hr:[.42,1.18,.08],st:[.4,.91,-.03],cg:[.2,.14,.0],fr:[.36,0,.08],fl:[-.34,0,-.12],pl:2}),
+ mj:P({root:-.02,drop:.2,lean:5,nod:-2,hr:[.48,1.08,.1],st:[.86,.5,-.1],cg:[.19,.1,.0],fr:[.38,0,.09],fl:[-.42,0,-.15],pl:6}),
  vj:P({root:.08,drop:.37,lean:34,nod:-18,hr:[.62,1.06,.1],st:[.94,.32,-.06],cg:[.22,.1,-.05],fr:[.54,0,.12],fl:[-.66,0,-.2],pl:10})};
 // Weight forward or back, on top of that stance.
 const LEAN={fwd:{root:.13,lean:11,drop:.04,hr:[.05,-.02,0],pl:34},back:{root:-.2,lean:-15,drop:.06,hr:[-.16,.12,0],pr:-16,pl:-10}},shift=(p,w,k)=>{const q=LEAN[k];if(w<.01)return p;p=mx(p,p,0);for(const n of ['root','lean','drop','pr','pl'])p[n]+=(q[n]||0)*w;p.pl=Math.max(0,p.pl);p.hr=p.hr.map((v,i)=>v+q.hr[i]*w);return p};
@@ -176,7 +182,7 @@ function hurt(b,f,n){if(b.hard)return kf([[0,T.h0],[2.5,T.z0,'o'],[10,T.z1],[15,
 // taking the point: each of them moves in their own way, and nobody freezes in a pose
 function cheer(f,n,time,k){const p=mx(WN[f.who]||T.w0,ID,0),q=Math.sin(time*2.1),a=time*5.2,h=Math.abs(Math.sin(a))*k;p.drop+=.01*q;p.lean-=2*q;p.rl+=2.5*Math.sin(time*1.4);p.tl+=3*Math.sin(time*1.4+.8);
  const up=(d,g)=>{p.drop+=.03-.075*h*d;p.pr+=16*h*d;p.pl+=16*h*d;p.hl=[p.hl[0],p.hl[1]+g*h,p.hl[2]]};
- switch(f.who){case'khelsy':up(1,.1);p.st=[p.st[0],p.st[1]+.3*Math.sin(a)*k,p.st[2]];break;case'jell':up(1,.14);p.hl=[p.hl[0]+.05*Math.sin(a*2)*k,p.hl[1],p.hl[2]];break;case'jello':p.rl+=7*Math.sin(a*.5)*k;p.sway+=.05*Math.sin(a*.5)*k;up(.4,.05);break;case'vj':up(.7,.05);p.hr=[p.hr[0]+.05*Math.sin(a)*k,p.hr[1],p.hr[2]];break;case'ceejay':p.nod+=6*Math.sin(a*.8)*k;p.hl=[p.hl[0],p.hl[1]+.05*Math.sin(a*.8)*k,p.hl[2]];break;case'jasmin':{const w=a*.9;p.st=[p.st[0]*(1-k)+Math.cos(w)*k,p.st[1]*(1-k)+.25*k,p.st[2]*(1-k)+Math.sin(w)*k];up(.3,.04);break}case'cate':p.st=[p.st[0]+.35*Math.sin(a*.6)*k,p.st[1],p.st[2]+.2*Math.cos(a*.6)*k]}return p}
+ switch(f.who){case'khelsy':up(1,.1);p.st=[p.st[0],p.st[1]+.3*Math.sin(a)*k,p.st[2]];break;case'jell':up(1,.14);p.hl=[p.hl[0]+.05*Math.sin(a*2)*k,p.hl[1],p.hl[2]];break;case'jello':p.rl+=7*Math.sin(a*.5)*k;p.sway+=.05*Math.sin(a*.5)*k;up(.4,.05);break;case'vj':up(.7,.05);p.hr=[p.hr[0]+.05*Math.sin(a)*k,p.hr[1],p.hr[2]];break;case'ceejay':p.nod+=6*Math.sin(a*.8)*k;p.hl=[p.hl[0],p.hl[1]+.05*Math.sin(a*.8)*k,p.hl[2]];break;case'jasmin':{const w=a*.9;p.st=[p.st[0]*(1-k)+Math.cos(w)*k,p.st[1]*(1-k)+.25*k,p.st[2]*(1-k)+Math.sin(w)*k];up(.3,.04);break}case'raf':p.rl+=9*Math.sin(a*.7)*k;p.hr=[p.hr[0],p.hr[1]+.06*Math.sin(a)*k,p.hr[2]];up(1.1,.12);break;case'thirdy':p.nod+=14*Math.max(0,Math.sin(a*.35))*k;p.lean+=16*Math.max(0,Math.sin(a*.35))*k;break;case'mj':p.nod+=2*q*k;break;case'cate':p.st=[p.st[0]+.35*Math.sin(a*.6)*k,p.st[1],p.st[2]+.2*Math.cos(a*.6)*k]}return p}
 function pick(f,t,G,i,time){const S=f.S||1,m=Bout.MV[f.act];
  if(G.phase==='halt'){const b=blow(G,i),n=G.pt+(t-f.t);if(b)return hurt(b,f,n);
   // the clock has stopped but the body hasn't: whoever landed it finishes the swing, and only then enjoys it

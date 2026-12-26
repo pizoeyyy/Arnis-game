@@ -3,6 +3,9 @@
 const Rivals=(()=>{
 const LIST=[
  {id:'ceejay',skip:.4,link:.1,n:'Ceejay',e:'Start here. He copies whatever works, then chokes once he’s ahead.',react:20,def:.6,rate:.5,gap:2.4,save:.2,ctr:.35,hand:.04,read:.1,pun:.2,choke:1,atk:{jump:5,abot:4,dukot:1,fake:2},d:{backstep:4,block:3,sidestep:1}},
+ {id:'raf',skip:.45,link:.15,n:'Raf',e:'Swings first, thinks later. Most dangerous when he’s losing.',react:19,def:.62,rate:.6,gap:2.25,save:.35,ctr:.4,hand:.05,read:.15,pun:.3,atk:{jump:4,abot:4,extended:2,fake:1,dukot:1},d:{backstep:3,block:3,bagsak:2,kamay:1}},
+ {id:'thirdy',skip:.35,link:.2,n:'Thirdy',e:'All anyo until this year. Clean strikes, slow to trust a dodge.',react:18,def:.7,rate:.45,gap:2.1,save:.35,ctr:.4,hand:.05,read:.25,pun:.35,atk:{jump:3,abot:4,extended:2,fake:2},d:{block:5,bagsak:3,backstep:2}},
+ {id:'mj',skip:.15,link:.3,n:'MJ',e:'Hardly speaks. Waits for your miss, then counters.',react:15,def:.85,rate:.36,gap:2.15,save:.6,ctr:.75,hand:.12,read:.5,pun:.6,atk:{abot:4,fake:3,jump:2,dukot:2},d:{block:5,backstep:4,sidestep:2,bagsak:1}},
  {id:'jell',skip:.2,link:.15,n:'Jell',e:'Backsteps, blocks, then swings the long one when you relax.',react:16,def:.9,rate:.4,gap:2.2,save:.6,ctr:.5,hand:.1,read:.45,pun:.6,atk:{abot:4,dukot:2,jump:1,fake:2,extended:3.5},d:{backstep:5,block:5,bagsak:1}},
  {id:'jasmin',skip:.15,link:.25,n:'Jasmin',e:'Trained in anyo. Waits with a bagsak, then comes round like a windmill.',react:15,def:.85,rate:.44,gap:2.35,save:.5,ctr:.5,hand:.08,read:.5,pun:.5,atk:{extended:5,fake:3,abot:2,jump:1.5},d:{bagsak:5,block:2,backstep:2}},
  {id:'cate',skip:.2,link:.25,n:'Cate',e:'Bagsakan. Feints you into swinging first.',react:16,def:.8,rate:.45,gap:2.18,save:.4,ctr:.45,hand:.08,read:.45,pun:.45,atk:{abot:3,fake:5,jump:2,dukot:1},d:{bagsak:4,backstep:2,block:2}},

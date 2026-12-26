@@ -1,6 +1,6 @@
 # Arnis sparring
 
-A 3D arnis sparring game for phones, played in the browser. Best of three rounds, five touches to win a round. Fight a rival, or press **Play a friend**, send the link, and fight them.
+A 3D arnis sparring game for phones, played in the browser. Best of three rounds, five touches to win a round. Press **Solo** to fight a rival, or **Multiplayer** to send a friend a link and fight them.
 
 ## Controls
 
@@ -18,11 +18,12 @@ A 3D arnis sparring game for phones, played in the browser. Best of three rounds
 | Sidestep | ↑ ↑ or ↓ ↓ | same |
 | Backstep block | Backstep, then Block, or hold it | Space, then O |
 | Double backstep | Backstep twice, or ← ← ← | Space twice, or ← ← ← |
+| Pause (solo) | The pause button | P |
 
 Controls in the menu, or the two buttons under the court, open your own set-up. It is kept on that device:
 
 - **Keys** (computer): two keys for every action, with a key of its own for abot, kamay, dukot, skip and sidestep if you want one. A key that is already in use changes places with the one it replaces.
-- **Button layout** (phone): drag the arrows, the four buttons and the full screen button anywhere, make each one 70% to 160% of its usual size, and make them all more see-through. Buttons that overlap are pointed out. The layout is kept separately for a narrow, upright view.
+- **Button layout** (phone): drag the arrows, the four buttons, pause and the full screen button anywhere, make each one 70% to 160% of its usual size, and make them all more see-through. Buttons that overlap are pointed out. The layout is kept separately for a narrow, upright view.
 
 A bout against a rival waits while the set-up is open. Against a friend it has to be done before the match.
 
@@ -68,7 +69,11 @@ Easy, Normal, Hard or Expert, picked in the menu. It changes how fast a rival re
 
 ## Graphics
 
-Auto, Light or High, on the button next to Play a friend. Auto uses simpler fighters and shadows on phones, lowers the sharpness if frames run late, and starts in Light next time if that wasn't enough. After a match the menu shows the frame rate, the script time per frame and the graphics chip.
+Auto, Light or High, on the main menu. Auto uses simpler fighters and shadows on phones, lowers the sharpness if frames run late, and starts in Light next time if that wasn't enough. After a match the menu shows the frame rate, the script time per frame and the graphics chip.
+
+## Sound
+
+Every effect is in one file, `snd/fx.bin`: the length of an index, the index (name, start, size, volume), then short mp3 clips. A name that ends in a number is one take of a sound with several. The announcer's clips go in `snd/voice.bin` in the same form; its switch in the menu only shows when that file is there. Nothing plays before the first touch, because browsers don't allow it.
 
 ## Playing a friend
 
@@ -93,6 +98,9 @@ The two phones connect directly to each other (WebRTC). The free PeerJS service 
 - `js/bout.js` the rules, with no drawing. `js/rivals.js` the computer fighters.
 - `js/duel.js` keeps two phones in step. `js/link.js` connects them.
 - `js/moves.js`, `fighter.js`, `cast.js`, `stage.js`, `court.js`, `world.js` poses, characters and drawing.
+- `js/faces.js`, `heads.js`, `headdata.js` the painted faces, the hair and the head they go on. `img/` the pictures on the select screen.
+- `js/sound.js` effects, the crowd and the announcer.
+- `js/controls.js` keys and the button layout.
 - `js/game.js` buttons, menus and the main loop.
 
 ## Tests

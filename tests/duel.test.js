@@ -3,10 +3,10 @@ const D=require('../js/duel.js'),B=require('../js/bout.js');let bad=0;const ok=(
 let e=0;for(let i=0;i<2e5;i++){const x=(Math.random()-.5)*40,y=(Math.random()-.5)*8,z=(Math.random()-.5)*8;e=Math.max(e,Math.abs(B.trig.sin(x)-Math.sin(x)),Math.abs(B.trig.cos(x)-Math.cos(x)),Math.abs(B.trig.atan2(y,z)-Math.atan2(y,z)))}
 ok(`own sin, cos and atan2 match the built-in ones (worst ${e.toExponential(1)})`,e<1e-12);
 ok('atan2 on the axes',[[0,1],[0,-1],[1,0],[-1,0],[0,0]].every(([y,x])=>Math.abs(B.trig.atan2(y,x)-Math.atan2(y,x))<1e-15));
-const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647,ids=['jell','khelsy','cate','jello','ceejay','carl','vj'],SC={};
+const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647,ids=['jell','khelsy','cate','jello','ceejay','carl','vj','raf','thirdy','mj','jasmin'],SC={};
 function player(r){let w=0,h=0,n=0;return d=>{if(--n<0){n=r()*30|0;w=[-1,0,1,1,1][r()*5|0];h=r()<.15}d.held=h;if(r()<.07)d.push(D.ACT[1+(r()*12|0)]);return w}}
 // one way delay in frames, jitter, loss, and how much slower the second phone runs
-function match(seed,{lag=3,jit=2,loss=.05,slow=0,delay=2,freeze=0}){const r=rng(seed),s=[{who:ids[seed%7],sc:1},{who:ids[(seed*3+1)%7],sc:.95}],d=[0,1].map(me=>D.create({me,id:7,sides:D.copy(s),delay})),pl=[player(rng(seed+11)),player(rng(seed+99))],wire=[],ev=[[],[]],G=[0,1].map(()=>B.create({}));let deep=0,stuck=0,ear=0,t=0,agree=true;
+function match(seed,{lag=3,jit=2,loss=.05,slow=0,delay=2,freeze=0}){const r=rng(seed),s=[{who:ids[seed%11],sc:1},{who:ids[(seed*3+1)%11],sc:.95}],d=[0,1].map(me=>D.create({me,id:7,sides:D.copy(s),delay})),pl=[player(rng(seed+11)),player(rng(seed+99))],wire=[],ev=[[],[]],G=[0,1].map(()=>B.create({}));let deep=0,stuck=0,ear=0,t=0,agree=true;
  for(;t<45000&&!(d[0].C.over&&d[1].C.over);t++){for(let i=wire.length-1;i>=0;i--)if(wire[i].at<=t){const w=wire.splice(i,1)[0];d[w.to].take(w.p)}
   for(const i of [0,1]){if(i&&slow&&t%slow===0)continue;if(i&&freeze&&t>600&&t<600+freeze)continue;
    if(!d[i].C.over){if(d[i].early())ear++;else{if(d[i].stuck())stuck++;const w=d[i].stuck()?0:pl[i](d[i]);for(const e of d[i].tick(w))ev[i].push(e);deep=Math.max(deep,d[i].guessed);const by=d[i].show(G[i]);if(i&&Math.abs(G[1].f[0].x+d[1].S.f[1].x)>1e-12)agree=false}}
