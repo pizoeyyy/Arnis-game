@@ -29,11 +29,11 @@ A bout against a rival waits while the set-up is open. Against a friend it has t
 
 ## Rounds
 
-Up to three rounds; whoever wins two first wins the bout. A round goes to 5 points or 1:45, and the next one starts by itself about four seconds after the last touch. Stamina is not refilled between rounds: both fighters get only the short breath they get after any point (18), and the ceiling of the bar, which drops as they fight, stays where it is. Score, clock and first-point advantage start again each round.
+Up to three rounds; whoever wins two first wins the bout. A round goes to 5 points or 1:45, and the next one starts by itself about four seconds after the last touch. Stamina is not refilled between rounds: both fighters get only the short breath they get after any point (10), and the ceiling of the bar, which drops as they fight, stays where it is. Score, clock and first-point advantage start again each round.
 
 ## What beats what up close
 
-Abot goes in under a bagsak. Kamay takes the hand an abot brings, if it is thrown as the abot starts. Bagsak stops a longjump. A bagsak that finds nobody leaves the weight too far forward: a longjump has time to land, and a block or a backstep out of it comes late, so it has to be timed.
+Abot goes in under a bagsak. Kamay takes the hand an abot brings, if it is thrown as the abot starts. Bagsak lands on the helmet and stops a longjump. A bagsak that finds nobody leaves the weight too far forward: a longjump has time to land, and a block or a backstep out of it comes late, so it has to be timed.
 
 ## After a longjump
 
@@ -43,7 +43,7 @@ A longjump or an extended longjump ends the attack. Only a block can follow unti
 
 The head pulls away first and most of the ground is covered in the first few frames. The first of the two back taps already counts as the start of the step. Stepping as a longjump's dash begins makes it fall short; an abot has to be read beforehand; an extended longjump follows. Block can be added during the step.
 
-The step stays short enough to answer from. The counter dashes as far as the gap that is left, and can be pressed during the step: it waits for the miss. Whoever was stepped away from gets a block up 10 frames late. A counter thrown within about a quarter of a second lands; a slow one can be blocked.
+The step stays short enough to answer from. The counter dashes as far as the gap that is left, and can be pressed during the step: it waits for the miss. The second hop of a double backstep is longer than the first (1.05 m against 0.74), and a counter still reaches from there. Whoever was stepped away from gets a block up 10 frames late. A counter thrown within about a quarter of a second lands; a slow one can be blocked.
 
 ## Walang malinaw
 
@@ -61,11 +61,17 @@ Up in 3 frames. If nothing hits it, it needs 20 frames (a third of a second) bef
 
 A full longjump costs 21, an extended one 25, a one-tap counter 15, a backstep 7 and a double backstep 14.
 
-Below about a third of the bar a fighter is out of breath: every strike heaves back first, lands late (an abot takes 12 frames fresh, 22 when it starts, 37 on an empty bar) and takes longer to recover, and the block comes up late. Reach stays the same. Standing still brings it back.
+Below about a third of the bar a fighter is out of breath: every strike heaves back first, lands late (an abot takes 12 frames fresh, 22 when it starts, 37 on an empty bar) and takes longer to recover, and the block comes up late. Reach stays the same. Standing still brings back 6 a second, walking 4.
 
 ## Difficulty
 
 Easy, Normal, Hard or Expert, picked in the menu. It changes how fast a rival reacts and how well they read you. It never changes their speed, reach or stamina, and it doesn't apply to matches by link.
+
+## Feints and tells
+
+A feint stays tall with the free hand at the chest. A real longjump goes low, throws the free hand back and trails after-images. A computer rival shows which one it is from the first frame; against a friend it can only show at the second tap, because until then nobody but them knows.
+
+Each rival gives away one attack before throwing it, and the select screen says how. The sign lasts 24 frames on Easy, 17 on Normal, 12 on Hard and 8 on Expert. If you attack during it, they answer you instead.
 
 ## Graphics
 
@@ -106,6 +112,7 @@ The two phones connect directly to each other (WebRTC). The free PeerJS service 
 ## Tests
 
     node tests/rules.test.js
+    node tests/rivals.test.js            # difficulty levels, tells and feints
     node tests/duel.test.js
     npm i --no-save playwright peer
     node tests/touch.test.js land a      # land or turned, a or b

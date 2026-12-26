@@ -21,10 +21,10 @@ const MV={
  extended:{n:'Extended longjump',s:27,a:4,r:38,go:.68,go2:.60,chase:.56,gap:12,rc:1.52,at:'head',low:0},
  // Double tap forward: a hop that carries into an abot, a longjump or a block, no feint tap needed.
  skip:{n:'Skip',len:20,go:.46,mv:10,from:5,to:18,guard:2,into:['abot','longjump','block']},
- // Bagsak waits with the stick up and drops by itself on whoever attacks into it.
- bagsak:{n:'Bagsak',s:4,a:20,r:44,out:8,slow:8,go:0,rc:1.22,catch:1.62,at:'hand',low:0},
+ // Bagsak waits with the stick up and drops by itself on the helmet of whoever attacks into it.
+ bagsak:{n:'Bagsak',s:4,a:20,r:44,out:8,slow:8,go:0,rc:1.22,catch:1.62,at:'head',low:0},
  // a third tap back while it's still going adds a second hop (go*far)
- backstep:{n:'Backstep',len:19,go:.62,mv:12,lean:.46,more:17,far:1.15,guard:4},sidestep:{n:'Sidestep',len:21,go:.62,mv:12},
+ backstep:{n:'Backstep',len:19,go:.62,mv:12,lean:.46,more:17,far:1.4,guard:4},sidestep:{n:'Sidestep',len:21,go:.62,mv:12},
  block:{n:'Block',s:2,tap:26,again:20},bounce:{n:'',len:30},stun:{n:'',len:9,push:20}};for(const a in MV)for(const k of ['go','go2','chase','rc','catch'])if(MV[a][k])MV[a][k]*=K;
 const SKIPC=1.6; // catching a strike in a skip costs this many times what a standing block does, on top of the hop
 const CTR=46; // frames a counter stays open. A rally has no limit but stamina: each recovery costs more
@@ -126,7 +126,9 @@ function act0(G,i,a,o={}){const f=G.f[i];if(G.phase!=='fight')return false;
  if(ATK.includes(a)){const r=repeat(G,f,a);if(r){const c=COST[a]*.4*r*f.drain;f.st=Math.max(0,f.st-c);say(G,{k:'stale',by:i,n:r})}f.lag=r*5;f.paid=st0-f.st;f.S=Math.round((MV[a].s+r*2)/f.q)}return true}
 const say=(G,e)=>G.ev.push({...e,frame:G.frame});
 function halt(G,why){G.phase='halt';G.pt=0;G.why=why}
-function line(G){G.f.forEach((f,i)=>{Object.assign(f,mk(i?START:-START),{up:G.score[i]<G.score[1-i]&&OWN[f.who]?.behind||1,sc:f.sc,quick:f.quick,bwelo:f.bwelo,who:f.who,sw:f.sw,drain:f.drain,cap:f.cap,st:Math.min(f.cap,f.st+18),wantBlock:f.wantBlock,last:f.last,lastAt:f.lastAt,rep:f.rep})});G.idle=0;G.clinch=0;G.rally=0}
+// Stamina has to matter: a point gives back one short breath, and standing still gives the rest slowly.
+const BREATH=10;
+function line(G){G.f.forEach((f,i)=>{Object.assign(f,mk(i?START:-START),{up:G.score[i]<G.score[1-i]&&OWN[f.who]?.behind||1,sc:f.sc,quick:f.quick,bwelo:f.bwelo,who:f.who,sw:f.sw,drain:f.drain,cap:f.cap,st:Math.min(f.cap,f.st+BREATH),wantBlock:f.wantBlock,last:f.last,lastAt:f.lastAt,rep:f.rep})});G.idle=0;G.clinch=0;G.rally=0}
 // A round is over. Two of them win the bout; until then both walk back and the next one starts by itself, with whatever stamina they have left.
 const BREAK=112,CALL=-22;
 function settle(G,w,how,rules){G.won[w]++;G.res.push({w,how,score:[...G.score]});if(G.won[w]>=rules.rounds)return finish(G,w,how);G.phase='round';G.pt=0;G.end=null;say(G,{k:'round',by:w,n:G.rd,how})}
@@ -171,7 +173,7 @@ function step(G,rules=RULE){G.frame++;G.pt++;G.ev.length=0;
   if(f.act==='extended'&&f.t===f.S&&!f.hit)say(G,{k:'palo',by:i,n:f.palo});
   const px=f.x,pz=f.z;f.x+=c*go-s*sd;f.z+=s*go+c*sd;f.x=Math.max(-MAT,Math.min(MAT,f.x));f.z=Math.max(-MAT,Math.min(MAT,f.z));
   const D=hypot(o.x-f.x,o.z-f.z);if(D<.68*K){f.x=px;f.z=pz}f.v=go;if(f.ctr>0)f.ctr--;if(f.dodge>0)f.dodge--;if(f.bt>0)f.bt--;if(f.gd>0)f.gd--;if(f.spent>0)f.spent--;
-  f.st=Math.max(0,Math.min(f.cap,f.st+(f.act==='idle'?(f.walk?5:8.5):f.act==='block'?-8:0)/60))}
+  f.st=Math.max(0,Math.min(f.cap,f.st+(f.act==='idle'?(f.walk?4:6):f.act==='block'?-8:0)/60))}
  // touches
  const D=dist(G);for(const i of F[1].act==='kamay'&&F[0].act==='abot'?[1,0]:[0,1]){const f=F[i],o=F[1-i],m=MV[f.act];if(!live(f)||f.hit||(G.first&&(G.first.by===i||G.first.m==='bagsak'||(G.first.m==='kamay'&&f.act==='abot')||(G.first.m==='abot'&&f.act==='bagsak'))))continue;
   const dx=o.x-f.x,dz=o.z-f.z,al=dx*cos(f.h)+dz*sin(f.h),off=Math.abs(-dx*sin(f.h)+dz*cos(f.h));
