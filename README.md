@@ -4,7 +4,7 @@ A 3D arnis sparring game for phones, played in the browser. Best of three rounds
 
 ## Controls
 
-| Move | Buttons | Keyboard |
+| Move | Buttons | Keyboard (as it comes) |
 |---|---|---|
 | Longjump | Longjump twice (once is a feint) | L |
 | Extended longjump | Longjump, flick → | J |
@@ -18,6 +18,13 @@ A 3D arnis sparring game for phones, played in the browser. Best of three rounds
 | Sidestep | ↑ ↑ or ↓ ↓ | same |
 | Backstep block | Backstep, then Block, or hold it | Space, then O |
 | Double backstep | Backstep twice, or ← ← ← | Space twice, or ← ← ← |
+
+Controls in the menu, or the two buttons under the court, open your own set-up. It is kept on that device:
+
+- **Keys** (computer): two keys for every action, with a key of its own for abot, kamay, dukot, skip and sidestep if you want one. A key that is already in use changes places with the one it replaces.
+- **Button layout** (phone): drag the arrows, the four buttons and the full screen button anywhere, make each one 70% to 160% of its usual size, and make them all more see-through. Buttons that overlap are pointed out. The layout is kept separately for a narrow, upright view.
+
+A bout against a rival waits while the set-up is open. Against a friend it has to be done before the match.
 
 ## Rounds
 
