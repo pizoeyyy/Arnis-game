@@ -181,6 +181,7 @@ function pick(f,t,G,i,time){const S=f.S||1,m=Bout.MV[f.act];
  if(G.phase==='halt'){const b=blow(G,i),n=G.pt+(t-f.t);if(b)return hurt(b,f,n);
   // the clock has stopped but the body hasn't: whoever landed it finishes the swing, and only then enjoys it
   t+=G.pt;if(G.why==='point'&&n>27){const c=cheer(f,n,time,1-ss(50,60,n));return n>40?c:mx(move(f,t,G,i,time,S,m),c,E.s((n-27)/13))}if(f.act!=='idle'&&m&&t>(S+(m.a||0)+(m.r||0)+(f.slip||0))&&m.a)return ready(f,G,i,time)}
+ if(G.phase==='round'){const n=G.pt;return G.res[G.res.length-1].w===i?cheer(f,n,time,1-ss(84,108,n)):kf([[0,T.h3],[34,T.h3],[78,B]],n)}
  if(G.phase==='over'&&G.over.w>=0){const n=G.pt,q=Math.sin(time*2.1);if(G.over.w===i)return cheer(f,n,time,Math.max(0,1-n/150));const p=kf([[0,T.h3],[22,T.kd,'x'],[26,T.kd]],n);p.lean-=4*q;p.nod+=4*q;p.drop-=.012*q;return p}
  return move(f,t,G,i,time,S,m)}
 // a tired strike: rear back, hang there shaking, then the ordinary move comes out of it

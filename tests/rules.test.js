@@ -12,8 +12,8 @@ let G=B.create();G.phase='fight';run(G,60*60);ok('nobody attacks for a minute: n
  const g=at(1.7);B.act(g,0,'block');run(g,3);B.act(g,1,'abot');run(g,20);ok('a block that stopped a strike leaves no wait',g.f[0].gd===0);
  const c=B.COST;ok('a longjump costs more than a double backstep, even as a one-tap counter ('+c.longjump+' against '+c.backstep*2+')',c.longjump>c.backstep*2&&c.extended>c.longjump+c.lunge)}
 G=B.create();
-G=at(2.4);G.score=[1,1];G.adv=1;G.clock=1;run(G,3);ok('1-1 at time: first scorer wins',G.over?.w===1);
-G=at(1.9);G.clock=1;run(G,3);ok('0-0 at time: sudden death',G.sudden&&!G.over);run(G,1500,g=>{if(g.phase==='fight'){g.f[0].walk=1;if(B.dist(g)<1.9*B.K)B.act(g,0,'longjump')}});ok('sudden death ends on next touch',G.over?.w===0);
+G=at(2.4);G.score=[1,1];G.adv=1;G.clock=1;run(G,3);ok('1-1 at time: first scorer wins the round',G.phase==='round'&&G.won.join()==='0,1'&&G.res[0].how==='first-point advantage');
+G=at(1.9);G.clock=1;run(G,3);ok('0-0 at time: sudden death',G.sudden&&!G.over);run(G,1500,g=>{if(g.phase==='fight'){g.f[0].walk=1;if(B.dist(g)<1.9*B.K)B.act(g,0,'longjump')}});ok('sudden death ends on next touch',G.res[0]?.w===0&&G.res[0].how==='sudden death'&&G.res[0].score.join()==='1,0');
 G=at(1.75);B.act(G,0,'abot');run(G,24);ok('abot in reach scores',G.score.join()==='1,0'&&G.adv===0);
 G=at(1.95);B.act(G,0,'abot');run(G,30);ok('abot out of reach misses',G.score[0]===0);
 {let far=0;for(let d=1.5;d<4;d+=.02){const g=at(d);jump(g,0);if(g.score[0])far=d}ok('longjump reaches '+far.toFixed(2)+' (x '+B.K+' = '+(far*B.K).toFixed(2)+' m between hips)',far>2.42&&far<2.6)}
@@ -29,8 +29,15 @@ B.act(G,1,'longjump');ok('one tap counters, no feint',G.f[1].act==='longjump'&&G
 G=at(1.7);tap(G,1);run(G,3);B.act(G,0,'abot');run(G,20);const st=G.f[0].st;B.act(G,1,'longjump');run(G,3);tap(G,0);ok('the blocked attacker can recover into a block for '+(st-G.f[0].st)+' stamina',G.f[0].act==='block'&&st-G.f[0].st===14);s=run(G,14);ok('which stops the counter and opens a new one',s.includes('clash')&&B.canCounter(G,0)&&G.score[1]===0);
 {let n=1;while(n<20&&G.score.join()==='0,0'){const a=n%2?0:1;if(!B.act(G,a,'longjump'))break;n++;run(G,3);tap(G,1-a);run(G,18)}ok('a rally ends by stamina alone, after '+G.rally+' counters',G.rally>=2&&G.rally<10)}
 const score=(g,i)=>{g.phase='fight';g.end=null;g.f.forEach((f,k)=>Object.assign(f,{act:'idle',t:0,x:k?.85:-.85,z:0,buf:null,hit:false,st:100,cap:100}));B.act(g,i,'abot');run(g,100)};
-G=at(1.7);G.score=[4,3];G.adv=1;score(G,0);ok('fifth point ends the match at once',G.phase==='over'&&G.over.w===0&&G.score[0]===5&&G.clock>0);
-G=at(1.7);G.score=[3,2];G.adv=0;score(G,0);ok('fourth point does not',G.phase!=='over'&&G.score[0]===4);
+G=at(1.7);G.score=[4,3];G.adv=1;score(G,0);ok('fifth point ends the round at once',G.phase==='round'&&!G.over&&G.won.join()==='1,0'&&G.score[0]===5&&G.clock>0);
+// best of three: the next round starts by itself, everything starts again except what is left in their arms and legs
+{G=at(1.7);G.score=[4,3];G.adv=1;G.clock=900;G.sudden=false;G.phase='fight';G.f.forEach((f,k)=>Object.assign(f,{x:k?.85:-.85,st:k?31:44,cap:k?70:80}));B.act(G,0,'abot');let ks=[],n=0,a=null;while(G.phase!=='fight'||G.rd===1){B.step(G);n++;ks.push(...G.ev.map(e=>e.k));if(!a&&G.phase==='halt')a=G.f.map(f=>f.st);if(n>900)break}
+ ok('round 2 starts by itself, '+(n/60).toFixed(1)+' s after the touch began ('+ks.join(' > ')+')',G.rd===2&&n<400&&ks.join().endsWith('point,round,next,go'));
+ ok('with a fresh score, clock and first point',G.score.join()==='0,0'&&G.adv===-1&&G.clock===B.RULE.time*60&&!G.end&&!G.over);
+ ok('stamina is not refilled: '+a.map(x=>x.toFixed(0)).join(' and ')+' became '+G.f.map(f=>f.st.toFixed(0)).join(' and ')+', the breath after any point',G.f.every((f,i)=>Math.abs(f.st-Math.min(f.cap,a[i]+18))<.01)&&G.f[1].cap<=70&&G.f[0].cap<=80);
+ G.score=[3,4];score(G,1);ok('one round each',G.won.join()==='1,1'&&!G.over);run(G,300);ok('goes to a third',G.rd===3&&G.phase==='fight');G.score=[2,4];score(G,1);ok('and whoever takes that wins the bout 2 to 1',G.over?.w===1&&G.won.join()==='1,2'&&G.res.map(r=>r.w).join()==='0,1,1'&&G.log.map(l=>l.rd).join()==='1,2,3');
+ G=B.create();G.won=[1,0];G.rd=2;G.score=[4,0];score(G,0);ok('two rounds straight ends it without a third',G.over?.w===0&&G.rd===2)}
+G=at(1.7);G.score=[3,2];G.adv=0;score(G,0);ok('fourth point does not',G.phase!=='over'&&G.phase!=='round'&&G.score[0]===4);
 G=at(1.6);G.score=[4,4];G.adv=1;B.act(G,0,'abot');B.act(G,1,'abot');run(G,100);ok('double hit at 4-4: no point, the match goes on',!G.over&&G.score.join()==='4,4'&&G.phase==='fight');
 G=at(1.6);G.sudden=true;G.score=[2,2];B.act(G,0,'abot');B.act(G,1,'abot');run(G,100);ok('nor does it end sudden death',!G.over&&G.score.join()==='2,2');
 G=at(1.75);B.act(G,0,'abot');run(G,45,(g,k)=>{if(k===8)B.act(g,1,'backstep')});ok('a backstep that makes them miss opens a counter',B.canCounter(G,1)||G.f[1].ctr>0);

@@ -14,7 +14,7 @@ const guess=n=>n&7; // keep walking or blocking, press nothing new
 function press(G,i,n){const f=G.f[i],a=ACT[n>>3];f.walk=(n&3)-1;f.wantBlock=!!(n&4);if(!a)return;
  if(a==='up'||a==='down')B.act(G,i,'sidestep',{side:(a==='up'?-1:1)});else if(a.endsWith('+'))B.act(G,i,a.slice(0,-1),{swap:true});else B.act(G,i,a)}
 const copy=o=>{if(o===null||typeof o!=='object')return o;if(Array.isArray(o))return o.map(copy);const r={};for(const k in o)r[k]=copy(o[k]);return r};
-const mark=G=>{const s=JSON.stringify([G.f,G.score,G.clock,G.phase,G.pt]);let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))|0;return h};
+const mark=G=>{const s=JSON.stringify([G.f,G.score,G.won,G.rd,G.clock,G.phase,G.pt]);let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))|0;return h};
 // me: 0 for the one who made the room, 1 for the guest. sides: what Bout.create takes for each. delay: frames between a press and its effect, the same on both phones.
 function create({me,id,sides,delay}){
  const C=B.create({a:sides[0],b:sides[1]}),mine=Array(delay).fill(NONE),his=Array(delay).fill(NONE),queue=[],marks={},theirs={};
@@ -43,9 +43,11 @@ function create({me,id,sides,delay}){
   // Copies the match into the game's own G, seen from this phone: you are always fighter 0, on the left. For the guest the court is turned half round.
   show(G){const w=k=>me&&(k===0||k===1)?1-k:k,by=e=>{const r={...e};if('by' in r)r.by=w(r.by);if(me&&r.k==='over')r.w=w(r.w);return r};
    for(const i of [0,1]){const s=S.f[me?1-i:i],f=G.f[i];for(const k in s)if(s[k]!==undefined&&k!=='sw')f[k]=s[k];if(me){f.x=-s.x;f.z=-s.z;f.h=s.h+(i?PI:-PI)}}
-   for(const k of ['frame','clock','idle','phase','pt','sudden','why','clinch','rally'])G[k]=S[k];if(S.over&&!C.over)G.phase='halt'; // a winning touch is only a guess until both sides have it
+   for(const k of ['frame','clock','idle','phase','pt','sudden','why','clinch','rally','rd'])G[k]=S[k];
+   // the end of a round is only a guess until both sides have it: until then the moment before it goes on
+   if((S.over&&!C.over)||(S.phase==='round'&&C.phase!=='round')){G.phase=C.phase;G.why=C.why;if(C.phase==='halt')G.pt=C.pt+S.frame-C.frame}
    G.first=S.first&&by(S.first);
-   const two=a=>me?[a[1],a[0]]:[...a];G.score=two(C.score);G.adv=w(C.adv);G.end=C.end&&[w(C.end[0]),C.end[1]];G.over=C.over&&{...C.over,w:w(C.over.w)};
+   const two=a=>me?[a[1],a[0]]:[...a];G.score=two(C.score);G.adv=w(C.adv);G.won=two(C.won);G.res=C.res.map(r=>({...r,w:w(r.w),score:two(r.score)}));G.end=C.end&&[w(C.end[0]),C.end[1]];G.over=C.over&&{...C.over,w:w(C.over.w)};
    // the log runs along with the guess, so whoever was hit reacts at once; an entry that stays the same stays the same object
    for(let k=logged;k<S.log.length;k++){const l={...S.log[k],by:w(S.log[k].by),score:two(S.log[k].score)},o=G.log[k];if(o&&o.by===l.by&&o.m===l.m)Object.assign(o,l);else G.log[k]=l}G.log.length=S.log.length;logged=C.log.length;
    return by}};

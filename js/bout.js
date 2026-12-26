@@ -30,9 +30,10 @@ const SKIPC=1.6; // catching a strike in a skip costs this many times what a sta
 const CTR=46; // frames a counter stays open. A rally has no limit but stamina: each recovery costs more
 // stamina: move costs follow the simulation's energy table. A tired fighter is slower and travels less; the ceiling drops over the match.
 const COST={kamay:9,abot:11,dukot:11,longjump:15,extended:25,lunge:6,bagsak:11,backstep:7,sidestep:8,skip:7,guard:4},TIRED=35;
-const ATK=['kamay','abot','dukot','longjump','extended','bagsak'],MAT=3.75*K,START=1.55*K,RULE={win:5,time:105};
+// RULE: points that win a round, seconds in a round, rounds that win the bout
+const ATK=['kamay','abot','dukot','longjump','extended','bagsak'],MAT=3.75*K,START=1.55*K,RULE={win:5,time:105,rounds:2};
 const mk=(x,o)=>({x,z:0,h:x<0?0:Math.PI,act:'idle',t:0,walk:0,sc:1,quick:1,side:1,held:false,delay:0,step:0,buf:null,n:1,used:[],ctr:0,bt:0,dodge:0,far:0,lag:0,last:null,lastAt:-999,rep:0,paid:0,carry:0,skip:false,palo:0,gp:0,back:false,bk:0,owe:0,hs:0,fnt:0,slow:0,spent:0,past:false,gd:0,met:false,wu:0,chase:false,S1:0,run:0,dbl:false,d2:0,st:100,cap:100,drain:1,...o});
-function create(o={}){const G={f:[mk(-START,o.a),mk(START,o.b)],score:[0,0],adv:-1,clock:RULE.time*60,idle:0,phase:'ready',pt:0,sudden:false,ev:[],log:[],frame:0,clinch:0,rally:0,over:null,lean:o.lean!==false};return G}
+function create(o={}){const G={f:[mk(-START,o.a),mk(START,o.b)],score:[0,0],adv:-1,rd:1,won:[0,0],res:[],clock:RULE.time*60,idle:0,phase:'ready',pt:0,sudden:false,ev:[],log:[],frame:0,clinch:0,rally:0,over:null,lean:o.lean!==false};return G}
 const dist=G=>hypot(G.f[1].x-G.f[0].x,G.f[1].z-G.f[0].z),gap=G=>dist(G)-FOOT*(G.f[0].sc+G.f[1].sc);
 const free=f=>f.act==='idle'||f.act==='block',// Out of breath: nothing above TIRED, then it hits at once and grows to 1 on an empty bar.
  heavy=f=>f.st>=TIRED?0:.45+.55*(1-f.st/TIRED),spd=f=>f.quick*(1-.5*heavy(f));
@@ -124,6 +125,10 @@ function act0(G,i,a,o={}){const f=G.f[i];if(G.phase!=='fight')return false;
 const say=(G,e)=>G.ev.push({...e,frame:G.frame});
 function halt(G,why){G.phase='halt';G.pt=0;G.why=why}
 function line(G){G.f.forEach((f,i)=>{Object.assign(f,mk(i?START:-START),{sc:f.sc,quick:f.quick,bwelo:f.bwelo,who:f.who,sw:f.sw,drain:f.drain,cap:f.cap,st:Math.min(f.cap,f.st+18),wantBlock:f.wantBlock,last:f.last,lastAt:f.lastAt,rep:f.rep})});G.idle=0;G.clinch=0;G.rally=0}
+// A round is over. Two of them win the bout; until then both walk back and the next one starts by itself, with whatever stamina they have left.
+const BREAK=112,CALL=-22;
+function settle(G,w,how,rules){G.won[w]++;G.res.push({w,how,score:[...G.score]});if(G.won[w]>=rules.rounds)return finish(G,w,how);G.phase='round';G.pt=0;G.end=null;say(G,{k:'round',by:w,n:G.rd,how})}
+function next(G,rules){G.rd++;G.score=[0,0];G.adv=-1;G.sudden=false;G.clock=rules.time*60;line(G);G.phase='ready';G.pt=CALL;say(G,{k:'next',n:G.rd})}
 function finish(G,w,how){G.phase='over';G.over={w,how};G.pt=0;say(G,{k:'over',w,how})}
 const canRise=f=>f.act==='bagsak'&&!f.hit&&f.t>=f.S+MV.bagsak.a+MV.bagsak.out;
 const HEAD=5,m0=f=>MV.backstep.go*goK(f)*f.q*(f.slow?.85:1);
@@ -131,7 +136,8 @@ const HEAD=5,m0=f=>MV.backstep.go*goK(f)*f.q*(f.slow?.85:1);
 const slid=t=>{t=Math.max(0,Math.min(1,t/MV.backstep.mv));return t*(1.9-.9*t)};
 function step(G,rules=RULE){G.frame++;G.pt++;G.ev.length=0;
  if(G.phase==='ready'){if(G.pt>50){G.phase='fight';say(G,{k:'go'})}return}
- if(G.phase==='halt'){if(G.pt>58){if(G.end){finish(G,...G.end);return}line(G);G.phase='ready';G.pt=26}return}
+ if(G.phase==='halt'){if(G.pt>58){if(G.end){settle(G,...G.end,rules);return}line(G);G.phase='ready';G.pt=26}return}
+ if(G.phase==='round'){if(G.pt>BREAK)next(G,rules);return}
  if(G.phase==='over')return;
  const F=G.f,ax=atan2(F[1].z-F[0].z,F[1].x-F[0].x);
  for(const i of [0,1]){const f=F[i],o=F[1-i],m=MV[f.act],want=i?ax+Math.PI:ax;f.t++;if(f.fnt>0)f.fnt--;f.bk=f.walk<0||f.bk?f.bk+1:0;if(f.bk>20)f.bk=f.walk<0?21:0;
@@ -181,7 +187,7 @@ function step(G,rules=RULE){G.frame++;G.pt++;G.ev.length=0;
   if(!G.first)G.first={by:i,m:f.act,at:m.at,vs:o.act,n:0,d:false,str:[...f.used],cnt:f.cnt,skip:f.skip,dry:o.act==='block'&&o.st<=0};else{G.first.d=true;G.first.m2=f.act}}
  if(G.first){if(G.first.n++>=2){const h=G.first;G.first=null;if(!h.d)G.score[h.by]++; // both land: walang malinaw, nobody scores
    if(G.adv<0&&!h.d&&G.score[0]+G.score[1]===1)G.adv=h.by;
-   say(G,{k:'point',...h});G.log.push({by:h.d?2:h.by,m:h.m,m2:h.m2,vs:h.vs,str:h.str,cnt:h.cnt,skip:h.skip,sec:Math.ceil(G.clock/60),score:[...G.score]});halt(G,'point');
+   say(G,{k:'point',...h});G.log.push({by:h.d?2:h.by,m:h.m,m2:h.m2,vs:h.vs,str:h.str,cnt:h.cnt,skip:h.skip,sec:Math.ceil(G.clock/60),rd:G.rd,score:[...G.score]});halt(G,'point');
    if(G.sudden&&G.score[0]!==G.score[1])G.end=[G.score[0]>G.score[1]?0:1,'sudden death'];
    else if(Math.max(...G.score)>=rules.win){G.end=[G.score[0]>G.score[1]?0:1,'points']}return}}
  // finishing a move, and moves waiting in the buffer
@@ -201,6 +207,6 @@ function step(G,rules=RULE){G.frame++;G.pt++;G.ev.length=0;
  // clinch, clock. G.idle only tells the rivals how long nothing has happened
  G.clinch=D<.85*K?G.clinch+1:0;if(G.clinch>75){say(G,{k:'break'});halt(G,'break');return}
  if(!G.first&&G.idle<900)G.idle++;
- if(!G.sudden&&--G.clock<=0&&!G.first){const [a,b]=G.score;G.clock=0;if(a!==b)finish(G,a>b?0:1,'points');else if(a===0||G.adv<0){G.sudden=true;say(G,{k:'sudden'});halt(G,'sudden')}else finish(G,G.adv,'first-point advantage')}}
+ if(!G.sudden&&--G.clock<=0&&!G.first){const [a,b]=G.score;G.clock=0;if(a!==b)settle(G,a>b?0:1,'points',rules);else if(a===0||G.adv<0){G.sudden=true;say(G,{k:'sudden'});halt(G,'sudden')}else settle(G,G.adv,'first-point advantage',rules)}}
 return{trig:{sin,cos,atan2,hypot},K,MAT,STANCE,OWN,LEAN,reach,exposed,heavy,forward,spent,LOCK,canSave,canCounter,saveCost,LINK,COST,TIRED,MV,ATK,RULE,FOOT,create,step,act,open,canLink,linkNow,need,gap,dist,free,live}})();
 if(typeof module!=='undefined')module.exports=Bout;

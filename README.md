@@ -1,6 +1,6 @@
 # Arnis sparring
 
-A 3D arnis sparring game for phones, played in the browser. First to five touches wins. Fight a rival, or press **Play a friend**, send the link, and fight them.
+A 3D arnis sparring game for phones, played in the browser. Best of three rounds, five touches to win a round. Fight a rival, or press **Play a friend**, send the link, and fight them.
 
 ## Controls
 
@@ -14,9 +14,14 @@ A 3D arnis sparring game for phones, played in the browser. First to five touche
 | Dukot | Bagsak, flick ↓ | ↓ + K |
 | Block | Block | O |
 | Skip | → → then Bagsak, Longjump or Block | same |
-| Backstep, sidestep | ← ←, ↑ ↑ or ↓ ↓ | same |
-| Backstep block | ← ← then Block, or hold it | ← ← then O |
-| Double backstep | ← ← ← | same |
+| Backstep | Backstep, or ← ← | Space, or ← ← |
+| Sidestep | ↑ ↑ or ↓ ↓ | same |
+| Backstep block | Backstep, then Block, or hold it | Space, then O |
+| Double backstep | Backstep twice, or ← ← ← | Space twice, or ← ← ← |
+
+## Rounds
+
+Up to three rounds; whoever wins two first wins the bout. A round goes to 5 points or 1:45, and the next one starts by itself about four seconds after the last touch. Stamina is not refilled between rounds: both fighters get only the short breath they get after any point (18), and the ceiling of the bar, which drops as they fight, stays where it is. Score, clock and first-point advantage start again each round.
 
 ## What beats what up close
 
