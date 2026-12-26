@@ -8,7 +8,8 @@ const pack=file=>{const P={i:null,b:{},g:{},n:{},last:{},has:null,ask:null};let 
  let busy=false;P.open=async()=>{if(busy||!raw||!ac)return;busy=true;for(const k in P.i){if(P.b[k])continue;const[a,n,v]=P.i[k];try{const b=await ac.decodeAudioData(raw.slice(from+a,from+a+n)),x=b.getChannelData(0);let top=0;for(let i=0;i<x.length;i+=7)top=Math.max(top,Math.abs(x[i]));let s=0;while(s<x.length&&Math.abs(x[s])<top*.03)s++;P.b[k]={b,s:Math.max(0,s/b.sampleRate-.001)};P.g[k]=v}catch{P.b[k]=null}}raw=null;busy=false};
  // the same sound never comes twice in a row when there is another take of it
  P.pick=k=>{const L=P.b[k]?[k]:P.n[k];if(!L)return null;let q=L[Math.random()*L.length|0];if(L.length>1&&q===P.last[k])q=L[(L.indexOf(q)+1)%L.length];P.last[k]=q;return P.b[q]?q:null};return P};
-const fx=pack('snd/fx.bin'),vo=pack('snd/voice.bin');let tell=()=>{},heard=0;
+// asked for under the same number as this script, so a new version never plays an old file the browser kept
+const num=(document.currentScript?.src.match(/\?.*/)||[''])[0],fx=pack('snd/fx.bin'+num),vo=pack('snd/voice.bin'+num);let tell=()=>{},heard=0;
 const to=(g,v,s=.15)=>{if(!ac)return;const t=ac.currentTime;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(v,t,s)};
 function wake(){if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;try{ac=new C({latencyHint:'interactive'})}catch{return}
   const z=ac.createDynamicsCompressor();z.threshold.value=-13;z.knee.value=9;z.ratio.value=5;z.attack.value=.002;z.release.value=.14;z.connect(ac.destination);bus=ac.createGain();bus.gain.value=on.sound?.95:0;bus.connect(z);mouth=ac.createGain();mouth.gain.value=1.05;mouth.connect(z);fx.load();if(on.voice)vo.load();fx.open();vo.open()}
