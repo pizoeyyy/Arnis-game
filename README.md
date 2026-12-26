@@ -2,6 +2,12 @@
 
 A 3D arnis sparring game for phones, played in the browser. First to five touches wins. Fight a rival, or press **Play a friend**, send the link, and fight them.
 
+## Campaign
+
+Select **Campaign** to play as Khelsy through 20 bouts, from school tryouts to the regional final. Each round is untimed and ends at five touches. Win two rounds to take the bout. At one round each, the third round decides it.
+
+Both fighters start each round at full stamina with zero touches. Your opponent remembers your attack habits through the bout. Retry a loss from round one. This browser saves each bout you clear, and the arrows let you replay unlocked bouts.
+
 ## Controls
 
 | Move | Buttons | Keyboard |
@@ -86,6 +92,7 @@ The two phones connect directly to each other (WebRTC). The free PeerJS service 
 ## Tests
 
     node tests/rules.test.js
+node tests/campaign.test.js
     node tests/duel.test.js
     npm i --no-save playwright peer
     node tests/touch.test.js land a      # land or turned, a or b

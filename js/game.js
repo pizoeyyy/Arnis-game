@@ -5,8 +5,10 @@ const CL=Cast.L;if(!CL[O.me])O.me='khelsy';if(!L.some(r=>r.id===O.rival))O.rival
 // graphics: auto steps down to light by itself on a phone that kept struggling last time
 const GFX=['auto','low','high'],slowed=()=>{try{return localStorage.getItem('arnis-slow')==='1'}catch{return false}},light=()=>O.gfx==='low'||(O.gfx==='auto'&&slowed());if(!GFX.includes(O.gfx))O.gfx='auto';let pf={n:0,t:0,js:0};
 // net: a match against a friend over a link, or null. {host,state,foe,ready,foeReady,duel,rtt}
-let net=null;const foe=()=>net?.foe||O.rival,online=()=>!!(net&&net.duel);
-const side=id=>({who:id,sc:CL[id].sc}),fresh=()=>A.create({a:side(O.me),b:side(foe())});
+let campaign = null;
+const player = () => campaign ? 'khelsy' : O.me;
+let net=null;const foe=()=>net?.foe||campaign?.opponent||O.rival,online=()=>!!(net&&net.duel);
+const side=id=>({who:id,sc:CL[id].sc}),fresh=()=>A.create({a:side(player()),b:side(foe()),untimed:!!campaign});
 let slow=0,pun=false;const buzz=n=>{try{navigator.vibrate?.(n)}catch{}};
 let intro=0,ends=0;let G=fresh(),brain=null,playing=false,stop=0,callT=0,keys={},stick=0;
 const save=()=>{try{localStorage.setItem('arnis-opt2',JSON.stringify(O))}catch{}},rv=()=>L.find(r=>r.id===foe())||L[0];
@@ -27,7 +29,14 @@ const skp=()=>playing&&P().act==='skip'&&P().t<=A.MV.skip.to;
 const rxt=()=>!rx?'':rx.at==='busy'?'':rx.at===null?'You didn’t react in time. ':`You reacted in ${sec(rx.at)}. `;
 const NAME={idle:'an open guard',block:'a block',backstep:'a backstep',sidestep:'a sidestep',lunge:'a feint',skip:'a skip',bounce:'a blocked attack',stun:'a shaken guard'},nm=k=>NAME[k]||((k==='extended'||k==='abot'?'an ':'a ')+(A.MV[k]?.n||k).toLowerCase()),who=i=>i?rv().n:'You';
 function events(){for(const e of G.ev){
- if(e.k==='go'){const m=A.RULE.win-1,[a,b]=G.score;if(!G.sudden&&(a===m||b===m))call(a===b?'Last point':'Match point',a===b?'Next touch wins':a===m?'You need one more':`${rv().n} needs one more`,60);else call('Laban!','',38)}
+ if(e.k==='go'){
+   const m=A.RULE.win-1,[a,b]=G.score;
+   if(!G.sudden&&(a===m||b===m)){
+     const title = campaign ? 'Round point' : (a===b?'Last point':'Match point');
+     const tied = campaign ? 'Next touch wins the round' : 'Next touch wins';
+     call(title,a===b?tied:a===m?'You need one more':`${rv().n} needs one more`,60);
+   }else call('Laban!','',38)
+ }
  else if(e.k==='point'){stop=still.matches?3:9;slow=still.matches?0:G.end||e.last?34:22;tok(e.at==='head'?420:620,.12,.9);buzz(e.by===1?60:28);if(e.d)call('Walang malinaw','You both landed. No point.',75);else call((e.skip?'Skip ':'')+(e.str?.length>1?e.str.map(k=>A.MV[k].n).join(', '):A.MV[e.m].n)+'!',e.by?(pun?'You missed and they caught you open.':e.dry?'You had no stamina left to block.':e.vs==='block'&&e.m==='dukot'?'Dukot goes under a block. Dodge or bagsak it.':e.cnt?'Countered. Press Block after you’re stopped.':`${rxt()||'You were caught mid-move. '}It landed in ${sec(rx?G.frame-rx.from:0)}.`):pun?'They missed and you caught them open':e.cnt?'Your counter landed':`You score against ${nm(e.vs)}`,75);if(!e.d&&(G.end||pun||e.cnt))Stage.cutin(e.by,G.end?(G.score[e.by]>=A.RULE.win?'TAPOS!':'SUDDEN DEATH!'):pun?'EXPOSED!':'COUNTER!',G.end?44:34);if(e.by===1&&!e.d)G.log[G.log.length-1].rx=rxt();rx=null;logs()}
  else if(e.k==='undo'){stop=slow=0;$('call').innerHTML='';callT=0}
  else if(e.k==='clash'){stop=still.matches?2:6;tok(880,.07,.7);buzz(12);if(e.by===1)call(e.sg?'Skip block!':e.bk?'Backstep block!':'Blocked!','Longjump now to counter',e.sg||e.bk?44:34);else call('','Blocked. Press Block to recover!',34)}
@@ -47,19 +56,166 @@ function events(){for(const e of G.ev){
  else if(e.k==='over')over(e)}}
 // after a match: how it ran on this phone, so a slow one can be explained
 function report(){if(pf.n<120)return;const g=Stage.gpu(),fps=Math.round(1000*pf.n/pf.t);$('pr').textContent=g.soft?`${fps} frames a second. This browser isn’t using your graphics chip: try Chrome, or turn on hardware acceleration.`:`${fps} frames a second, ${(pf.js/pf.n).toFixed(1)} ms of work each, ${g.w}×${g.h}, ${g.name}`;if(net&&net.rtt)$('pr').textContent+=` Your friend’s phone answers in ${Math.round(net.rtt)} ms.`;$('pr').hidden=false}
-function over(e){playing=false;report();const w=e.w,s=G.score;Stage.O.hero=w;if(w>=0)call(CL[w?foe():O.me].n+' wins!',`${s[w]} to ${s[1-w]}`,200);clearTimeout(ends);$('mt').textContent=w===0?'You win':`${rv().n} wins`;ui();$('ms').textContent=`${s[0]} to ${s[1]}, on ${e.how}.${G.log.length&&G.adv>=0?` ${who(G.adv)} scored first.`:''}`;$('go').textContent='Again';$('menu').dataset.m='end';if(net){net.ready=net.foeReady=false;lobby()}ends=setTimeout(()=>{if(!playing){$('call').innerHTML='';$('menu').hidden=false}},w<0?1500:3200)}
-function logs(){const q=G.log;$('log').innerHTML=q.length?q.slice().reverse().map(p=>`<div><span>${clock(p.sec)}</span><b>${p.score[0]}–${p.score[1]}</b><span>${p.by===2?'Walang malinaw: '+A.MV[p.m].n+' and '+A.MV[p.m2].n+' landed together, no point':who(p.by)+(p.by?' scored':' scored')+' with '+(p.str?.length>1?p.str:[p.m]).map(k=>A.MV[k].n).join(', then ')+' against '+nm(p.vs)+(p.rx?'. '+p.rx:'')}</span></div>`).join(''):'<p>Fight a match and every point shows up here: what scored, what it beat and how fast you reacted.</p>'}
+function over(e){if(campaign)return finishCampaignRound();playing=false;report();const w=e.w,s=G.score;Stage.O.hero=w;if(w>=0)call(CL[w?foe():O.me].n+' wins!',`${s[w]} to ${s[1-w]}`,200);clearTimeout(ends);$('mt').textContent=w===0?'You win':`${rv().n} wins`;ui();$('ms').textContent=`${s[0]} to ${s[1]}, on ${e.how}.${G.log.length&&G.adv>=0?` ${who(G.adv)} scored first.`:''}`;$('go').textContent='Again';$('menu').dataset.m='end';if(net){net.ready=net.foeReady=false;lobby()}ends=setTimeout(()=>{if(!playing){$('call').innerHTML='';$('menu').hidden=false}},w<0?1500:3200)}
+function logs(){
+ const q=campaign ? [...campaign.rounds.map(r=>r.log),G.log].flatMap((log,i)=>log.map(p=>({...p,round:i+1}))) : G.log;$('log').innerHTML=q.length?q.slice().reverse().map(p=>`<div><span>${p.round?'R'+p.round:clock(p.sec)}</span><b>${p.score[0]}–${p.score[1]}</b><span>${p.by===2?'Walang malinaw: '+A.MV[p.m].n+' and '+A.MV[p.m2].n+' landed together, no point':who(p.by)+(p.by?' scored':' scored')+' with '+(p.str?.length>1?p.str:[p.m]).map(k=>A.MV[k].n).join(', then ')+' against '+nm(p.vs)+(p.rx?'. '+p.rx:'')}</span></div>`).join(''):'<p>Fight a match and every point shows up here: what scored, what it beat and how fast you reacted.</p>'}
 const clock=s=>`${s/60|0}:${String(s%60).padStart(2,'0')}`;
-let winded=false;function hud(){{const t=playing&&A.heavy(P())>0;if(t&&!winded&&callT<=0){winded=true;call('Tired!','Your strikes wind up and come slow. Stand still to breathe.',52)}else if(!t&&P().st>A.TIRED+8)winded=false}for(const i of [0,1]){const f=G.f[i],b=$('t'+i);b.children[0].style.width=f.cap+'%';b.children[1].style.width=f.st+'%';b.classList.toggle('low',f.st<A.TIRED);$('s'+i).textContent=G.score[i];[...$('p'+i).children].forEach((q,n)=>q.classList.toggle('on',(i?4-n:n)<G.score[i]));$('a'+i).hidden=G.adv!==i}
+let winded=false;function hud(){{const t=playing&&A.heavy(P())>0;if(t&&!winded&&callT<=0){winded=true;call('Tired!','Your strikes wind up and come slow. Stand still to breathe.',52)}else if(!t&&P().st>A.TIRED+8)winded=false}for(const i of [0,1]){const f=G.f[i],b=$('t'+i);b.children[0].style.width=f.cap+'%';b.children[1].style.width=f.st+'%';b.classList.toggle('low',f.st<A.TIRED);$('s'+i).textContent=G.score[i];[...$('p'+i).children].forEach((q,n)=>q.classList.toggle('on',(i?4-n:n)<G.score[i]));$('a'+i).hidden=!!campaign||G.adv!==i}
  const w=canC()?'Counter!':skp()?'Skip!':again()?'Again!':P().act==='extended'&&playing?'Doblete!':linked()?'Combo!':'Longjump',v=canS()?'Recover!':skp()?'Skip block':playing&&P().act==='backstep'?'Back block':'Block';if(bb.textContent!==v){bb.textContent=v;bb.classList.toggle('hot',v!=='Block')}ab.classList.toggle('fwd',playing&&A.forward(P()));{const v=playing&&A.spent(P())&&!canC();ab.classList.toggle('off',v);lb.classList.toggle('off',v)}bb.classList.toggle('fwd',playing&&P().gd>0&&!canS());
  for(const b of $('btns').children){const k=b.dataset.k,c=k==='longjump'?A.COST.lunge:k==='bagsak'?A.COST[aim()]:0;b.classList.toggle('low',playing&&P().st<c)}
  {const a=performance.now()-shownAt<350?shown:aim(),q=ab.querySelector('b'),n=A.MV[a].n;if(q.textContent!==n){q.textContent=n;ab.classList.toggle('alt',a!=='bagsak')}ab.classList.toggle('hot',skp()&&a==='abot')}
  {const q=lb.querySelector('b');if(q.textContent!==w){q.textContent=w;lb.classList.toggle('hot',w!=='Longjump')}const D=A.dist(G),on=playing&&O.reach&&G.phase==='fight',ra=on&&D<=A.reach(P(),'abot');ab.classList.toggle('in',ra);lb.classList.toggle('in',on&&!ra&&D<=A.reach(P(),'longjump'))}
  $('clk').textContent=G.sudden?'0:00':clock(Math.ceil(G.clock/60))}
 // before the first bell: a look at each face, then the bow-in. Any tap or key skips it.
-const INTRO=150,meet=()=>{const k=intro>75?1:0,id=k?foe():O.me;if(intro===INTRO||intro===75)call(CL[id].n,k?'Red corner':'Blue corner',74);Stage.O.close=k;Stage.O.face=intro%75<44&&intro%75>0?'focus':null;if(--intro<=0)met()},met=()=>{intro=0;Stage.O.close=-1;Stage.O.face=null;call('Handa','',45)};
-function start(m){const r=rv();G=fresh();if(m?.id)net.duel=Duel.create({me:net.host?0:1,id:m.id,delay:m.delay,sides:[side(m.a),side(m.b)]});brain=net?null:Rivals.brain(Rivals.level(r,O.level));dress();Stage.reset();Stage.before(G);acc=0;rx=null;was='idle';playing=true;stop=slow=0;$('menu').hidden=true;logs();clearTimeout(ends);pf={n:0,t:0,js:0};intro=still.matches?0:INTRO;if(!intro)call('Handa','',45);if(!net)wake();if(full);else if(!full&&(innerHeight<innerWidth||innerWidth<700))$('arena').scrollIntoView({block:'start'})}
-// sound and full screen are only allowed straight after a tap
+const INTRO=150,meet=()=>{const k=intro>75?1:0,id=k?foe():player();if(intro===INTRO||intro===75)call(CL[id].n,k?'Red corner':'Blue corner',74);Stage.O.close=k;Stage.O.face=intro%75<44&&intro%75>0?'focus':null;if(--intro<=0)met()},met=()=>{intro=0;Stage.O.close=-1;Stage.O.face=null;call('Handa','',45)};
+// A campaign bout owns the round history and observations. Every round gets fresh fighters.
+function showStory(title, text, details, action, proceed) {
+  const {index, chapter, wins, rounds} = campaign;
+  const cleared = Campaign.progress();
+  const introCard = !rounds.length;
+  $('menu').hidden = false;
+  $('panel').hidden = true;
+  $('story').hidden = false;
+  $('chapter').textContent = chapter;
+  $('boutCount').textContent = `Bout ${index + 1} / ${Campaign.count}`;
+  $('route').replaceChildren();
+  for (let i = 0; i < Campaign.count; i++) {
+    const segment = document.createElement('i');
+    if (i < cleared) segment.className = 'done';
+    if (i === index) segment.className = 'current';
+    $('route').append(segment);
+  }
+  $('storyTitle').textContent = title;
+  $('series').textContent = introCard ? 'VS' : wins.join(' – ');
+  $('opponent').textContent = rv().n;
+  $('storyText').textContent = text;
+  $('details').textContent = details;
+  $('saveWarning').hidden = Campaign.saved;
+  $('prevBout').hidden = $('nextBout').hidden = !introCard || !cleared;
+  $('prevBout').disabled = index === 0;
+  $('nextBout').disabled = index >= Math.min(cleared, Campaign.count - 1);
+  $('continue').textContent = action;
+  $('continue').onclick = proceed;
+  $('menu').scrollTop = 0;
+  $('continue').focus({preventScroll: true});
+}
+
+function previewBout(index) {
+  campaign = Campaign.create(index);
+  pose();
+  const level = LV.find(l => l.id === campaign.level);
+  showStory(campaign.title, campaign.story,
+    `${level.n} · Best of 3 rounds · First to 5 each round`,
+    index < Campaign.progress() ? 'Replay bout' : 'Start bout', () => start());
+}
+
+function coachingTip(round) {
+  const scored = round.log.filter(point => point.by === 1);
+  if (!scored.length) return 'They’ve seen your moves. Change your opener next round.';
+  const last = scored[scored.length - 1];
+  if (last.cnt) return 'They scored on a counter. Tap Block when your attack gets stopped.';
+  const tips = {
+    longjump: 'Time a backstep as the dash begins, then counter with a longjump.',
+    extended: 'Block both swings of the extended longjump before you counter.',
+    bagsak: 'Wait for the bagsak to miss, then longjump while their guard is down.',
+    abot: 'Watch for the start of the abot. A quick kamay can catch their hand.',
+    kamay: 'Your hand is open during a feint. Feint from farther away to avoid the kamay.',
+    dukot: 'Dukot slips under your guard. Try a backstep or bagsak.'
+  };
+  return tips[last.m];
+}
+
+function showResult() {
+  const {index, rounds, winner} = campaign;
+  const last = rounds[rounds.length - 1];
+  const summary = rounds.map((r, i) => `R${i + 1}   ${r.score.join('–')}`).join('    ·    ');
+  const name = rv().n;
+  if (winner === undefined) {
+    const title = last.w === 0 ? `You win round ${rounds.length}` : `${name} wins round ${rounds.length}`;
+    const stakes = rounds.length === 2 ? 'One round each. Next round wins the bout.'
+      : last.w === 0 ? 'One more round takes the bout.' : 'Win the next round to stay in it.';
+    showStory(title, stakes + ' ' + coachingTip(last), summary, `Start round ${rounds.length + 1}`, () => start());
+  } else if (winner === 1) {
+    showStory(`${name} wins the bout`, `Try again from round one. ${coachingTip(last)}`, summary,
+      'Retry bout', () => {
+        campaign = Campaign.create(index);
+        start();
+      });
+  } else if (index === Campaign.count - 1) {
+    showStory('Regional champion', Campaign.ending, summary, 'Replay season', () => previewBout(0));
+  } else {
+    const next = Campaign.create(index + 1);
+    showStory('You win the bout', `Next up, ${CL[next.opponent].n} in the ${next.chapter.toLowerCase()}.`,
+      summary, 'Next bout', () => previewBout(index + 1));
+  }
+}
+
+function updateRoundScore() {
+  $('roundScore').textContent = campaign.wins.join(' – ');
+  $('roundScore').setAttribute('aria-label', `Rounds won. You ${campaign.wins[0]}, ${rv().n} ${campaign.wins[1]}`);
+}
+
+function finishCampaignRound() {
+  playing = false;
+  Campaign.finishRound(campaign, G);
+  const {rounds, winner} = campaign;
+  const w = G.over.w;
+  updateRoundScore();
+  Stage.O.hero = w;
+  const subject = w === 0 ? 'You win' : rv().n + ' wins';
+  call(subject + (winner === undefined ? ` round ${rounds.length}` : ' the bout'), G.score.join(' – '), 120);
+  clearTimeout(ends);
+  ends = setTimeout(() => {
+    $('call').replaceChildren();
+    showResult();
+  }, still.matches ? 300 : 1500);
+}
+
+function closeCampaign() {
+  campaign = null;
+  $('story').hidden = true;
+  $('panel').hidden = false;
+  $('rounds').hidden = true;
+  $('clk').hidden = false;
+  $('menu').dataset.m = '';
+  $('continue').onclick = null;
+}
+
+$('campaign').onclick = () => previewBout(Math.min(Campaign.progress(), Campaign.count - 1));
+$('prevBout').onclick = () => previewBout(campaign.index - 1);
+$('nextBout').onclick = () => previewBout(campaign.index + 1);
+$('backMenu').onclick = () => $('ps').click();
+
+function start(m) {
+  const r = rv();
+  G = fresh();
+  if (m?.id) net.duel = Duel.create({me: net.host ? 0 : 1, id: m.id, delay: m.delay, sides: [side(m.a), side(m.b)]});
+  brain = net ? null : Rivals.brain(Rivals.level(r, campaign?.level || O.level), Math.random, campaign?.memory);
+  dress();
+  Stage.reset();
+  Stage.before(G);
+  acc = 0;
+  rx = null;
+  was = 'idle';
+  playing = true;
+  stop = slow = 0;
+  $('menu').hidden = true;
+  if (campaign) {
+    $('story').hidden = true;
+    ui();
+    $('clk').hidden = true;
+    $('rounds').hidden = false;
+    $('roundNumber').textContent = `Round ${campaign.rounds.length + 1}`;
+    updateRoundScore();
+  }
+  logs();
+  clearTimeout(ends);
+  pf = {n: 0, t: 0, js: 0};
+  intro = still.matches || campaign?.rounds.length ? 0 : INTRO;
+  if (!intro) call('Handa', '', 45);
+  if (!net) wake();
+  if (!full && (innerHeight < innerWidth || innerWidth < 700)) $('arena').scrollIntoView({block: 'start'});
+}
 const wake=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}if(!full&&matchMedia('(pointer:coarse)').matches)setFull(true)};
 // ---- full screen landscape. If the browser won't turn the screen, the game turns itself.
 let full=false,native=false;const turned=()=>$('arena').classList.contains('rot');
@@ -104,23 +260,23 @@ const KEY={k:'bagsak',i:'bagsak',l:'longjump',j:'extended',o:'block'};
 addEventListener('keydown',e=>{if(!playing||e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase();if(KEY[k]||/^(arrow|a$|d$|w$|s$| $)/.test(k))e.preventDefault();if(e.repeat)return;keys[k]=e.timeStamp;const d=DIR[k];if(KEY[k])press(KEY[k],true);else if(d){if(!swap(d))twice(d,e.timeStamp)}else if(k===' ')go('backstep')});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(DIR[k]&&keys[k])let_go(DIR[k],keys[k],e.timeStamp);delete keys[k];if(KEY[k])press(KEY[k],false)});addEventListener('blur',()=>{keys={};dir(null);block(false)});
 // ---- menu and options
-function ui(){A.MV.longjump.s=net?LJ.fast[1]:ljs()[1];$('lj').textContent=`Dash: ${ljs()[0]}`;$('riv').innerHTML=L.map(r=>`<button class="b" data-k="${r.id}" aria-pressed="${r.id===O.rival}">${r.n}</button>`).join('');$('lv').innerHTML=LV.map(l=>`<button class="b" data-k="${l.id}" aria-pressed="${l.id===O.level}">${l.n}</button>`).join('');$('ld').textContent=lvl().e;$('gq').innerHTML=`Graphics<br>${{auto:slowed()?'Auto (light)':'Auto',low:'Light',high:'High'}[O.gfx]}`;$('me').innerHTML=Object.entries(CL).map(([k,c])=>`<button class="b" data-k="${k}" aria-pressed="${k===O.me}">${c.n}</button>`).join('');$('md').textContent=CL[O.me].say;$('rd').textContent=rv().e;$('rn').textContent=net||O.level==='normal'?rv().n:`${rv().n} (${lvl().n})`;$('yn').textContent=`${CL[O.me].n} (you)`;$('mo').textContent=O.mood==='day'?'Court: afternoon':'Court: dusk';$('fr').setAttribute('aria-pressed',O.fps);$('fp').hidden=!O.fps;$('mS').setAttribute('aria-pressed',O.mode==='swipe');$('mB').setAttribute('aria-pressed',O.mode!=='swipe');$('rg').setAttribute('aria-pressed',O.reach);Stage.O.reach=O.reach&&playing;$('sn').setAttribute('aria-pressed',O.sound);$('rz').hidden=O.mode!=='swipe';$('btns').hidden=O.mode==='swipe';save()}
+function ui(){A.MV.longjump.s=net?LJ.fast[1]:ljs()[1];$('lj').textContent=`Dash: ${ljs()[0]}`;$('riv').innerHTML=L.map(r=>`<button class="b" data-k="${r.id}" aria-pressed="${r.id===O.rival}">${r.n}</button>`).join('');$('lv').innerHTML=LV.map(l=>`<button class="b" data-k="${l.id}" aria-pressed="${l.id===O.level}">${l.n}</button>`).join('');$('ld').textContent=lvl().e;$('gq').innerHTML=`Graphics<br>${{auto:slowed()?'Auto (light)':'Auto',low:'Light',high:'High'}[O.gfx]}`;$('me').innerHTML=Object.entries(CL).map(([k,c])=>`<button class="b" data-k="${k}" aria-pressed="${k===O.me}">${c.n}</button>`).join('');$('md').textContent=CL[O.me].say;$('rd').textContent=rv().e;$('rn').textContent=net||campaign||O.level==='normal'?rv().n:`${rv().n} (${lvl().n})`;$('yn').textContent=`${CL[player()].n} (you)`;$('mo').textContent=O.mood==='day'?'Court: afternoon':'Court: dusk';$('fr').setAttribute('aria-pressed',O.fps);$('fp').hidden=!O.fps;$('mS').setAttribute('aria-pressed',O.mode==='swipe');$('mB').setAttribute('aria-pressed',O.mode!=='swipe');$('rg').setAttribute('aria-pressed',O.reach);Stage.O.reach=O.reach&&playing;$('sn').setAttribute('aria-pressed',O.sound);$('rz').hidden=O.mode!=='swipe';$('btns').hidden=O.mode==='swipe';save()}
 $('riv').onclick=e=>{const b=e.target.closest('button');if(b){O.rival=b.dataset.k;ui();pose()}};$('me').onclick=e=>{const b=e.target.closest('button');if(b){O.me=b.dataset.k;ui();pose();if(net){net.ready=false;tell();lobby()}}};$('lv').onclick=e=>{const b=e.target.closest('button');if(b){O.level=b.dataset.k;ui()}};$('gq').onclick=()=>{O.gfx=GFX[(GFX.indexOf(O.gfx)+1)%GFX.length];try{localStorage.removeItem('arnis-slow')}catch{}save();$('go').disabled=true;$('mt').textContent='Changing the graphics…';location.reload()};$('mo').onclick=()=>{O.mood=O.mood==='day'?'dusk':'day';if(Stage.ready)Stage.mood(O.mood);ui()};$('fr').onclick=()=>{O.fps=!O.fps;ui()};$('go').onclick=()=>net?ready():start();$('mS').onclick=()=>{O.mode='swipe';ui()};$('mB').onclick=()=>{O.mode='buttons';ui()};$('rg').onclick=()=>{O.reach=!O.reach;ui()};$('lj').onclick=()=>{const k=Object.keys(LJ);O.lj=k[(k.indexOf(O.lj)+1)%k.length];ui()};$('sn').onclick=()=>{O.sound=!O.sound;ui()};
 // swap in the chosen pair, behind the menu
-const dress=()=>{if(Stage.ready)[O.me,foe()].forEach((id,i)=>{if(Stage.who[i]!==id)Stage.cast(i,id)})};
+const dress=()=>{if(Stage.ready)[player(),foe()].forEach((id,i)=>{if(Stage.who[i]!==id)Stage.cast(i,id)})};
 let posing=0;const pose=()=>{clearTimeout(posing);posing=setTimeout(()=>{if(playing||!Stage.ready)return;dress();G=fresh();Stage.reset();Stage.before(G);logs()},30)};
 addEventListener('pointerdown',()=>{if(!net&&playing&&intro>0&&intro<INTRO-6)met()},true);addEventListener('keydown',e=>{if(!net&&playing&&intro>0&&!e.repeat)met()},true);
-$('ps').onclick=()=>{if(net)return leave();if(intro)met();playing=false;$('call').innerHTML='';pose();menu();$('menu').hidden=false};const menu=()=>{ui();$('mt').textContent='Choose your fighters';$('ms').textContent='You’re in blue, on the left. Any touch scores, and the first to 5 wins.';$('go').textContent='Laban!';$('go').disabled=false;lobby()};
+$('ps').onclick=()=>{if(net)return leave();clearTimeout(ends);if(campaign)closeCampaign();if(intro)met();playing=false;$('call').innerHTML='';pose();menu();$('menu').hidden=false};const menu=()=>{ui();$('mt').textContent='Choose your fighters';$('ms').textContent='You’re in blue, on the left. Any touch scores, and the first to 5 wins.';$('go').textContent='Laban!';$('go').disabled=false;lobby()};
 // ---- a friend by link. The one who makes the room is the host; the link carries the room's code
 const VER=12,hasNet=!!(window.Link&&window.Duel),FAIL={old:'Your friend has an older version of the game. Ask them to reload the page.',full:'That match already has two players. You’ll get in if one of them leaves.',blocked:'You found each other, but your two networks won’t connect. Get both phones on the same Wi-Fi, or let one use the other’s hotspot.',asleep:'Your friend’s page is asleep. Ask them to open the game again and keep it on the screen.',offline:'Can’t reach the matchmaking service. Check your internet. Trying again…',tab:'You opened this match in another tab. Carry on there.',none:'This browser can’t play online. Open the link in Chrome or Safari.'};
 const tell=()=>net?.state==='linked'&&Link.send({t:'hi',v:VER,who:O.me,ready:net.ready});
-function lobby(){const n=net;$('lr').parentElement.hidden=$('lw').hidden=!!n;$('ol').hidden=!n;$('pf').hidden=!hasNet;$('gq').hidden=!!n;$('pf').textContent=n?'Leave':'Play a friend';if(!n)return;
+function lobby(){const n=net;$('campaign').hidden=!!n||!Stage.ready;$('lr').parentElement.hidden=$('lw').hidden=!!n;$('ol').hidden=!n;$('pf').hidden=!hasNet;$('gq').hidden=!!n;$('pf').textContent=n?'Leave':'Play a friend';if(!n)return;
  const link=n.state==='linked',name=n.foe?CL[n.foe].n:'';$('inv').hidden=!n.mine||link;
  $('os').textContent=n.say||(link?(n.foe?`${name} is across the mat. ${n.foeReady?'They’re ready.':n.ready?'Waiting for them to press Ready.':'Press Ready when you are.'}${n.rtt?` Connection: ${n.rtt<90?'good':n.rtt<180?'fair, some hits may look late':'slow, expect corrections'} (${Math.round(n.rtt)} ms).`:''}`:'Connected.'):n.state==='waiting'?(n.mine?'Send this link to your friend, then come straight back here. The match can’t start while this page is in the background.':'Your friend isn’t here yet. Keep this page on the screen; they join when they open the link.'):n.host?'Opening a room…':'Finding your friend. They need to have the game open.');
  if(!playing&&$('menu').dataset.m!=='end'){$('mt').textContent=n.mine?'Play a friend':'You’ve been challenged';$('ms').textContent='You both see yourselves in blue, on the left. First to 5.'}
  $('go').textContent=n.ready?'Not ready':'Ready';$('go').disabled=!link||!n.foe||!Stage.ready}
 let found=()=>{};
-function join(code,host){leave(true);net={host,mine:host,code,state:'opening',foe:null,ready:false,foeReady:false,duel:null,rtt:0,say:''};
+function join(code,host){if(campaign)$('ps').click();leave(true);net={host,mine:host,code,state:'opening',foe:null,ready:false,foeReady:false,duel:null,rtt:0,say:''};
  history.replaceState(null,'',(host?'#host=':'#join=')+code);$('ou').value=location.href.split('#')[0]+'#join='+code;ui();lobby();
  Link.open(code,host,{state(s,why,seat){if(!net)return;const was=net.state;net.state=s;net.host=seat;if(s==='linked'||s==='failed'||(s==='waiting'&&seat))setTimeout(found,120);net.say=FAIL[why]||'';if(s==='linked')tell();else if(was==='linked'){net.ready=net.foeReady=false;if(playing)halted('The connection dropped, so this match was stopped.');else if(!why)net.say='Your friend left or lost the connection. Trying again…'}lobby()},
   rtt(ms){if(net){net.rtt=ms;if(!playing)lobby()}},msg(m){if(net)heard(m)}})}

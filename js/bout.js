@@ -32,7 +32,7 @@ const CTR=46; // frames a counter stays open. A rally has no limit but stamina: 
 const COST={kamay:9,abot:11,dukot:11,longjump:15,extended:25,lunge:6,bagsak:11,backstep:7,sidestep:8,skip:7,guard:4},TIRED=35;
 const ATK=['kamay','abot','dukot','longjump','extended','bagsak'],MAT=3.75*K,START=1.55*K,RULE={win:5,time:105};
 const mk=(x,o)=>({x,z:0,h:x<0?0:Math.PI,act:'idle',t:0,walk:0,sc:1,quick:1,side:1,held:false,delay:0,step:0,buf:null,n:1,used:[],ctr:0,bt:0,dodge:0,far:0,lag:0,last:null,lastAt:-999,rep:0,paid:0,carry:0,skip:false,palo:0,gp:0,back:false,bk:0,owe:0,hs:0,fnt:0,slow:0,spent:0,past:false,gd:0,met:false,wu:0,chase:false,S1:0,run:0,dbl:false,d2:0,st:100,cap:100,drain:1,...o});
-function create(o={}){const G={f:[mk(-START,o.a),mk(START,o.b)],score:[0,0],adv:-1,clock:RULE.time*60,idle:0,phase:'ready',pt:0,sudden:false,ev:[],log:[],frame:0,clinch:0,rally:0,over:null,lean:o.lean!==false};return G}
+function create(o={}){const G={f:[mk(-START,o.a),mk(START,o.b)],score:[0,0],adv:-1,untimed:!!o.untimed,clock:o.untimed?0:RULE.time*60,idle:0,phase:'ready',pt:0,sudden:false,ev:[],log:[],frame:0,clinch:0,rally:0,over:null,lean:o.lean!==false};return G}
 const dist=G=>hypot(G.f[1].x-G.f[0].x,G.f[1].z-G.f[0].z),gap=G=>dist(G)-FOOT*(G.f[0].sc+G.f[1].sc);
 const free=f=>f.act==='idle'||f.act==='block',// Out of breath: nothing above TIRED, then it hits at once and grows to 1 on an empty bar.
  heavy=f=>f.st>=TIRED?0:.45+.55*(1-f.st/TIRED),spd=f=>f.quick*(1-.5*heavy(f));
@@ -201,6 +201,7 @@ function step(G,rules=RULE){G.frame++;G.pt++;G.ev.length=0;
  // clinch, clock. G.idle only tells the rivals how long nothing has happened
  G.clinch=D<.85*K?G.clinch+1:0;if(G.clinch>75){say(G,{k:'break'});halt(G,'break');return}
  if(!G.first&&G.idle<900)G.idle++;
+ if(G.untimed){G.clock++;return}
  if(!G.sudden&&--G.clock<=0&&!G.first){const [a,b]=G.score;G.clock=0;if(a!==b)finish(G,a>b?0:1,'points');else if(a===0||G.adv<0){G.sudden=true;say(G,{k:'sudden'});halt(G,'sudden')}else finish(G,G.adv,'first-point advantage')}}
 return{trig:{sin,cos,atan2,hypot},K,MAT,STANCE,OWN,LEAN,reach,exposed,heavy,forward,spent,LOCK,canSave,canCounter,saveCost,LINK,COST,TIRED,MV,ATK,RULE,FOOT,create,step,act,open,canLink,linkNow,need,gap,dist,free,live}})();
 if(typeof module!=='undefined')module.exports=Bout;
