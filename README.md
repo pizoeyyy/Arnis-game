@@ -73,7 +73,7 @@ Auto, Light or High, on the main menu. Auto uses simpler fighters and shadows on
 
 ## Sound
 
-Every effect is in one file, `snd/fx.bin`: the length of an index, the index (name, start, size, volume), then short mp3 clips. A name that ends in a number is one take of a sound with several. The announcer's clips go in `snd/voice.bin` in the same form; its switch in the menu only shows when that file is there. The voice is computer-made with Kokoro-82M, an open model under the Apache 2.0 licence. Nothing plays before the first touch, because browsers don't allow it.
+Every effect is in one file, `snd/fx.bin`: the length of an index, the index (name, start, size, volume), then short mp3 clips. A name that ends in a number is one take of a sound with several. The announcer's clips go in `snd/voice.bin` in the same form; its switch in the menu only shows when that file is there. The voice is computer-made with Kokoro-82M, an open model under the Apache 2.0 licence. The hits are layered from made noise and real recordings by [Kenney](https://kenney.nl) (impact sounds and RPG audio, CC0). Nothing plays before the first touch, because browsers don't allow it.
 
 ## Playing a friend
 
@@ -99,7 +99,7 @@ The two phones connect directly to each other (WebRTC). The free PeerJS service 
 - `js/duel.js` keeps two phones in step. `js/link.js` connects them.
 - `js/moves.js`, `fighter.js`, `cast.js`, `stage.js`, `court.js`, `world.js` poses, characters and drawing.
 - `js/faces.js`, `heads.js`, `headdata.js` the painted faces, the hair and the head they go on. `img/` the pictures on the select screen.
-- `js/sound.js` effects, the crowd and the announcer.
+- `js/sound.js` effects and the announcer.
 - `js/controls.js` keys and the button layout.
 - `js/game.js` buttons, menus and the main loop.
 

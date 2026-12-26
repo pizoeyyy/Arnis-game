@@ -130,9 +130,11 @@ function drape(i,f,o,x,z,dt){const u=F[i].u,c=Math.cos(f.h),s=Math.sin(f.h),S=f.
 function balance(i,f,q,t,G,fr){const b=bal[i]||(bal[i]={x:0,v:0,w:0,a:.5}),o=sol[i];if(still||!o)return q;
  const on=!vis[i].kn&&!vis[i].rel&&G.phase!=='over'&&(f.act==='idle'||(f.act==='block'&&!(f.skip&&t<12)));b.w+=((on?1:0)-b.w)*(1-Math.pow(on?.86:.6,fr));
  if(fr>0){const P=plant[i]||{},bk=o.lL.e.x+.03,ft=o.lR.e.x+.06,wk=f.wk||0;let to=f.act==='block'?.47:f.wt??.5;
-  if(P.fr&&P.fr.n>=0)to=.36;else if(P.fl&&P.fl.n>=0)to=.64;to=M2(to,.52,wk);b.a+=(to-b.a)*(1-Math.pow(.82,fr));
+  if(P.fr&&P.fr.n>=0)to=.43;else if(P.fl&&P.fl.n>=0)to=.57;to=M2(to,.52,wk);b.a+=(to-b.a)*(1-Math.pow(.82,fr));
   const e=on?C(bk+(ft-bk)*b.a-weigh(o).x,-.3,.3):0,w=on?.17-.07*wk:.3,n=Math.max(1,Math.ceil(fr));for(let j=0;j<n;j++){b.v+=((on?e:-b.x)*w*w*1.1-2*w*b.v)*fr/n;b.x=C(b.x+b.v*fr/n,-.32,.32)}}
- q=Moves.mx(q,q,0);q.sway+=b.x;return q}
+ q=Moves.mx(q,q,0);q.sway+=b.x;
+ // never so far back that the front leg can't reach its foot, or so far forward that the back one can't
+ if(on){const r=()=>Math.sqrt(Math.max(.04,(Fighter.reach*.985)**2-(.99-q.drop-.105)**2)),h=q.root*.72+q.sway,k=C(h,q.fr[0]-r(),Math.max(q.fr[0]-r(),q.fl[0]+r()))-h;if(k){q.sway+=k;b.x+=k*.5}}return q}
 function feet(i,f,q,t,fr){if(still)return q;const c=Math.cos(f.h),s=Math.sin(f.h),S=f.sc,out=p=>[f.dx+(c*p[0]-s*p[2])*S,f.dz+(s*p[0]+c*p[2])*S],inn=(x,z)=>[(c*(x-f.dx)+s*(z-f.dz))/S,(-s*(x-f.dx)+c*(z-f.dz))/S];
  const hurt=vis[i].kn,atk=Bout.ATK.includes(f.act)&&!hurt,glide=hurt?hurt.slide:vis[i].rel?true:(GLIDE[f.act]||f.act==='block'&&(f.skip||f.back)&&t<9)&&!(f.act==='longjump'&&t>f.S+6)&&!(f.act==='extended'&&(t<(f.S1||f.S)*.4||t>f.S+4))&&!(f.act==='backstep'&&t>(f.dbl?f.d2+12:12))&&!(f.act==='bounce'&&t>12),lim=atk?.46:f.act==='idle'&&!(f.wk>.05)?.075:.17,P=plant[i]||(plant[i]={}),dev=[0,0];q=Moves.mx(q,q,0);
  for(const k of ['fr','fl']){const w=out(q[k]),o=k==='fr'?'fl':'fr',L=P[k]||(P[k]={x:w[0],z:w[1],n:-1});let d=Math.hypot(w[0]-L.x,w[1]-L.z);const up=q[k][1]>.02;
