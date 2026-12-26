@@ -110,5 +110,6 @@ The two phones connect directly to each other (WebRTC). The free PeerJS service 
     npm i --no-save playwright peer
     node tests/touch.test.js land a      # land or turned, a or b
     node tests/sound.test.js             # every line and effect the game asks for
+    node tests/menu.test.js              # Laban starts a match every way a player can get to it
     node tests/rooms.test.js             # links opened twice, in the wrong order, or by a phone that slept
     node tests/online.test.js 60 5       # lag in ms, percent of packets lost
