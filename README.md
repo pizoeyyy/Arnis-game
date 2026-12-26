@@ -73,7 +73,7 @@ Auto, Light or High, on the main menu. Auto uses simpler fighters and shadows on
 
 ## Sound
 
-Every effect is in one file, `snd/fx.bin`: the length of an index, the index (name, start, size, volume), then short mp3 clips. A name that ends in a number is one take of a sound with several. The announcer's clips go in `snd/voice.bin` in the same form; its switch in the menu only shows when that file is there. Nothing plays before the first touch, because browsers don't allow it.
+Every effect is in one file, `snd/fx.bin`: the length of an index, the index (name, start, size, volume), then short mp3 clips. A name that ends in a number is one take of a sound with several. The announcer's clips go in `snd/voice.bin` in the same form; its switch in the menu only shows when that file is there. The voice is computer-made with Kokoro-82M, an open model under the Apache 2.0 licence. Nothing plays before the first touch, because browsers don't allow it.
 
 ## Playing a friend
 
@@ -109,5 +109,6 @@ The two phones connect directly to each other (WebRTC). The free PeerJS service 
     node tests/duel.test.js
     npm i --no-save playwright peer
     node tests/touch.test.js land a      # land or turned, a or b
+    node tests/sound.test.js             # every line and effect the game asks for
     node tests/rooms.test.js             # links opened twice, in the wrong order, or by a phone that slept
     node tests/online.test.js 60 5       # lag in ms, percent of packets lost
