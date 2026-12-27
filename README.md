@@ -95,7 +95,7 @@ It starts at 60% speed and steps up to 80% and then real speed every three in a 
 
 The last 60 matches are kept on the phone they were played on: who fought whom, the score, every point (what scored, what it beat, seconds left, stamina of both) and how often each move was tried. No names and no dates. Nothing is sent anywhere. "Copy my match data", under Point by point, copies it as text.
 
-A point like `0L>oc@98 76/72` means: blue scored with a longjump on a fighter who had just been blocked, as a counter, with 98 seconds left, stamina 76 and 72. A `k` after what it beat means it came out of a skip, and a `w` that the fighter who was hit stood at the edge.
+A point like `0L>oc@98 76/72` means: blue scored with a longjump on a fighter who had just been blocked, as a counter, with 98 seconds left, stamina 76 and 72. A `k` after what it beat means it came out of a skip, and a `w` that the fighter who was hit stood at the edge. `sl` on a match with a friend is how many frames the quick attacks were slowed.
 
 ## Graphics
 
@@ -107,7 +107,11 @@ Every effect is in one file, `snd/fx.bin`: the length of an index, the index (na
 
 ## Playing a friend
 
-Presses go straight from phone to phone. Each phone guesses the frames it hasn't heard about yet and shows hits at once; only the score waits for both to agree, and a wrong guess is taken back. Your own press acts after 1 frame, or 2 to 3 on a slow line. An invited phone connects first and builds the 3D after.
+Presses go straight from phone to phone. Each phone guesses the frames it hasn't heard about yet and shows hits at once; only the score waits for both to agree, and a wrong guess is taken back. Your own press acts after 1 frame, or 2 to 3 on a slow line.
+
+The line also takes time to react away: you see an attack late, and your answer arrives late. So between two phones a longjump, a skip longjump and a skip abot land later, for both players, by what the line takes: 1 frame on the same Wi-Fi, 5 at 138 ms there and back, 7 (117 ms) at most. A skip abot gets 2 more, because even without a line it leaves less time than a longjump. That gives back the time there is to block in a solo match, up to about 220 ms. Reach, cost and every other move stay the same. A counter keeps its speed, and so does an attack on somebody who has just missed. The host's phone picks the number when the match starts.
+
+An invited phone connects first and builds the 3D after.
 
 Either phone can hold the room: if the page that made it is closed, whoever opens the link next takes it over. Both pages have to be on the screen for a match to start. The lobby says which problem it is: the friend's page is asleep, the two networks won't connect, or the matchmaking service can't be reached.
 

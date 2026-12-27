@@ -9,6 +9,8 @@ const AHEAD=15,CHECK=60; // most frames we guess ahead; how often both sides com
 const NONE=1,pack=(walk,held,a,round=0)=>(walk+1)|(held?4:0)|a<<3|(round<0?1:round>0?2:0)<<8,valid=n=>Number.isInteger(n)&&n>=0&&(n&3)<3&&(n>>3&31)<ACT.length&&n>>8<3;
 // frames to hold a press back before it acts, from the round trip in ms. Less feels quicker; more means the rival's moves appear with fewer frames missing
 const hold=rtt=>rtt<160?1:rtt<260?2:3;
+// frames the quick ways in (longjump, and longjump or abot out of a skip) land later, so that they can still be reacted to: what the line takes from whoever defends. Half the round trip, and half a frame until the next one is drawn
+const slow=rtt=>Math.max(1,Math.min(7,Math.round((rtt||0)/33.3+.5)));
 // what may be shown the moment the guess says so, and how many frames off it may be and still count as the same one
 const SOON=['point','clash','palo','counter','slip','miss','save','stale','link','tired','fwd','spent','empty'],NEAR=12;
 const guess=n=>n&775; // keep walking or blocking, press nothing new
@@ -16,9 +18,9 @@ function press(G,i,n){const f=G.f[i],a=ACT[n>>3&31];f.walk=(n&3)-1;f.wantBlock=!
  if(a==='up'||a==='down')B.act(G,i,'sidestep',{side:(a==='up'?-1:1)});else if(a.endsWith('+'))B.act(G,i,a.slice(0,-1),{swap:true});else B.act(G,i,a)}
 const copy=o=>{if(o===null||typeof o!=='object')return o;if(Array.isArray(o))return o.map(copy);const r={};for(const k in o)r[k]=copy(o[k]);return r};
 const mark=G=>{const s=JSON.stringify([G.f,G.score,G.won,G.rd,G.clock,G.phase,G.pt]);let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))|0;return h};
-// me: 0 for the one who made the room, 1 for the guest. sides: what Bout.create takes for each. delay: frames between a press and its effect, the same on both phones.
-function create({me,id,sides,delay}){
- const C=B.create({a:sides[0],b:sides[1]}),mine=Array(delay).fill(NONE),his=Array(delay).fill(NONE),queue=[],marks={},theirs={};
+// me: 0 for the one who made the room, 1 for the guest. sides: what Bout.create takes for each. delay: frames between a press and its effect, slow: frames the quick attacks land later, both the same on both phones.
+function create({me,id,sides,delay,slow=0}){
+ const C=B.create({a:sides[0],b:sides[1],slow}),mine=Array(delay).fill(NONE),his=Array(delay).fill(NONE),queue=[],marks={},theirs={};
  let S=copy(C),now=0,known=0,acked=delay,rf=0,lead=0,rlead=0,since=0,lastHit=-99,bad=false,logged=0,soon=[];
  const kin=(e,f,free)=>{let b=null;for(const p of soon)if(p.id===e.k+e.by+(e.k==='palo'?e.n:'')&&!(free&&p.used)&&Math.abs(p.f-f)<=NEAR&&(!b||Math.abs(p.f-f)<Math.abs(b.f-f)))b=p;return b};
  const D={me,id,held:false,news:[], // news: what to show this frame. Hits are in it as soon as they are guessed, and once only; {k:'undo'} takes a wrong one back
@@ -54,6 +56,6 @@ function create({me,id,sides,delay}){
    return by}};
  const PI=Math.PI,compare=n=>{if(n in marks&&n in theirs&&marks[n]!==theirs[n])bad=true};
  return D}
-return{create,hold,ACT,pack,press,copy,mark,AHEAD}})();
+return{create,hold,slow,ACT,pack,press,copy,mark,AHEAD}})();
 if(typeof window!=='undefined')window.Duel=Duel;
 if(typeof module!=='undefined')module.exports=Duel;
