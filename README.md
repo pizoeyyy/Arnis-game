@@ -1,6 +1,6 @@
 # Arnis sparring
 
-A 3D arnis sparring game for phones, played in the browser. Best of three rounds, five touches to win a round. Press **Solo** to fight a rival, or **Multiplayer** to send a friend a link and fight them.
+A 3D arnis sparring game for phones, played in the browser. Best of three rounds, five touches to win a round. Press **Solo** to fight a rival, **Practice** to drill one attack at a time, or **Multiplayer** to send a friend a link and fight them.
 
 ## Controls
 
@@ -79,15 +79,6 @@ One attack at a time, thrown again and again by the rival you pick: longjump, fe
 
 It starts at 60% speed and steps up to 80% and then real speed every three in a row. Three misses in a row take it one step back. "Real speed" skips that. After each try it says what happened, how fast you reacted and what would have worked.
 
-## When two phones can't connect
-
-Two phones usually play straight from one to the other. Some networks, mobile data above all, don't allow that, and then the match needs a relay. `relay.json` says which one to use:
-
-- `{"app":"your-app-name","key":"your-api-key"}` for a [Metered](https://www.metered.ca/tools/openrelay/) account. Use the API key of a TURN credential, which is made for web pages. Never the account's Secret Key: this file is public.
-- `{"servers":[{"urls":"turn:example.com:3478","username":"...","credential":"..."}]}` for any other relay.
-
-With `app` and `key` empty there is no relay, and those phones are told their networks won't connect. A relay that is down never stops phones that can reach each other. To check that one works, add `?relay` to the game's address and play a friend: that page uses nothing but the relay, and the lobby says "through the relay" once connected.
-
 ## Match data
 
 The last 60 matches are kept on the phone they were played on: who fought whom, the score, every point (what scored, what it beat, seconds left, stamina of both) and how often each move was tried. No names and no dates. Nothing is sent anywhere. "Copy my match data", under Point by point, copies it as text.
@@ -108,7 +99,14 @@ Presses go straight from phone to phone. Each phone guesses the frames it hasn't
 
 Either phone can hold the room: if the page that made it is closed, whoever opens the link next takes it over. Both pages have to be on the screen for a match to start. The lobby says which problem it is: the friend's page is asleep, the two networks won't connect, or the matchmaking service can't be reached.
 
-Phones connect straight to each other. Some networks, mobile data above all, don't allow that, and then the presses need a relay (a TURN server). PeerJS no longer runs a free one, so there is none at the moment: add one to `RELAY` at the top of `js/link.js`.
+## When two phones can't connect
+
+Two phones usually play straight from one to the other. Some networks, mobile data above all, don't allow that, and then the match needs a relay. `relay.json` says which one to use:
+
+- `{"app":"your-app-name","key":"your-api-key"}` for a [Metered](https://www.metered.ca/tools/openrelay/) account. Use the API key of a TURN credential, which is made for web pages. Never the account's Secret Key: this file is public.
+- `{"servers":[{"urls":"turn:example.com:3478","username":"...","credential":"..."}]}` for any other relay.
+
+With `app` and `key` empty there is no relay, and those phones are told their networks won't connect. A relay that is down never stops phones that can reach each other. To check that one works, add `?relay` to the game's address and play a friend: that page uses nothing but the relay, and the lobby says "through the relay" once connected.
 
 ## Putting it online
 
