@@ -45,7 +45,7 @@ A longjump or an extended longjump ends the attack. Only a block can follow unti
 
 The head pulls away first and most of the ground is covered in the first few frames. The first of the two back taps already counts as the start of the step. Stepping as a longjump's dash begins makes it fall short; an abot has to be read beforehand; an extended longjump follows. Block can be pressed at any moment of any backstep, single, double or at the edge: it starts within 4 frames, or as soon as the guard is ready again after a wasted block, and the press is never lost.
 
-That safety has a price. Raising it costs 8 stamina on top of the backstep (a standing block costs nothing until it catches something), catching a strike with it costs 1.6 times as much, as in a skip, and any counter it wins starts 8 frames later: 20 instead of 12. Without that, someone who answered everything with it won far more often than with any other defence; now it is about level with a plain backstep.
+That safety has a price. Raising it costs 8 stamina on top of the backstep (a standing block costs nothing until it catches something), catching a strike with it costs 1.6 times as much, as in a skip, and any counter it wins starts 3 frames later, while the weight comes forward. The dash of a counter is always at full speed: somebody tired winds up first, up to 11 frames, and then goes as fast as ever. Without that, someone who answered everything with it won far more often than with any other defence; now it is about level with a plain backstep.
 
 A double backstep beats an extended longjump only from a distance: never from closer than about 2.3 m, and from there out if the first tap comes within 270 ms (400 ms at 3 m). A single one doesn't.
 

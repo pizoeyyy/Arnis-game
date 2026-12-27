@@ -202,6 +202,8 @@ function pick(f,t,G,i,time){const S=f.S||1,m=Bout.MV[f.act];
  return move(f,t,G,i,time,S,m)}
 // a tired strike: rear back, hang there shaking, then the ordinary move comes out of it
 function move(f,t,G,i,time,S,m){const w=f.wu;if(!w||!Bout.ATK.includes(f.act))return move0(f,t,G,i,time,S,m);
+ // a counter out of a backstep block: the weight rolls off the back foot, then the ordinary counter
+ if(f.shift){const g={...f,S:f.S-w,lt:0};return t<=w?kf([[0,T.rb],[w*.45,T.r0,'s'],[w+.01,T.l0,'i']],t):move0(g,t-w,G,i,time,S-w,m)}
  const H=f.act==='abot'||f.act==='kamay'?T.hv:f.act==='bagsak'?T.hb:T.hd,s0=f.lt?kf([[0,B],...burst(f)],f.lt):B;
  if(t<=w){const p=kf([[0,s0],[w*.62,H,'s'],[w+.01,H]],t),q=ss(w*.4,w,t);p.hr=[p.hr[0],p.hr[1]+.022*Math.sin(time*46)*q,p.hr[2]];p.rl+=2.2*Math.sin(time*39)*q;return p}
  const g={...f,S:f.S-w,S1:f.S1-w,lt:0,skip:f.skip&&f.act==='dukot'};if(f.hx!==undefined)g.hx=f.hx-w;const p=move0(g,t-w,G,i,time,S-w,m);if(g.hx!==undefined&&f.hx===undefined)f.hx=g.hx+w;return mx(H,p,ss(0,(S-w)*.55,t-w))}
