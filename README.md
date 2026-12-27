@@ -51,7 +51,7 @@ The step stays short enough to answer from. The counter dashes as far as the gap
 
 With less than about 40 cm of mat behind, a backstep goes nowhere: it only pulls both feet back to the edge. A dukot misses, and that opens a counter. Everything aimed at the head still lands, a second tap does nothing, and a block out of it comes 12 frames in. So the answers there are Block, Bagsak, or hitting first. The Backstep button reads "Feet back" when this is what it will do.
 
-The other way out is to walk round them, by holding up or down. It keeps the distance and always faces them, so it is not a dodge. From the very edge it takes a little over a second to have room for a full backstep again, and two sidesteps do it faster for more stamina. The camera walks round with the fighters, so blue is always on the left.
+The other way out is to walk round them, by holding up or down. It keeps the distance and always faces them, so it is not a dodge. From the very edge it takes 1.4 seconds to have room for a full backstep again. Three sidesteps do it in 0.9, for 24 stamina. The camera walks round with the fighters, so blue is always on the left.
 
 ## Skip dukot
 
