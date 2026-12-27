@@ -79,6 +79,21 @@ One attack at a time, thrown again and again by the rival you pick: longjump, fe
 
 It starts at 60% speed and steps up to 80% and then real speed every three in a row. Three misses in a row take it one step back. "Real speed" skips that. After each try it says what happened, how fast you reacted and what would have worked.
 
+## When two phones can't connect
+
+Two phones usually play straight from one to the other. Some networks, mobile data above all, don't allow that, and then the match needs a relay. `relay.json` says which one to use:
+
+- `{"app":"your-app-name","key":"your-api-key"}` for a [Metered](https://www.metered.ca/tools/openrelay/) account. Use the API key of a TURN credential, which is made for web pages. Never the account's Secret Key: this file is public.
+- `{"servers":[{"urls":"turn:example.com:3478","username":"...","credential":"..."}]}` for any other relay.
+
+With `app` and `key` empty there is no relay, and those phones are told their networks won't connect. A relay that is down never stops phones that can reach each other. To check that one works, add `?relay` to the game's address and play a friend: that page uses nothing but the relay, and the lobby says "through the relay" once connected.
+
+## Match data
+
+The last 60 matches are kept on the phone they were played on: who fought whom, the score, every point (what scored, what it beat, seconds left, stamina of both) and how often each move was tried. No names and no dates. Nothing is sent anywhere. "Copy my match data", under Point by point, copies it as text.
+
+A point like `0L>oc@98 76/72` means: blue scored with a longjump on a fighter who had just been blocked, as a counter, with 98 seconds left, stamina 76 and 72.
+
 ## Graphics
 
 Auto, Light or High, on the main menu. Auto uses simpler fighters and shadows on phones, lowers the sharpness if frames run late, and starts in Light next time if that wasn't enough. After a match the menu shows the frame rate, the script time per frame and the graphics chip.
@@ -125,5 +140,8 @@ The two phones connect directly to each other (WebRTC). The free PeerJS service 
     node tests/sound.test.js             # every line and effect the game asks for
     node tests/menu.test.js              # Laban starts a match every way a player can get to it
     node tests/practice.test.js          # every drill, and counting what you stop
+    node tests/record.test.js            # the match data kept on the phone
+    npm i --no-save node-turn
+    node tests/link.test.js              # playing through a relay, and without one
     node tests/rooms.test.js             # links opened twice, in the wrong order, or by a phone that slept
     node tests/online.test.js 60 5       # lag in ms, percent of packets lost

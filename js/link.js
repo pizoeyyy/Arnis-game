@@ -1,10 +1,14 @@
 // Joins two browsers directly. A small free matchmaking service (PeerJS) introduces them; after that the presses go from phone to phone.
 // Nobody has to be the host for good: the room is a name at the matchmaking service, and whoever holds it is the host. If nobody does, whoever comes next takes it.
 const Link=(()=>{
-// RELAY: servers that pass the presses on when two networks refuse to meet, as {urls,username,credential}. PeerJS stopped running free ones, so without an entry here some mobile networks can't play each other.
-const RELAY=[];
+// Two networks that refuse to meet, as many mobile ones do, need a relay: a server that passes the presses on. PeerJS stopped running free ones, so relay.json says whose to use.
+// {"app","key"}: a Metered account, asked for fresh servers each time. The key is the one made for web pages, not the account's secret. {"servers"}: any other relay, as {urls,username,credential}.
+// ?relay in the address uses nothing but the relay, to see whether it works at all.
+const only=/[?&]relay\b/.test(location.search);let relays=[],asked0=-1e9;
+const soon=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(Error('slow')),ms))]),good=s=>s&&s.urls&&[].concat(s.urls).every(u=>/^(stun|turns?):/.test(u));
+const getRelays=()=>performance.now()-asked0<18e5?Promise.resolve():soon(fetch('relay.json',{cache:'no-cache'}).then(r=>r.json()).then(async q=>{let L=q.servers||[];if(/^[\w-]+$/.test(q.app||'')&&q.key){const r=await fetch(`https://${q.app}.metered.live/api/v1/turn/credentials?apiKey=${encodeURIComponent(q.key)}`);if(!r.ok)throw Error('relay '+r.status);L=L.concat(await r.json())}relays=L.filter(good);asked0=performance.now()}),4000).catch(e=>console.warn('No relay:',e.message));
 const NAME='arnis-sparring-',LATE=8000,SLACK=40000, // silence that counts as a lost connection, and the same for a page still building its 3D, which can freeze for a while
- OPT={config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']},...RELAY],sdpSemantics:'unified-plan'},...window.LINK_OPTIONS};
+ OPT={config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}],sdpSemantics:'unified-plan'},...window.LINK_OPTIONS};
 let peer=null,conn=null,ch=null,on=null,room='',seat=false,key='',timer=0,again=0,heard=0,rtts=[],tries=0,gen=0,asked=0,quiet=0,why='',busy=false,slack=true;
 const rand=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(n=>'abcdefghjkmnpqrstuvwxyz23456789'[n%31]).join(''),code=()=>rand(10),me=rand(8);
 const load=()=>window.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='lib/peerjs.min.js';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.append(s)});
@@ -14,9 +18,9 @@ let tabs=null;try{tabs=new BroadcastChannel('arnis-room');tabs.onmessage=e=>{if(
 function open(c,h,cb){close();room=c;seat=h;on=cb;tries=quiet=0;why='';const g=gen;if(!window.RTCPeerConnection){on.state('failed','none',seat);return}
  // the key proves to the matchmaking service that a page coming back is the one that held the name before
  try{const k=sessionStorage.getItem('arnis-key')||'';key=k.startsWith(c+':')?k:c+':'+rand(12);sessionStorage.setItem('arnis-key',key)}catch{key=c+':'+rand(12)}
- tabs?.postMessage({room,me});const go=()=>load().then(()=>{if(g!==gen)return;boot();beaten=performance.now();timer=setInterval(beat,500)},()=>{if(g!==gen)return;why='offline';wait();later(go,3000)});go()}
+ tabs?.postMessage({room,me});const go=()=>Promise.all([load(),getRelays()]).then(()=>{if(g!==gen)return;boot();beaten=performance.now();timer=setInterval(beat,500)},()=>{if(g!==gen)return;why='offline';wait();later(go,3000)});go()}
 // let go of the old one before closing it, or its goodbye starts this again, forever
-function boot(){clearTimeout(again);drop();const old=peer;peer=null;try{old?.destroy()}catch{}const g=gen,p=peer=new Peer(seat?NAME+room:undefined,{debug:0,...OPT,...(seat?{token:key.replace(':','')}:{})}),mine=()=>g===gen&&p===peer;
+function boot(){clearTimeout(again);drop();const old=peer;peer=null;try{old?.destroy()}catch{}const g=gen,p=peer=new Peer(seat?NAME+room:undefined,{debug:0,...OPT,config:{...OPT.config,iceServers:[...OPT.config.iceServers,...relays],...(only?{iceTransportPolicy:'relay'}:{})},...(seat?{token:key.replace(':','')}:{})}),mine=()=>g===gen&&p===peer;
  p.on('open',()=>{if(!mine())return;tries=0;if(why==='offline')why='';if(conn)return;wait();if(!seat)call()});
  p.on('connection',c=>{if(!mine()||!seat)return c.close();if(conn&&conn.open&&performance.now()-heard<3000){c.on('open',()=>{c.send({t:'full'});setTimeout(()=>c.close(),800)});return}drop();take(c)});
  // the matchmaking service hung up. A match in progress doesn't need it
@@ -50,4 +54,6 @@ addEventListener('pagehide',e=>{if(!e.persisted)try{peer?.destroy()}catch{}});
 // Back from another app or another network. The line to the matchmaking service may be dead with nobody told, so make a new one
 const wake=()=>{if(!document.hidden&&peer&&!(conn&&conn.open)){tries=0;boot()}};
 document.addEventListener('visibilitychange',wake);addEventListener('online',wake);addEventListener('pageshow',e=>{if(e.persisted)wake()});
-return{open,close,send,fast,code,set busy(v){busy=v}}})();window.Link=Link;
+// how the presses travel: straight from phone to phone, or through the relay
+async function way(){try{const s=await conn.peerConnection.getStats();let r='';s.forEach(x=>{if(x.type==='transport'&&x.selectedCandidatePairId){const p=s.get(x.selectedCandidatePairId),l=s.get(p?.localCandidateId),m=s.get(p?.remoteCandidateId);if(l)r=l.candidateType==='relay'||m?.candidateType==='relay'?'relay':'direct'}});return r}catch{return''}}
+return{open,close,send,fast,code,way,set busy(v){busy=v}}})();window.Link=Link;
