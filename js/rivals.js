@@ -86,5 +86,18 @@ function brain(P0,rnd=Math.random){const cold={...P0,react:P0.react+3,def:P0.def
   if(know&&(top==='abot'||top==='kamay'||top==='dukot')&&B.goal<2.15)B.goal=2.15+rnd()*.2;
   // one decision, one walk: they set off only when it's worth a step, take whole steps, and stand a moment before changing their mind
   {const off=d-B.goal,want=off>.16?1:off<-.2&&edge>.5?-1:0,w=B.wk||0;B.wt=(B.wt||0)-1;if(w&&(w>0?off<.03:off>-.05||edge<=.5)&&B.wt<=0){B.wk=0;B.wt=9}else if(!w&&want&&B.wt<=0){B.wk=want;B.wt=12}else if(w&&want===-w&&B.wt<=0){B.wk=0;B.wt=5}me.walk=B.wk||0}}}
-return{LIST,LEVELS,level,brain}})();
+// Practice: the rival throws one chosen attack over and over, from a distance where it lands, and waits for you in between.
+// ask() says what to throw now: {kind, slow}. Their own sign comes before the attack it belongs to, as it does in a match.
+const DRILLS={longjump:['jump'],feint:['jump','fake'],extended:['extended'],abot:['abot'],dukot:['dukot'],bagsak:['bagsak'],all:['jump','fake','extended','abot','dukot'],none:[]};
+function drill(who,ask,rnd=Math.random){const A=Bout,p=LIST.find(r=>r.id===who)||LIST[0];let wait=40,a=null,when=0,tell=0;const rest=()=>{a=null;tell=0;wait=45+rnd()*55};
+ return(G,i)=>{const me=G.f[i],you=G.f[1-i],o=ask(),L=DRILLS[o.kind]||[];me.tell=0;if(G.phase!=='fight'){me.walk=0;me.wantBlock=false;rest();return}
+  if(me.act==='lunge'){me.walk=0;if(me.t<=1)me.real=a==='jump';if(a!=='jump')rest();else if(me.t>=when){A.act(G,i,'longjump');rest()}return}
+  if(me.act!=='idle'){me.walk=0;if(me.act!=='skip')rest();return}
+  if(a&&!L.includes(a))rest();if(!a)a=L[rnd()*L.length|0]||null;
+  const d=A.dist(G)/A.K,far={jump:A.reach(me,'longjump')/A.K-.12,fake:A.reach(me,'longjump')/A.K-.12,extended:A.reach(me,'extended')/A.K-.3,abot:A.reach(me,'abot')/A.K-.08,dukot:A.reach(me,'dukot')/A.K-.08,bagsak:2.1}[a]||2.3,off=d-far,edge=(i?A.MAT-me.x:me.x+A.MAT)/A.K;
+  // wait a step further out than the attack reaches, so a short one has to walk in first
+  const home=Math.max(far,2.05),go=wait>0?home:far;if(!tell)me.walk=d-go>.05?1:d-go<-.12&&edge>.5?-1:0;if(!a)return;if(!tell&&(--wait>0||off>.06))return;
+  me.walk=0;const n=a===p.tell?o.slow?24:17:1;if(++tell<n){me.tell=tell;return}
+  if(a==='jump'||a==='fake'){when=6+rnd()*3;A.act(G,i,'longjump')}else{A.act(G,i,a);rest()}}}
+return{LIST,LEVELS,DRILLS,level,brain,drill}})();
 if(typeof module!=='undefined')module.exports=Rivals;

@@ -73,6 +73,12 @@ A feint stays tall with the free hand at the chest. A real longjump goes low, th
 
 Each rival gives away one attack before throwing it, and the select screen says how. The sign lasts 24 frames on Easy, 17 on Normal, 12 on Hard and 8 on Expert. If you attack during it, they answer you instead.
 
+## Practice
+
+One attack at a time, thrown again and again by the rival you pick: longjump, feints mixed with real ones, extended longjump, abot, dukot, bagsak, everything, or a rival who just stands there. No score, no clock, no tiring. The number at the top is how many you have stopped in a row.
+
+It starts at 60% speed and steps up to 80% and then real speed every three in a row. Three misses in a row take it one step back. "Real speed" skips that. After each try it says what happened, how fast you reacted and what would have worked.
+
 ## Graphics
 
 Auto, Light or High, on the main menu. Auto uses simpler fighters and shadows on phones, lowers the sharpness if frames run late, and starts in Light next time if that wasn't enough. After a match the menu shows the frame rate, the script time per frame and the graphics chip.
@@ -118,5 +124,6 @@ The two phones connect directly to each other (WebRTC). The free PeerJS service 
     node tests/touch.test.js land a      # land or turned, a or b
     node tests/sound.test.js             # every line and effect the game asks for
     node tests/menu.test.js              # Laban starts a match every way a player can get to it
+    node tests/practice.test.js          # every drill, and counting what you stop
     node tests/rooms.test.js             # links opened twice, in the wrong order, or by a phone that slept
     node tests/online.test.js 60 5       # lag in ms, percent of packets lost
