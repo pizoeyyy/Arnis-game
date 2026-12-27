@@ -29,7 +29,7 @@ const MV={
 const SKIPC=1.6; // catching a strike in a skip costs this many times what a standing block does, on top of the hop
 const CTR=46; // frames a counter stays open. A rally has no limit but stamina: each recovery costs more
 // stamina: move costs follow the simulation's energy table. A tired fighter is slower and travels less; the ceiling drops over the match.
-const COST={kamay:9,abot:11,dukot:11,longjump:15,extended:25,lunge:6,bagsak:11,backstep:7,sidestep:8,skip:7,guard:4},TIRED=35;
+const COST={kamay:9,abot:11,dukot:11,longjump:15,counter:6,extended:25,lunge:6,bagsak:11,backstep:7,sidestep:8,skip:7,guard:4},TIRED=35;
 // RULE: points that win a round, seconds in a round, rounds that win the bout
 const ATK=['kamay','abot','dukot','longjump','extended','bagsak'],MAT=3.75*K,START=1.55*K,RULE={win:5,time:105,rounds:2};
 const mk=(x,o)=>({x,z:0,h:x<0?0:Math.PI,act:'idle',t:0,walk:0,sc:1,quick:1,side:1,held:false,delay:0,step:0,buf:null,n:1,used:[],ctr:0,bt:0,dodge:0,far:0,lag:0,last:null,lastAt:-999,rep:0,paid:0,carry:0,skip:false,palo:0,gp:0,back:false,bk:0,owe:0,hs:0,fnt:0,slow:0,spent:0,past:false,gd:0,met:false,wu:0,chase:false,S1:0,run:0,dbl:false,d2:0,st:100,cap:100,up:1,drain:OWN[o?.who]?.drain||1,...o});
@@ -90,7 +90,7 @@ function act0(G,i,a,o={}){const f=G.f[i];if(G.phase!=='fight')return false;
   if(f.act!=='lunge'||f.t>18||f.commit)return false;const lt=f.t,run=f.run;f.st=Math.min(f.cap,f.st+COST.lunge*f.drain);return windmill(G,f,lt,-run)}
  if(a==='extended'&&(free(f)||(f.act==='lunge'&&f.t>=MV.lunge.free)))return windmill(G,f,0,0);
  if(a==='backstep'&&f.act==='backstep'&&!f.dbl&&f.t<=MV.backstep.more+f.hs+f.slow){pay(f,a);f.dbl=true;f.d2=Math.max(MV.backstep.mv+f.slow,f.t);f.dodge=44;f.buf=null;say(G,{k:'double',by:i});return true}
- if(a==='longjump'&&canCounter(G,i)){const o=G.f[1-i],D=hypot(o.x-f.x,o.z-f.z);set(f,'longjump');f.buf=null;f.commit=false;f.ctr=0;f.n=1;f.used=['longjump'];f.far=1;f.q=spd(f);pay(f,'longjump',.7);f.S=f.S0=Math.round((12+(OWN[f.who]?.ctr||0))/f.q);f.cnt=true;
+ if(a==='longjump'&&canCounter(G,i)){const o=G.f[1-i],D=hypot(o.x-f.x,o.z-f.z);set(f,'longjump');f.buf=null;f.commit=false;f.ctr=0;f.n=1;f.used=['longjump'];f.far=1;f.q=spd(f);pay(f,'counter');f.S=f.S0=Math.round((12+(OWN[f.who]?.ctr||0))/f.q);f.cnt=true;
   // it goes as far as they stepped away, up to CHASE
   f.carry=Math.max(0,Math.min(CHASE,D-MV.longjump.rc*(.45+.55*f.sc)-MV.longjump.far*goK(f)*f.sc*(.72+.28*f.q/f.quick)+.1));mixed(G,f,'longjump');G.rally++;say(G,{k:'counter',by:i,n:G.rally});return true}
  if(a==='longjump'&&f.ctr>0&&(f.act==='backstep'||f.act==='sidestep')){f.buf={a,o,n:14};return false}
@@ -124,7 +124,8 @@ function act0(G,i,a,o={}){const f=G.f[i];if(G.phase!=='fight')return false;
  // the first of the two back taps counts as the start of the step: up to HEAD frames of it are made up at once
  if(a==='backstep'&&f.bk>1&&f.bk<=20){const h=Math.min(HEAD,f.bk-1);f.t=f.hs=h;f.owe=m0(f)*slid(h)}if(a==='lunge')f.fnt=MV.lunge.len;if(a==='block')f.bt=MV.block.tap;if(a==='backstep'||a==='sidestep')f.dodge=44;
  if(ATK.includes(a)){const r=repeat(G,f,a);if(r){const c=COST[a]*.4*r*f.drain;f.st=Math.max(0,f.st-c);say(G,{k:'stale',by:i,n:r})}f.lag=r*5;f.paid=st0-f.st;f.S=Math.round((MV[a].s+r*2)/f.q)}return true}
-const say=(G,e)=>G.ev.push({...e,frame:G.frame});
+// a press acts between two steps, so what it says is kept for the step that follows: whoever looks after a step sees both
+let inside=false;const say=(G,e)=>G.ev.push(inside?{...e,frame:G.frame}:{...e,frame:G.frame+1,pre:true});
 function halt(G,why){G.phase='halt';G.pt=0;G.why=why}
 // Stamina has to matter: a point gives back one short breath, and standing still gives the rest slowly.
 const BREATH=10;
@@ -138,7 +139,8 @@ const canRise=f=>f.act==='bagsak'&&!f.hit&&f.t>=f.S+MV.bagsak.a+MV.bagsak.out;
 const HEAD=5,m0=f=>MV.backstep.go*goK(f)*f.q*(f.slow?.85:1);
 // a backstep is a push: most of the ground is covered in the first few frames. How much of it is behind them by frame t, 0 to 1
 const slid=t=>{t=Math.max(0,Math.min(1,t/MV.backstep.mv));return t*(1.9-.9*t)};
-function step(G,rules=RULE){G.frame++;G.pt++;G.ev.length=0;
+function step(G,rules=RULE){let n=0;for(const e of G.ev)if(e.pre){delete e.pre;G.ev[n++]=e}G.ev.length=n;inside=true;try{step0(G,rules)}finally{inside=false}}
+function step0(G,rules){G.frame++;G.pt++;
  if(G.phase==='ready'){if(G.pt>50){G.phase='fight';say(G,{k:'go'})}return}
  if(G.phase==='halt'){if(G.pt>58){if(G.end){settle(G,...G.end,rules);return}line(G);G.phase='ready';G.pt=26}return}
  if(G.phase==='round'){if(G.pt>BREAK)next(G,rules);return}

@@ -59,7 +59,7 @@ Up in 3 frames. If nothing hits it, it needs 20 frames (a third of a second) bef
 
 ## Stamina
 
-A full longjump costs 21, an extended one 25, a one-tap counter 15, a backstep 7 and a double backstep 14.
+A full longjump costs 21, an extended one 25, a one-tap counter 6, a backstep 7 and a double backstep 14.
 
 Below about a third of the bar a fighter is out of breath: every strike heaves back first, lands late (an abot takes 12 frames fresh, 22 when it starts, 37 on an empty bar) and takes longer to recover, and the block comes up late. Reach stays the same. Standing still brings back 6 a second, walking 4.
 

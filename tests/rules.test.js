@@ -10,7 +10,7 @@ let G=B.create();G.phase='fight';run(G,60*60);ok('nobody attacks for a minute: n
  const on=go(600,(g,i)=>{if(i%6===0)B.act(g,0,'block')}),p=on.filter(Boolean).length/600;ok('mashing block covers only '+Math.round(p*100)+'% of the time',p<.6);
  let gap=0,best=0;on.slice(10).forEach(u=>{gap=u?0:gap+1;best=Math.max(best,gap)});ok('and leaves gaps of '+best+' frames',best>=18&&best<=26);
  const g=at(1.7);B.act(g,0,'block');run(g,3);B.act(g,1,'abot');run(g,20);ok('a block that stopped a strike leaves no wait',g.f[0].gd===0);
- const c=B.COST;ok('a longjump costs more than a double backstep, even as a one-tap counter ('+c.longjump+' against '+c.backstep*2+')',c.longjump>c.backstep*2&&c.extended>c.longjump+c.lunge)}
+ const c=B.COST;ok('a longjump costs more than a double backstep ('+c.longjump+' against '+c.backstep*2+')',c.longjump>c.backstep*2&&c.extended>c.longjump+c.lunge)}
 G=B.create();
 G=at(2.4);G.score=[1,1];G.adv=1;G.clock=1;run(G,3);ok('1-1 at time: first scorer wins the round',G.phase==='round'&&G.won.join()==='0,1'&&G.res[0].how==='first-point advantage');
 G=at(1.9);G.clock=1;run(G,3);ok('0-0 at time: sudden death',G.sudden&&!G.over);run(G,1500,g=>{if(g.phase==='fight'){g.f[0].walk=1;if(B.dist(g)<1.9*B.K)B.act(g,0,'longjump')}});ok('sudden death ends on next touch',G.res[0]?.w===0&&G.res[0].how==='sudden death'&&G.res[0].score.join()==='1,0');
@@ -25,6 +25,9 @@ G=at(2.05);jump(G,0,60,16);ok('a late second tap still lands',G.score[0]===1);
 G=at(1.9);run(G,40,(g,k)=>{if(!k)B.act(g,0,'longjump')});ok('one tap never strikes',G.score[0]===0&&G.f[0].act==='idle');
 G=at(1.95);jump(G,0,60,8,(g,k)=>{if(k===9)B.act(g,1,'sidestep',{side:1})});ok('sidestep avoids the dash',G.score[0]===0);
 G=at(1.7);tap(G,1);run(G,3);B.act(G,0,'abot');let s=run(G,20);ok('a tap on block stops an abot',s.includes('clash')&&G.score[0]===0);ok('and opens a counter',B.canCounter(G,1));
+// answering well must not cost more than the attack it answered, and what a press does has to be heard and shown
+{const price=(m,k)=>{const g=at(m==='abot'?1.7:2.2);let paid=0;const f=g.f[1];run(g,60,(g,i)=>{const was=f.st;if(!i)B.act(g,0,m);if(m==='longjump'&&i===5)B.act(g,0,m);if(i===k)B.act(g,1,'block');if(f.ctr>0&&f.act!=='longjump'){const s=f.st;if(B.act(g,1,'longjump'))paid=s-f.st}});return{paid,them:100-Math.min(100,g.f[0].st)}},c=price('abot',3);ok('a counter costs '+c.paid.toFixed(1)+', and with the block less than the abot it answers',c.paid===6&&c.paid+4<B.COST.abot)}
+{const g=at(1.7);tap(g,1);run(g,3);B.act(g,0,'abot');run(g,20);B.act(g,1,'longjump');const a=run(g,1),b=run(g,2);tap(g,0);const c=run(g,1),d=run(g,2);ok('a counter and a recovery are each reported once, in the step after the press',a.includes('counter')&&!b.includes('counter')&&c.includes('save')&&!d.includes('save'),a+' | '+c)}
 B.act(G,1,'longjump');ok('one tap counters, no feint',G.f[1].act==='longjump'&&G.rally===1);run(G,25);ok('the counter scores if they do nothing',G.score[1]===1);
 G=at(1.7);tap(G,1);run(G,3);B.act(G,0,'abot');run(G,20);const st=G.f[0].st;B.act(G,1,'longjump');run(G,3);tap(G,0);ok('the blocked attacker can recover into a block for '+(st-G.f[0].st)+' stamina',G.f[0].act==='block'&&st-G.f[0].st===14);s=run(G,14);ok('which stops the counter and opens a new one',s.includes('clash')&&B.canCounter(G,0)&&G.score[1]===0);
 {let n=1;while(n<20&&G.score.join()==='0,0'){const a=n%2?0:1;if(!B.act(G,a,'longjump'))break;n++;run(G,3);tap(G,1-a);run(G,18)}ok('a rally ends by stamina alone, after '+G.rally+' counters',G.rally>=2&&G.rally<10)}
