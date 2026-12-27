@@ -2,7 +2,7 @@
 window.Controls=(()=>{
 const $=i=>document.getElementById(i),STORE='arnis-controls';
 // every action: its name, what else does it, and its two usual keys (by place on the keyboard, so Shift and Caps Lock don't matter)
-const ACT={left:['Walk back','twice: backstep','ArrowLeft','KeyA'],right:['Walk forward','twice: skip','ArrowRight','KeyD'],up:['Up','twice: sidestep','ArrowUp','KeyW'],down:['Down','twice: sidestep','ArrowDown','KeyS'],
+const ACT={left:['Walk back','twice: backstep','ArrowLeft','KeyA'],right:['Walk forward','twice: skip','ArrowRight','KeyD'],up:['Walk round, up','twice: sidestep','ArrowUp','KeyW'],down:['Walk round, down','twice: sidestep','ArrowDown','KeyS'],
  bagsak:['Bagsak','','KeyK','KeyI'],abot:['Abot','or forward + Bagsak'],kamay:['Kamay','or up + Bagsak'],dukot:['Dukot','or down + Bagsak'],longjump:['Longjump','twice to commit','KeyL'],extended:['Extended longjump','','KeyJ'],block:['Block','','KeyO'],
  backstep:['Backstep','or back twice','Space'],stepup:['Sidestep up','or up twice'],stepdown:['Sidestep down','or down twice'],skip:['Skip','or forward twice'],pause:['Pause','','KeyP']};
 const ITEM={pad:'Arrows',longjump:'Longjump',bagsak:'Bagsak',block:'Block',backstep:'Backstep',pz:'Pause',fs:'Full screen'},MIN=.7,MAX=1.6;

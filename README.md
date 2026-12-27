@@ -14,8 +14,10 @@ A 3D arnis sparring game for phones, played in the browser. Best of three rounds
 | Dukot | Bagsak, flick ↓ | ↓ + K |
 | Block | Block | O |
 | Skip | → → then Bagsak, Longjump or Block | same |
+| Skip dukot | → → then flick ↓ on Bagsak | → → then ↓ + K |
 | Backstep | Backstep, or ← ← | Space, or ← ← |
 | Sidestep | ↑ ↑ or ↓ ↓ | same |
+| Walk round them | hold ↑ or ↓ | same |
 | Backstep block | Backstep, then Block, or hold it | Space, then O |
 | Double backstep | Backstep twice, or ← ← ← | Space twice, or ← ← ← |
 | Pause (solo) | The pause button | P |
@@ -45,6 +47,16 @@ The head pulls away first and most of the ground is covered in the first few fra
 
 The step stays short enough to answer from. The counter dashes as far as the gap that is left, and can be pressed during the step: it waits for the miss. The second hop of a double backstep is longer than the first (1.05 m against 0.74), and a counter still reaches from there. Whoever was stepped away from gets a block up 10 frames late. A counter thrown within about a quarter of a second lands; a slow one can be blocked.
 
+## At the edge
+
+With less than about 40 cm of mat behind, a backstep goes nowhere: it only pulls both feet back to the edge. A dukot misses, and that opens a counter. Everything aimed at the head still lands, a second tap does nothing, and a block out of it comes 12 frames in. So the answers there are Block, Bagsak, or hitting first. The Backstep button reads "Feet back" when this is what it will do.
+
+The other way out is to walk round them, by holding up or down. It keeps the distance and always faces them, so it is not a dodge. From the very edge it takes a little over a second to have room for a full backstep again, and two sidesteps do it faster for more stamina. The camera walks round with the fighters, so blue is always on the left.
+
+## Skip dukot
+
+Double tap forward, then dukot. It goes under a block from about half a metre further out than a plain dukot. It is the dearest move there is and the slowest: 30 stamina with the skip, and it lands 32 frames after the skip begins, against 25 and 26 for an extended longjump. A bagsak stops it, and so does a backstep, also at the edge.
+
 ## Walang malinaw
 
 When both strikes land together (within 2 frames, a thirtieth of a second) nobody scores. Both go back to their lines and fight on. A longjump and an extended longjump are equals: whichever lands first scores.
@@ -59,7 +71,7 @@ Up in 3 frames. If nothing hits it, it needs 20 frames (a third of a second) bef
 
 ## Stamina
 
-A full longjump costs 21, an extended one 25, a one-tap counter 6, a backstep 7 and a double backstep 14.
+A full longjump costs 21, an extended one 25, a one-tap counter 6, a backstep 7, a double backstep 14 and a skip dukot 30 with its skip.
 
 Below about a third of the bar a fighter is out of breath: every strike heaves back first, lands late (an abot takes 12 frames fresh, 22 when it starts, 37 on an empty bar) and takes longer to recover, and the block comes up late. Reach stays the same. Standing still brings back 6 a second, walking 4.
 
@@ -75,7 +87,7 @@ Each rival gives away one attack before throwing it, and the select screen says 
 
 ## Practice
 
-One attack at a time, thrown again and again by the rival you pick: longjump, feints mixed with real ones, extended longjump, abot, dukot, bagsak, everything, or a rival who just stands there. No score, no clock, no tiring. The number at the top is how many you have stopped in a row.
+One attack at a time, thrown again and again by the rival you pick: longjump, feints mixed with real ones, extended longjump, abot, dukot, bagsak, cornered (every try starts with the edge right behind you), everything, or a rival who just stands there. No score, no clock, no tiring. The number at the top is how many you have stopped in a row.
 
 It starts at 60% speed and steps up to 80% and then real speed every three in a row. Three misses in a row take it one step back. "Real speed" skips that. After each try it says what happened, how fast you reacted and what would have worked.
 
@@ -83,7 +95,7 @@ It starts at 60% speed and steps up to 80% and then real speed every three in a 
 
 The last 60 matches are kept on the phone they were played on: who fought whom, the score, every point (what scored, what it beat, seconds left, stamina of both) and how often each move was tried. No names and no dates. Nothing is sent anywhere. "Copy my match data", under Point by point, copies it as text.
 
-A point like `0L>oc@98 76/72` means: blue scored with a longjump on a fighter who had just been blocked, as a counter, with 98 seconds left, stamina 76 and 72.
+A point like `0L>oc@98 76/72` means: blue scored with a longjump on a fighter who had just been blocked, as a counter, with 98 seconds left, stamina 76 and 72. A `k` after what it beat means it came out of a skip, and a `w` that the fighter who was hit stood at the edge.
 
 ## Graphics
 

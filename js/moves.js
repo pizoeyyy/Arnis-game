@@ -30,6 +30,9 @@ const T={
  d1:P({root:.2,drop:.54,lean:50,tw:64,rl:4,hw:4,nod:-32,hr:[.68,.7,.02],st:[.85,-.52,-.1],hl:[-.34,1.62,-.5],fr:[.64,0,.12],fl:[-.54,0,-.2],pl:64}),
  d3:P({root:.2,drop:.52,lean:46,tw:80,rl:-6,hw:-6,nod:-32,hr:[.28,.74,-.44],st:[-.3,.1,-.94],hl:[-.46,1.6,-.36],fr:[.64,0,.12],fl:[-.52,0,-.2],pl:60}),
  d5:P({root:.04,drop:.34,lean:22,tw:58,rl:4,hw:-10,nod:-14,hr:[.32,1.3,-.24],st:[-.3,.86,-.4],cg:[.22,.0,.0],fr:[.52,.05,.11],pr:-8,fl:[-.46,0,-.18],pl:30}),
+ // out of a skip: sliding in on a deep front knee with the stick dragged low behind, a long look at the foot, then the same sweep
+ u0:P({root:.04,drop:.54,lean:40,tw:-40,rl:15,hw:28,nod:-24,tl:-7,hr:[-.4,.74,.5],st:[-.8,-.3,.5],hl:[.52,.92,-.16],fr:[.66,0,.11],pr:-8,fl:[-.64,0,-.18],pl:62}),
+ u1:P({root:-.02,drop:.58,lean:44,tw:-52,rl:17,hw:32,nod:-28,tl:-9,hr:[-.46,.98,.5],st:[-.86,.28,.42],hl:[.56,.8,-.1],fr:[.66,0,.11],pr:-4,fl:[-.66,0,-.18],pl:64}),
  // the first half of a longjump: the hand goes before the foot does. A feint is exactly this much of it, and then it's gone again.
  jd:P({root:.24,drop:.36,lean:33,tw:36,rl:-6,hw:12,nod:-16,tl:4,hr:[.74,1.24,.1],st:[.86,.48,.0],hl:[-.38,1.36,-.48],fr:[.7,.05,.1],pr:-16,fl:[-.52,0,-.14],pl:58}),
  // nothing there: the swing drags the body round and off balance
@@ -100,6 +103,9 @@ const T={
  // backstep: push off the front foot, sit back, stick swept across low
  r0:P({root:-.26,drop:.3,lean:-24,tw:22,rl:7,hw:10,nod:20,tl:-5,hr:[.24,.92,.24],st:[.32,-.94,.1],hl:[.4,1.38,-.2],fr:[.36,.06,.1],pr:44,fl:[-.5,.05,-.14],pl:2}),
  r1:P({root:-.14,drop:.38,lean:6,tw:34,rl:-3,hw:4,nod:-4,hr:[.36,1.0,.16],st:[.6,.2,.02],fr:[.4,0,.1],fl:[-.54,0,-.16],pl:26,cg:[.21,.1,-.04]}),
+ // the edge right behind: both feet snatched back together onto their toes, hips behind them, and the chest and head still out in front
+ fa:P({root:-.14,drop:.16,lean:24,tw:22,rl:4,hw:6,nod:-12,hr:[.52,1.2,.16],st:[.74,.66,-.06],hl:[-.1,1.34,-.46],fr:[.02,.12,.1],pr:24,fl:[-.4,0,-.13],pl:20}),
+ fb:P({root:-.36,drop:.09,lean:39,tw:18,rl:3,hw:4,nod:-24,tl:3,hr:[.5,1.16,.2],st:[.8,.58,-.02],hl:[-.52,1.36,-.44],fr:[-.24,0,.09],pr:26,fl:[-.36,0,-.1],pl:24}),
  // sidestep: the head goes first, then the feet follow under it
  v0:P({root:.0,drop:.34,lean:14,tw:30,rl:0,nod:-6,hr:[.4,1.16,.12],st:[.36,.92,-.05],cg:[.22,.12,-.04],fr:[.34,.05,.1],fl:[-.36,.02,-.15],pr:-6,pl:26}),
  // struck on the head: the head goes first, the body follows it round, then the arms arrive late
@@ -198,11 +204,11 @@ function pick(f,t,G,i,time){const S=f.S||1,m=Bout.MV[f.act];
 function move(f,t,G,i,time,S,m){const w=f.wu;if(!w||!Bout.ATK.includes(f.act))return move0(f,t,G,i,time,S,m);
  const H=f.act==='abot'||f.act==='kamay'?T.hv:f.act==='bagsak'?T.hb:T.hd,s0=f.lt?kf([[0,B],...burst(f)],f.lt):B;
  if(t<=w){const p=kf([[0,s0],[w*.62,H,'s'],[w+.01,H]],t),q=ss(w*.4,w,t);p.hr=[p.hr[0],p.hr[1]+.022*Math.sin(time*46)*q,p.hr[2]];p.rl+=2.2*Math.sin(time*39)*q;return p}
- const g={...f,S:f.S-w,S1:f.S1-w,lt:0,skip:false};if(f.hx!==undefined)g.hx=f.hx-w;const p=move0(g,t-w,G,i,time,S-w,m);if(g.hx!==undefined&&f.hx===undefined)f.hx=g.hx+w;return mx(H,p,ss(0,(S-w)*.55,t-w))}
+ const g={...f,S:f.S-w,S1:f.S1-w,lt:0,skip:f.skip&&f.act==='dukot'};if(f.hx!==undefined)g.hx=f.hx-w;const p=move0(g,t-w,G,i,time,S-w,m);if(g.hx!==undefined&&f.hx===undefined)f.hx=g.hx+w;return mx(H,p,ss(0,(S-w)*.55,t-w))}
 function move0(f,t,G,i,time,S,m){switch(f.act){
  case'abot':return swing(f,t,T.a0,T.a0,T.aL,T.a2,T.a3,T.a5,T.am,T.an);
  case'kamay':return swing(f,t,T.k0,T.k0,T.kL,T.k1,T.k3,T.k5,T.km,T.kn);
- case'dukot':return swing(f,t,T.d0,T.d0,T.dL,T.d1,T.d3,T.d5,T.dm,T.dn);
+ case'dukot':if(f.skip)return swing(f,t,T.u0,T.u1,T.dL,T.d1,T.d3,T.d5,T.dm,T.dn);return swing(f,t,T.d0,T.d0,T.dL,T.d1,T.d3,T.d5,T.dm,T.dn);
  case'skip':return kf([[0,B],[2.2,T.s0,'o'],[6,T.s1,'o'],[9.5,T.s2,'i'],[15,T.s2],[20,B]],t);
  case'lunge':return kf([[0,B],...burst(f),[17,T.l1,'o'],[28,B]],t);
  case'longjump':return kf([...(f.lt?[[0,kf([[0,B],...burst(f)],f.lt)],...(f.real?[[S*(f.lt<7?.22:.08),T.jd,'o']]:[[S*.2,T.j0,'o'],[S*.38,T.jd]])]:[[0,f.skip?T.s2:T.l0],[S*.18,T.j0,'o'],[S*.36,T.jd]]),[S*.54,T.jx],[S*.7,T.j2,'o'],[S*.8,T.j2],[S-2,T.jc],[S,T.j3,'o'],[S+3,T.j3],[S+9,T.j4,'o'],[S+m.a+12,T.j4],[S+m.a+m.r*.7+(f.lag||0),T.j5],[S+m.a+m.r+(f.lag||0),B]],t);
@@ -215,7 +221,7 @@ function move0(f,t,G,i,time,S,m){switch(f.act){
   if(f.jolt>0)return f.jolt>7?mx(T.g0,T.g1,ss(12.5,9.5,f.jolt)):mx(T.g2,T.g1,ss(0,7,f.jolt));return guardIdle(kf([[0,B],[2,T.gs,'l'],[4,T.g0,'o'],[7,T.g0]],t),time,i)}
  case'bounce':if(f.bm==='longjump'||f.bm==='extended')return kf([[0,f.bm==='extended'?T.w5:T.j3],[4,T.jb,'o'],[11,T.jb],[20,T.q1],[30,B]],t,.01);return kf([[0,f.bm==='kamay'?T.k1:T.a2],[3.5,T.q0,'o'],[9,T.q0],[18,T.q1],[30,B]],t,.01);
  case'stun':if(f.skip)return kf([[0,T.g4],[2.5,T.g6,'o'],[6,T.g6],[10,T.g7,'o'],[14,T.g7],[20,T.g0]],t);return kf([[0,T.g0],[2,T.g1,'o'],[9,T.g1]],t);
- case'backstep':if(f.slow){const w=f.slow,e=f.dbl?f.d2:w;return kf([[0,T.b3],[w*.8,T.b4,'s'],[w+3,T.r0,'o'],...(f.dbl?[[w+8,T.r0],[Math.max(w+9,e),T.r1,'o'],[e+3,T.r0,'o']]:[]),[e+8,T.r0],[e+12,T.r1,'o'],[e+14,T.r1],[e+19,B]],t)}if(f.dbl){const d=f.d2;return kf([[0,B],[3,T.r0,'o'],[8,T.r0],[Math.min(11,d),T.r1,'o'],[d+3,T.r0,'o'],[d+8,T.r0],[d+12,T.r1,'o'],[d+14,T.r1],[d+19,B]],t)}return kf([[0,B],[3,T.r0,'o'],[8,T.r0],[12,T.r1,'o'],[14,T.r1],[19,B]],t);
+ case'backstep':if(f.tuck){const w=f.slow,e=Bout.MV.backstep;return kf([[0,w?T.b3:B],...(w?[[w*.8,T.b4]]:[]),[w+1.6,T.fa,'o'],[w+3.4,T.fb,'o'],[w+e.out-1,T.fb],[w+e.tlen,B]],t)}if(f.slow){const w=f.slow,e=f.dbl?f.d2:w;return kf([[0,T.b3],[w*.8,T.b4,'s'],[w+3,T.r0,'o'],...(f.dbl?[[w+8,T.r0],[Math.max(w+9,e),T.r1,'o'],[e+3,T.r0,'o']]:[]),[e+8,T.r0],[e+12,T.r1,'o'],[e+14,T.r1],[e+19,B]],t)}if(f.dbl){const d=f.d2;return kf([[0,B],[3,T.r0,'o'],[8,T.r0],[Math.min(11,d),T.r1,'o'],[d+3,T.r0,'o'],[d+8,T.r0],[d+12,T.r1,'o'],[d+14,T.r1],[d+19,B]],t)}return kf([[0,B],[3,T.r0,'o'],[8,T.r0],[12,T.r1,'o'],[14,T.r1],[19,B]],t);
  case'sidestep':{const s=f.side,p=kf([[0,B],[4,T.v0,'o'],[12,T.r1],[21,B]],t),k=ss(0,4,t)*(1-ss(6,13,t)),l=ss(8,13,t)*(1-ss(14,21,t));p.rl+=s*(16*k-9*l);p.sway+=0;p.tl-=s*6*k;p.hw+=s*8*k;return p}}
  return ready(f,G,i,time)}
 // a raised guard breathes and hunts for the strike; it isn't a statue
@@ -259,5 +265,7 @@ function ready(f,G,i,time){const br=tire(f),Y=WAY[f.who]||ID0,p=mx(B,B,0),calm=1
  if(br>0){const q=Math.sin(time*(4.6+br*2.4)+i);p.lean-=br*6*q;p.drop-=br*.026*q;p.hl[1]+=br*.02*q;p.hr[1]+=br*.035*q;p.nod+=br*5*q}
  // footwork: the foot on the mat stays where it was put while the hips travel over it, then it's picked up and placed again
  const v0=f.wk||0;if(v0>.02){const D=f.wd||1,q=f.step/.42,ft=o=>{const u=((q+o)%1+1)%1;if(u<.6)return[D*(.126-.252*u/.6),0,0];const v=(u-.6)/.4,e=v*v*(3-2*v);return[D*(-.126+.252*e),.075*Math.sin(Math.PI*v),Math.sin(Math.PI*v)*(D>0?1:-.6)]},a1=ft(0),b1=ft(.5),w=v0;p.fr=[p.fr[0]*(1-(D<0?.16:.04)*w)+a1[0]*w,p.fr[1]+a1[1]*w,p.fr[2]];p.pr+=(-18*a1[2])*w;p.fl=[p.fl[0]*(1-.2*w)+b1[0]*w,p.fl[1]+b1[1]*w,p.fl[2]];p.pl+=28*Math.max(0,b1[2])*w;const c=Math.cos(q*12.566),s=Math.sin(q*6.283);p.drop+=(.02+.02*c)*w;p.sway+=.014*s*w;p.rl+=4*s*w;p.hw+=7*s*w;p.tw-=5*s*w;p.lean+=5*D*w;p.nod-=2.4*c*w}
+ // walking round them: the same steps, sideways. The outside foot goes first, the other closes up behind it, and they never cross
+ const l0=f.wl||0;if(l0>.02){const D=f.ld||1,q=f.step/.42,ft=o=>{const u=((q+o)%1+1)%1;if(u<.6)return[D*(.126-.252*u/.6),0];const v=(u-.6)/.4;return[D*(-.126+.252*v*v*(3-2*v)),.07*Math.sin(Math.PI*v)]},a1=ft(0),b1=ft(.5),c=Math.cos(q*12.566);p.fr=[p.fr[0]*(1-.14*l0),p.fr[1]+a1[1]*l0,p.fr[2]+a1[0]*l0];p.fl=[p.fl[0]*(1-.28*l0),p.fl[1]+b1[1]*l0,p.fl[2]+b1[0]*l0];p.pr+=120*a1[1]*l0;p.pl+=200*b1[1]*l0;p.drop+=(.03+.018*c)*l0;p.rl+=D*4.5*l0;p.tl-=D*2.5*l0;p.hw+=D*7*l0;p.lean+=3*l0;p.nod-=2*c*l0}
  return p}
 return{ID,T,RD,WN,pose,mx,tire,knock,P,KEYS}})();

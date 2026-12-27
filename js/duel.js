@@ -5,13 +5,14 @@ const Duel=(()=>{
 const B=typeof Bout!=='undefined'?Bout:require('./bout.js');
 const ACT=['','kamay','abot','dukot','longjump','bagsak','block','backstep','skip','up','down','kamay+','dukot+','abot+','extended','extended+'];
 const AHEAD=15,CHECK=60; // most frames we guess ahead; how often both sides compare notes
-const NONE=1,pack=(walk,held,a)=>(walk+1)|(held?4:0)|a<<3,valid=n=>Number.isInteger(n)&&n>=0&&(n&3)<3&&n>>3<ACT.length;
+// one number a frame: walking back or forward, block held, which button, and walking round them (1 up, 2 down)
+const NONE=1,pack=(walk,held,a,round=0)=>(walk+1)|(held?4:0)|a<<3|(round<0?1:round>0?2:0)<<8,valid=n=>Number.isInteger(n)&&n>=0&&(n&3)<3&&(n>>3&31)<ACT.length&&n>>8<3;
 // frames to hold a press back before it acts, from the round trip in ms. Less feels quicker; more means the rival's moves appear with fewer frames missing
 const hold=rtt=>rtt<160?1:rtt<260?2:3;
 // what may be shown the moment the guess says so, and how many frames off it may be and still count as the same one
 const SOON=['point','clash','palo','counter','slip','miss','save','stale','link','tired','fwd','spent','empty'],NEAR=12;
-const guess=n=>n&7; // keep walking or blocking, press nothing new
-function press(G,i,n){const f=G.f[i],a=ACT[n>>3];f.walk=(n&3)-1;f.wantBlock=!!(n&4);if(!a)return;
+const guess=n=>n&775; // keep walking or blocking, press nothing new
+function press(G,i,n){const f=G.f[i],a=ACT[n>>3&31];f.walk=(n&3)-1;f.wantBlock=!!(n&4);f.round=[0,-1,1][n>>8];if(!a)return;
  if(a==='up'||a==='down')B.act(G,i,'sidestep',{side:(a==='up'?-1:1)});else if(a.endsWith('+'))B.act(G,i,a.slice(0,-1),{swap:true});else B.act(G,i,a)}
 const copy=o=>{if(o===null||typeof o!=='object')return o;if(Array.isArray(o))return o.map(copy);const r={};for(const k in o)r[k]=copy(o[k]);return r};
 const mark=G=>{const s=JSON.stringify([G.f,G.score,G.won,G.rd,G.clock,G.phase,G.pt]);let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))|0;return h};
@@ -28,7 +29,7 @@ function create({me,id,sides,delay}){
   early(){if(since>=12&&(lead-rlead)/2>.75){since=0;return true}return false},
   stuck:()=>now-his.length>=AHEAD,
   // one frame. Returns what is now certain to have happened.
-  tick(walk){if(!D.stuck()){mine[now+delay]=pack(walk,D.held,queue.shift()||0);now++;since++;lead+=(now-rf-lead)*.1}
+  tick(walk,round=0){if(!D.stuck()){mine[now+delay]=pack(walk,D.held,queue.shift()||0,round);now++;since++;lead+=(now-rf-lead)*.1}
    const ev=[],news=D.news=[],n=C.over?known:Math.min(now,his.length);
    while(known<n&&!C.over){const ex=C.f.map(B.exposed);press(C,0,(me?his:mine)[known]);press(C,1,(me?mine:his)[known]);B.step(C);known++;for(const e of C.ev){const q={...e,pun:e.k==='point'&&!e.d&&ex[1-e.by]},p=kin(e,known);ev.push(q);if(p)soon.splice(soon.indexOf(p),1);else news.push(q)}if(known%CHECK===0){marks[known]=mark(C);compare(known)}}
    for(const p of soon)p.used=false;
