@@ -43,19 +43,23 @@ A longjump or an extended longjump ends the attack. Only a block can follow unti
 
 ## Backstep
 
-The head pulls away first and most of the ground is covered in the first few frames. The first of the two back taps already counts as the start of the step. Stepping as a longjump's dash begins makes it fall short; an abot has to be read beforehand; an extended longjump follows. Block can be added during the step.
+The head pulls away first and most of the ground is covered in the first few frames. The first of the two back taps already counts as the start of the step. Stepping as a longjump's dash begins makes it fall short; an abot has to be read beforehand; an extended longjump follows. Block can be pressed at any moment of any backstep, single, double or at the edge: it starts within 4 frames, or as soon as the guard is ready again after a wasted block, and the press is never lost.
+
+That safety has a price. Raising it costs 8 stamina on top of the backstep (a standing block costs nothing until it catches something), catching a strike with it costs 1.6 times as much, as in a skip, and any counter it wins starts 8 frames later: 20 instead of 12. Without that, someone who answered everything with it won far more often than with any other defence; now it is about level with a plain backstep.
+
+A double backstep beats an extended longjump only from a distance: never from closer than about 2.3 m, and from there out if the first tap comes within 270 ms (400 ms at 3 m). A single one doesn't.
 
 The step stays short enough to answer from. The counter dashes as far as the gap that is left, and can be pressed during the step: it waits for the miss. The second hop of a double backstep is longer than the first (1.05 m against 0.74), and a counter still reaches from there. Whoever was stepped away from gets a block up 10 frames late. A counter thrown within about a quarter of a second lands; a slow one can be blocked.
 
 ## At the edge
 
-With less than about 40 cm of mat behind, a backstep goes nowhere: it only pulls both feet back to the edge. A dukot misses, and that opens a counter. Everything aimed at the head still lands, a second tap does nothing, and a block out of it comes 12 frames in. So the answers there are Block, Bagsak, or hitting first. The Backstep button reads "Feet back" when this is what it will do.
+With less than about 40 cm of mat behind, a backstep goes nowhere: it only pulls both feet back to the edge. A dukot misses, and that opens a counter. Everything aimed at the head still lands, a second tap does nothing, and a block can come out of it at any moment, as with every backstep, but the feet are back in reach then and a dukot goes under it. So the answers there are Block, Bagsak, or hitting first. The Backstep button reads "Feet back" when this is what it will do.
 
 The other way out is to walk round them, by holding up or down. It keeps the distance and always faces them, so it is not a dodge. From the very edge it takes 1.4 seconds to have room for a full backstep again. Three sidesteps do it in 0.9, for 24 stamina. The camera walks round with the fighters, so blue is always on the left.
 
 ## Skip dukot
 
-Double tap forward, then dukot. It goes under a block from about half a metre further out than a plain dukot. It is the dearest move there is and the slowest: 30 stamina with the skip, and it lands 32 frames after the skip begins, against 25 and 26 for an extended longjump. A bagsak stops it, and so does a backstep, also at the edge.
+Double tap forward, then dukot. It goes under a block from about half a metre further out than a plain dukot. It is the dearest move there is, 30 stamina with the skip. It lands 23 frames after the skip begins (an extended longjump: 27), which leaves about 300 ms for a bagsak, the same as a skip longjump leaves for a block. A bagsak stops it, and so does a backstep, also at the edge.
 
 ## Walang malinaw
 
@@ -103,13 +107,15 @@ Auto, Light or High, on the main menu. Auto uses simpler fighters and shadows on
 
 ## Sound
 
-Every effect is in one file, `snd/fx.bin`: the length of an index, the index (name, start, size, volume), then short mp3 clips. A name that ends in a number is one take of a sound with several. The announcer's clips go in `snd/voice.bin` in the same form; its switch in the menu only shows when that file is there. The voice (Pocholo, from the voice library, with Eleven v4) and the effects are made with [ElevenLabs](https://elevenlabs.io) on a paid plan. The effects are generated takes, cut to the strike, evened out for a phone's speaker and matched in loudness. Nothing plays before the first touch, because browsers don't allow it.
+Every effect is in one file, `snd/fx.bin`: the length of an index, the index (name, start, size, volume), then short mp3 clips. A name that ends in a number is one take of a sound with several. The announcer's clips go in `snd/voice.bin` in the same form; its switch in the menu only shows when that file is there. The voice (Pocholo, from the voice library, with Eleven v4) and the effects are made with [ElevenLabs](https://elevenlabs.io) on a paid plan. The effects are generated takes, cut to the strike, blended (a slap, the leather giving way, a low thump), set in one place with the echo of a roofed court, evened out for a phone's speaker and matched in loudness. The swing of a stick is calculated from its speed and layered with a real one. Heavier strikes get more of a low weight under them, and the touch that ends a round has its own sound with a long tail.
+
+The background is a quiet loop of the court: a breeze and far birds in the afternoon (`snd/day.mp3`), crickets at dusk (`snd/dusk.mp3`), no people. When the next touch wins the round or the bout, a low bronze hum joins it (`snd/tense.mp3`). It steps back for hits and for the announcer, stops dead for the touch that ends a round, and has its own switch. Each file runs on 0.2 seconds past both ends of its loop. Nothing plays before the first touch, because browsers don't allow it.
 
 ## Playing a friend
 
 Presses go straight from phone to phone. Each phone guesses the frames it hasn't heard about yet and shows hits at once; only the score waits for both to agree, and a wrong guess is taken back. Your own press acts after 1 frame, or 2 to 3 on a slow line.
 
-The line also takes time to react away: you see an attack late, and your answer arrives late. So between two phones a longjump, a skip longjump and a skip abot land later, for both players, by what the line takes: 1 frame on the same Wi-Fi, 5 at 138 ms there and back, 7 (117 ms) at most. A skip abot gets 2 more, because even without a line it leaves less time than a longjump. That gives back the time there is to block in a solo match, up to about 220 ms. Reach, cost and every other move stay the same. A counter keeps its speed, and so does an attack on somebody who has just missed. The host's phone picks the number when the match starts.
+The line also takes time to react away: you see an attack late, and your answer arrives late. So between two phones a longjump, a skip longjump, a skip abot and a skip dukot land later, for both players, by what the line takes: 1 frame on the same Wi-Fi, 5 at 138 ms there and back, 7 (117 ms) at most. A skip abot gets 2 more, because even without a line it leaves less time than a longjump. That gives back the time there is to block in a solo match, up to about 220 ms. Reach, cost and every other move stay the same. A counter keeps its speed, and so does an attack on somebody who has just missed. The host's phone picks the number when the match starts.
 
 An invited phone connects first and builds the 3D after.
 
