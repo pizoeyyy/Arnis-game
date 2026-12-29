@@ -15,31 +15,43 @@ Backstep (18.62-22.83)
 - The defender turns into a blue ghost and hardly travels, so no dodge can be read.
 - The stick rests against the face cage for over a second, so the dodge reads as a hit.
 
-## Replacement shots
+## Replacement shots as made
 
-| ID | Time | Shot |
-|----|------|------|
-| L1 | 16.04-16.83 | Low 3/4 front, camera near the mat. Khelsy (red armour, pink shoes) already loaded low; back foot presses, slow push-in |
-| L2 | 16.83-17.53 | Side tracking at hip height, moving with the attacker. Back leg crosses past the front leg, torso goes nearly flat, feet skim the mat |
-| L3 | 17.53-18.62 | Over the pad holder's shoulder. Front foot plants, one diagonal palo hits the pad on the 17.53 accent, 2-frame hold, holder driven back one step |
-| B1 | 18.62-19.48 | Medium two-shot from the side, slight low angle. Attacker (red) loads and launches forward along the floor; Jell (blue) reads it |
-| B2 | 19.48-20.41 | Same screen direction, camera pulls back with Jell. Back foot pushes off, both feet glide back about one stride, torso leans away. Solid body, no ghosting |
-| B3 | 20.41-21.48 | Close-up of Jell's eyes behind the cage. Stick tip sweeps past with a clear gap; hair moves in the wind of it. Slow motion only here |
-| B4 | 21.48-22.83 | Side view. Attacker overextended, stick low; Jell lands balanced and answers with one bagsak to the top of the helmet on 22.55 |
+Generated on Higgsfield with Kling 4.5: a 480p draft first, then 1080p only for drafts that passed.
+Every action shot runs between two still poses (start and end frame), because a text-only prompt got the movement wrong:
+the first backstep draft had Jell sinking in place, and the first longjump draft was a backhand.
+Khelsy's poses are copied from frames of the game itself (ready stance, skip, longjump).
 
-Red attacks from screen left in B1-B4, Jell stays on the right: never cross that line.
+| Time | Shot |
+|------|------|
+| 16.04 | Side: Khelsy in the game's ready stance, then a skip: the back foot slides up to the front heel, the stick hand drops beside the hip |
+| about 16.8 | Same shot, skip longjump: the arm goes out first and level, the legs cross once, long flat lunge |
+| 17.5 | Over the pad holder's shoulder: short forehand chop into the pad, hit on the 17.54 accent |
+| 17.92 | Punch-in on Khelsy's face, arm still extended |
+| 18.62 | Front view: attacker loads and comes at the camera |
+| 19.17 | Side two-shot: attacker lunges low, Jell glides back one full stride |
+| 20.0 | Close-up: the stick passes in front of Jell's eyes and is gone |
+| 20.9 | Side two-shot: stick hits only the mat, clear gap, Jell lands balanced |
+| 21.33 | Counter: one step in, one bagsak on the crown of the helmet, hit on the 22.01 beat |
 
-## Prompt block shared by all seven
+Jasmin and Raf (11.33-14.12): the original animation with the metal blades replaced by wooden bolos.
+The blue light trails went with the blades.
 
-Same 2D anime look as the source frame, clean line art, cel shading, school gym, blue mats, window light.
-Padded arnis stick with white bands (never a blade). Loose red trousers with white, blue and yellow side stripes.
-Feet stay close to the floor, weight visible in the hips and knees, free hand active at the chest or thrown back, limbs keep their length.
-Avoid: high jump, floating, hovering, afterimage, ghost, stick touching the face, extra limbs, text.
+## Rules for every strike
 
-Start frames: 16.04 s for L1, 18.67 s for B1. Identity references: the armoured line-up sheet plus Khelsy's and Jell's sheets.
+- FOREHAND: the stick stays on the right side of the body. The arm never crosses the face before the swing. A backhand is a mistake.
+- Khelsy's stance: right foot in front on a bent knee, left leg long behind with the heel up, stick held forward at waist height and angled up, left fist at the chest.
+- Skip longjump: no big wind-up. The stick hand loads low beside the hip, goes straight out level, and only lifts a little for the chop at the end.
+- Bagsak: the stick loads over the right shoulder.
+- The free hand is folded at the chest, then thrown back and up on the strike.
+- The longjump goes forward and low, never up. Feet stay close to the mat.
+- Bagsak is one strike, on the helmet.
+- A dodge needs a visible gap. The stick never rests on or lingers at the face.
+- Padded dark blue stick with white bands for fighters in armour. Wooden bolo, no metal, for Jasmin and Raf.
+- Avoid: ghosts, floating, glow trails, extra limbs, text.
 
-## Edit changes for the rest
+## Edit
 
-- Move cuts onto beats: 2.53, 5.76, 6.83, 9.50, 11.56, 13.07, 14.14, 15.21, 22.55/23.08, 23.61, 25.75, 27.35.
-- Impact frames only on L3 and B4, so they stay special.
-- Title slam at the end: done (`title.html`, `title.png`).
+- Most original cuts already sat within two frames of a beat or half beat. Two did not and were moved: 5.58 to 5.50 and 9.63 to 9.50.
+- Title slam at the end: `title.html`, `title.png`.
+- Music: copied bit for bit from the original file.
